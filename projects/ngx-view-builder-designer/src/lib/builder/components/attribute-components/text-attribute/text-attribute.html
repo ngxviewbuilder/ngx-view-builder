@@ -1,0 +1,80 @@
+@if (isCodeProperty()) {
+  <div class="nvb-attribute-code-header">
+    <div class="nvb-attribute-code-actions">
+      <builder-action-button
+        class="nvb-attribute-code-button-item"
+        [label]="'code.edit' | uiT: 'Edit code'"
+        icon="edit_note"
+        tone="subtle"
+        align="left"
+        [fullWidth]="false"
+        (clicked)="openCodeEditor()"
+      />
+      @if (canAskAi()) {
+        <builder-action-button
+          class="nvb-attribute-code-button-item"
+          [label]="'code.ai.button' | uiT: 'Ask AI'"
+          icon="wand_stars"
+          tone="subtle"
+          align="left"
+          [fullWidth]="false"
+          [testId]="tid('ask-ai')"
+          [title]="'code.ai.buttonTitle' | uiT: 'Describe in your own words what this should do, and the AI writes the expression'"
+          (clicked)="openAiEditor()"
+        />
+      }
+      <builder-action-button
+        class="nvb-attribute-code-button-item"
+        [label]="'code.builder.clear' | uiT: 'Clear'"
+        icon="ink_eraser"
+        tone="neutral"
+        align="left"
+        [fullWidth]="false"
+        [disabled]="!hasCodeValue()"
+        (clicked)="clearCodeValue()"
+      />
+    </div>
+    <button [attr.data-testid]="tid('help')"
+      type="button"
+      class="nvb-attribute-code-help"
+      (mouseenter)="showExpressionHelp($event)"
+      (mouseleave)="hideExpressionHelp()"
+      aria-label="{{ 'code.help' | uiT: 'Expression help' }}"
+      title="{{ 'code.help' | uiT: 'Expression help' }}"
+    >
+      <nvb-icon name="help"></nvb-icon>
+    </button>
+  </div>
+  @if (expressionHelpVisible()) {
+    <app-tooltip
+      [text]="expressionHelpText()"
+      [metaText]="expressionHelpMetaText()"
+      [top]="expressionHelpTop()"
+      [left]="expressionHelpLeft()"
+      [interactive]="true"
+      (mouseEntered)="keepExpressionHelpVisible()"
+      (mouseLeft)="hideExpressionHelp()"
+    />
+  }
+  <div class="nvb-code-preview" [class.nvb-code-preview--empty]="!hasCodeValue()">
+    <code>{{ property().value || ('code.empty' | uiT: 'Empty expression') }}</code>
+  </div>
+  @if (expressionSyntaxError(); as syntaxError) {
+    <span class="nvb-error-message" role="alert" [attr.data-testid]="tid('syntax-error')">
+      {{ 'code.syntaxError' | uiT: 'This expression has a syntax error and will not run:' }}
+      {{ syntaxError }}
+    </span>
+  }
+} @else {
+  <input [attr.data-testid]="tid('attribute-input')"
+    type="text"
+    class="nvb-control__attribute-input"
+    [spellcheck]="false"
+    [value]="property().value"
+    (input)="onInputValue($event.target.value)"
+    (blur)="onBlurValue($event.target.value)"
+  />
+}
+@if (property().error) {
+  <span class="nvb-error-message">{{ property().error }}</span>
+}

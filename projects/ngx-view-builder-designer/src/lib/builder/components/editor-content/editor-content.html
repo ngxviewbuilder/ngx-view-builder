@@ -1,0 +1,332 @@
+<div class="nvb-view">
+  @if (headerModel() && hasVisibleHeader()) {
+    <content-header [model]="headerModel()" />
+  }
+  <div
+    class="nvb-scroll-wrapper"
+    #scrollWrapper
+    role="region"
+    [attr.aria-label]="'builder.canvasScroll' | uiT: 'Builder canvas scroll area'"
+    data-testid="builder-scroll-wrapper"
+    (dragover)="onScrollWrapperDragOver($event)"
+    (dragleave)="onScrollWrapperDragLeave($event)"
+    (drop)="onScrollWrapperDrop()"
+  >
+    @if (isDialogMode()) {
+      <div class="nvb-editor-dialog-shell">
+        <section
+          class="nvb-editor-dialog"
+          role="region"
+          [attr.aria-label]="'builder.dialogCanvas' | uiT: 'Dialog canvas'"
+          [style.width]="dialogWidthStyle()"
+          [style.max-width]="dialogMaxWidthStyle()"
+          [style.max-height]="dialogMaxHeightStyle()"
+        >
+          <div class="nvb-editor-dialog__body" [style.padding]="dialogPaddingStyle()">
+            <main
+              class="nvb-editor-canvas nvb-theme-scope"
+              style="width: 100%"
+              role="region"
+              [attr.aria-label]="'builder.canvas' | uiT: 'Builder canvas'"
+              data-testid="builder-canvas"
+              [style.--nvb-builder-canvas-zoom]="canvasZoomStyle()"
+              [style.--nvb-form-element-spacing]="resolveElementSpacing()"
+            >
+              @if (displayedPages().length > 0) {
+                @for (page of displayedPages(); track page.name) {
+                  @let pageElement = getElement(page.name);
+                  <page-element
+                    [model]="pageElement"
+                    [pageIsEmpty]="page.rows.length > 0"
+                    [pageRows]="page.rows"
+                  >
+                    <ng-container
+                      *ngTemplateOutlet="
+                        rowsTemplate;
+                        context: {
+                          rows: page.rows,
+                          parentElement: pageElement,
+                          builderLayerDepth: 1,
+                        }
+                      "
+                    ></ng-container>
+                  </page-element>
+                }
+              } @else {
+                <ng-container *ngTemplateOutlet="emptyStart"></ng-container>
+              }
+            </main>
+          </div>
+        </section>
+      </div>
+    } @else {
+      <main
+        class="nvb-editor-canvas nvb-theme-scope"
+        role="region"
+        [attr.aria-label]="'builder.canvas' | uiT: 'Builder canvas'"
+        data-testid="builder-canvas"
+        [style.width]="resolveContentWidth()"
+        [style.--nvb-builder-canvas-zoom]="canvasZoomStyle()"
+        [style.--nvb-form-element-spacing]="resolveElementSpacing()"
+      >
+        @if (displayedPages().length > 0) {
+          @for (page of displayedPages(); track page.name) {
+            @let pageElement = getElement(page.name);
+            <page-element
+              [model]="pageElement"
+              [pageIsEmpty]="page.rows.length > 0"
+              [pageRows]="page.rows"
+            >
+              <ng-container
+                *ngTemplateOutlet="
+                  rowsTemplate;
+                  context: { rows: page.rows, parentElement: pageElement, builderLayerDepth: 1 }
+                "
+              ></ng-container>
+            </page-element>
+          }
+        } @else {
+          <ng-container *ngTemplateOutlet="emptyStart"></ng-container>
+        }
+      </main>
+    }
+  </div>
+
+  @if (dragAutoScrollService.isDragging()) {
+    <aside class="nvb-drag-scroll-controls" aria-hidden="true">
+      <div
+        class="nvb-drag-scroll-controls__arrow"
+        [class.nvb-drag-scroll-controls__arrow--active]="
+          dragAutoScrollService.activeDirection() === 'up'
+        "
+        [class.nvb-drag-scroll-controls__arrow--disabled]="!dragAutoScrollService.canScrollUp()"
+        (dragover)="onAutoScrollControlDragOver('up', $event)"
+        (dragleave)="onAutoScrollControlDragLeave('up', $event)"
+        (drop)="onScrollWrapperDrop()"
+      >
+        <span class="material-symbols-outlined">keyboard_arrow_up</span>
+      </div>
+      <div
+        class="nvb-drag-scroll-controls__arrow"
+        [class.nvb-drag-scroll-controls__arrow--active]="
+          dragAutoScrollService.activeDirection() === 'down'
+        "
+        [class.nvb-drag-scroll-controls__arrow--disabled]="!dragAutoScrollService.canScrollDown()"
+        (dragover)="onAutoScrollControlDragOver('down', $event)"
+        (dragleave)="onAutoScrollControlDragLeave('down', $event)"
+        (drop)="onScrollWrapperDrop()"
+      >
+        <span class="material-symbols-outlined">keyboard_arrow_down</span>
+      </div>
+    </aside>
+  }
+  @if (aiStatus(); as status) {
+    <div class="nvb-ai-status" role="status" aria-live="polite" data-testid="builder-ai-status">
+      <span class="nvb-ai-status__pulse" aria-hidden="true"></span>
+      <span class="nvb-ai-status__text">{{ status.text }}</span>
+      @if (status.progress; as progress) {
+        <span class="nvb-ai-status__count">{{ progress.done }}/{{ progress.total }}</span>
+        <span class="nvb-ai-status__bar" aria-hidden="true">
+          <span class="nvb-ai-status__bar-fill" [style.width.%]="(progress.done / progress.total) * 100"></span>
+        </span>
+      }
+    </div>
+  }
+</div>
+
+<ng-template
+  #rowsTemplate
+  let-rows="rows"
+  let-parentElement="parentElement"
+  let-builderLayerDepth="builderLayerDepth"
+>
+  @for (row of rows; track $index; let rowIndex = $index) {
+    <row [model]="row" [rows]="rows" [index]="rowIndex" [parentElement]="parentElement">
+      @for (
+        column of row.columns;
+        track getColumnElementTrackKey(column);
+        let columnIndex = $index
+      ) {
+        @let element = getElement(column.elementRef);
+
+        @if (element) {
+          <column
+            [model]="element"
+            [index]="columnIndex"
+            [columns]="row.columns"
+            [parentElement]="parentElement"
+            [builderLayerDepth]="builderLayerDepth || 1"
+          >
+            @if (element.type === 'panel') {
+              <panel-element [model]="element" [column]="column">
+                @if (column.rows && column.rows.length > 0) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      rowsTemplate;
+                      context: {
+                        rows: column.rows,
+                        parentElement: element,
+                        builderLayerDepth: (builderLayerDepth || 1) + 1,
+                      }
+                    "
+                  ></ng-container>
+                }
+              </panel-element>
+            } @else if (element.type === 'dynamicPanel' || element.type === 'objectPanel') {
+              <dynamic-panel
+                [model]="element"
+                [column]="column"
+                [builderLayerDepth]="(builderLayerDepth || 1) + 1"
+              />
+            } @else if (element.type === 'tabs' || element.type === 'tabsPro') {
+              <tabs-element [model]="element" [column]="column">
+                @if (column.rows && column.rows.length > 0) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      rowsTemplate;
+                      context: {
+                        rows: column.rows,
+                        parentElement: element,
+                        builderLayerDepth: (builderLayerDepth || 1) + 1,
+                      }
+                    "
+                  ></ng-container>
+                }
+              </tabs-element>
+            } @else if (element.type === 'accordion') {
+              <accordion-element [model]="element" [column]="column">
+                @if (column.rows && column.rows.length > 0) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      rowsTemplate;
+                      context: {
+                        rows: column.rows,
+                        parentElement: element,
+                        builderLayerDepth: (builderLayerDepth || 1) + 1,
+                      }
+                    "
+                  ></ng-container>
+                }
+              </accordion-element>
+            } @else if (element.type === 'progressFlow') {
+              <progress-flow-element
+                [model]="element"
+                [column]="column"
+                [rowsTemplate]="rowsTemplate"
+                [templateContext]="{ parentElement: element, builderLayerDepth: (builderLayerDepth || 1) + 1 }"
+              />
+            } @else if (element.type === 'splitter') {
+              <splitter-element
+                [model]="element"
+                [column]="column"
+                [rowsTemplate]="rowsTemplate"
+                [templateContext]="{ builderLayerDepth: (builderLayerDepth || 1) + 1 }"
+              />
+            } @else if (element.type === 'dialog') {
+              <dialog-element
+                [model]="element"
+                [column]="column"
+                [rowsTemplate]="rowsTemplate"
+                [templateContext]="{ builderLayerDepth: (builderLayerDepth || 1) + 1 }"
+              />
+            } @else if (element.type === 'emptyBlock') {
+              <empty-block-element [model]="element" [column]="column">
+                @if (column.rows && column.rows.length > 0) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      rowsTemplate;
+                      context: {
+                        rows: column.rows,
+                        parentElement: element,
+                        builderLayerDepth: (builderLayerDepth || 1) + 1,
+                      }
+                    "
+                  ></ng-container>
+                }
+              </empty-block-element>
+            } @else {
+              <ng-container
+                *ngTemplateOutlet="layoutTemplate; context: { $implicit: element }"
+              ></ng-container>
+            }
+          </column>
+        }
+      }
+    </row>
+  }
+</ng-template>
+
+<ng-template #layoutTemplate let-element>
+  <ng-container
+    *ngComponentOutlet="getElementComponent(element.type); inputs: { model: element }"
+  ></ng-container>
+</ng-template>
+
+<!-- Start screen for a view without pages. The whole card is also a drop target. -->
+<ng-template #emptyStart>
+  <div class="nvb-empty-form-state">
+    <section
+      class="nvb-empty-start"
+      [class.nvb-empty-start--drop]="emptyFormDropActive()"
+      [attr.aria-label]="'builder.start.title' | uiT: 'Start your view'"
+      (dragover)="onEmptyFormDragOver($event)"
+      (dragleave)="onEmptyFormDragLeave($event)"
+      (drop)="onEmptyFormDrop($event)"
+      data-testid="builder-empty-form-dropzone"
+    >
+      @if (emptyFormDropActive()) {
+        <p class="nvb-empty-start__drop-text">
+          {{ 'builder.start.dropHere' | uiT: 'Drop to create the first page' }}
+        </p>
+      } @else {
+        <h2 class="nvb-empty-start__title">{{ 'builder.start.title' | uiT: 'Start your view' }}</h2>
+        <p class="nvb-empty-start__lead">
+          {{
+            'builder.start.lead'
+              | uiT: 'A view is made of pages. Start with an empty one, or with the first thing it should hold.'
+          }}
+        </p>
+
+        <button
+          type="button"
+          class="nvb-empty-start__blank"
+          (click)="startBlankPage()"
+          data-testid="builder-start-blank"
+        >
+          <span class="nvb-empty-start__blank-icon" aria-hidden="true">+</span>
+          <span>
+            <strong>{{ 'builder.start.blank' | uiT: 'Blank page' }}</strong>
+            <small>{{ 'builder.start.blankHint' | uiT: 'Add fields and content to it yourself' }}</small>
+          </span>
+        </button>
+
+        @if (quickStartItems().length) {
+          <p class="nvb-empty-start__divider">
+            <span>{{ 'builder.start.or' | uiT: 'or start with' }}</span>
+          </p>
+          <div class="nvb-empty-start__quick">
+            @for (item of quickStartItems(); track item.type) {
+              <button
+                type="button"
+                class="nvb-empty-start__quick-item"
+                (click)="startWith(item.type)"
+                [attr.data-testid]="'builder-start-' + item.type"
+              >
+                <nvb-icon [name]="item.icon" [svg]="item.iconSvg || null"></nvb-icon>
+                <span class="nvb-empty-start__quick-label">{{ item.label }}</span>
+                <span class="nvb-empty-start__quick-hint">{{ item.hint }}</span>
+              </button>
+            }
+          </div>
+        }
+
+        <p class="nvb-empty-start__tip">
+          {{
+            'builder.start.tip'
+              | uiT: 'Any element on the left works too: double-click it, or drag it onto this card.'
+          }}
+        </p>
+      }
+    </section>
+  </div>
+</ng-template>

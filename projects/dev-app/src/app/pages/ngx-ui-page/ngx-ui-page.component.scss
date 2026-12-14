@@ -1,0 +1,516 @@
+// Surfaces follow Fluent 2: 4px radius on controls, 8px on cards, the neutral stroke and
+// background ramp, and shadow2 rather than a heavier drop shadow. Type is Inter, to sit
+// next to the VitePress documentation without a font switch.
+:host {
+  --fl-brand: #0f6cbd;
+  --fl-brand-hover: #115ea3;
+  --fl-brand-subtle: #ebf3fc;
+  --fl-bg-canvas: #fafafa;
+  --fl-bg-surface: #ffffff;
+  --fl-bg-subtle: #f5f5f5;
+  --fl-stroke-1: #d1d1d1;
+  --fl-stroke-2: #e0e0e0;
+  --fl-fg-1: #242424;
+  --fl-fg-2: #424242;
+  --fl-fg-3: #616161;
+  --fl-fg-4: #707070;
+  --fl-radius-md: 4px;
+  --fl-radius-lg: 8px;
+  --fl-shadow-2:
+    0 1px 2px rgb(0 0 0 / 14%),
+    0 0 2px rgb(0 0 0 / 12%);
+  --fl-shadow-4:
+    0 2px 4px rgb(0 0 0 / 14%),
+    0 0 2px rgb(0 0 0 / 12%);
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--fl-bg-canvas);
+  color: var(--fl-fg-1);
+  font-family:
+    'Inter Variable',
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.4286;
+}
+
+.tabbar {
+  display: flex;
+  gap: 0;
+  flex: 0 0 auto;
+  padding: 0 20px;
+  background: var(--fl-bg-surface);
+  border-bottom: 1px solid var(--fl-stroke-2);
+  overflow-x: auto;
+}
+
+.tabbar__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 13px;
+  border: none;
+  background: transparent;
+  color: var(--fl-fg-3);
+  font: inherit;
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tabbar__tab:hover {
+  color: var(--fl-fg-1);
+}
+
+// Fluent tabs mark the selection with a short inset bar, not a full width border.
+.tabbar__tab::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: transparent;
+}
+
+.tabbar__tab--active {
+  color: var(--fl-fg-1);
+  font-weight: 600;
+}
+
+.tabbar__tab--active::after {
+  background: var(--fl-brand);
+}
+
+.tabbar__tab:focus-visible {
+  outline: 2px solid var(--fl-brand);
+  outline-offset: -2px;
+  border-radius: var(--fl-radius-md);
+}
+
+.tabbar__count {
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--fl-bg-subtle);
+  color: var(--fl-fg-4);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+.tabbar__tab--active .tabbar__count {
+  background: var(--fl-brand-subtle);
+  color: var(--fl-brand);
+}
+
+.page {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 20px 48px;
+}
+
+.page__header {
+  max-width: 1080px;
+  margin: 0 auto 20px;
+}
+
+.page__header h1 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.page__header p {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--fl-fg-3);
+}
+
+.page__header code,
+.card__note code {
+  padding: 1px 5px;
+  border-radius: var(--fl-radius-md);
+  background: var(--fl-bg-subtle);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 12.5px;
+}
+
+.card {
+  max-width: 1080px;
+  margin: 0 auto 12px;
+  padding: 16px;
+  background: var(--fl-bg-surface);
+  border: 1px solid var(--fl-stroke-2);
+  border-radius: var(--fl-radius-lg);
+  box-shadow: var(--fl-shadow-2);
+}
+
+.card:hover {
+  box-shadow: var(--fl-shadow-4);
+}
+
+.card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.card__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card__type {
+  padding: 1px 8px;
+  border: 1px solid var(--fl-stroke-2);
+  border-radius: var(--fl-radius-md);
+  background: var(--fl-bg-subtle);
+  color: var(--fl-fg-4);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 11px;
+}
+
+.card__note {
+  margin: 0 0 14px;
+  color: var(--fl-fg-3);
+  font-size: 13px;
+}
+
+.card__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+  gap: 20px;
+  align-items: start;
+}
+
+.card__body--wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 900px) {
+  .card__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card__preview {
+  min-width: 0;
+}
+
+.card__data {
+  min-width: 0;
+}
+
+.card__data-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--fl-fg-4);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card__json {
+  margin: 0;
+  padding: 12px;
+  max-height: 260px;
+  overflow: auto;
+  border: 1px solid var(--fl-stroke-2);
+  border-radius: var(--fl-radius-md);
+  background: var(--fl-bg-subtle);
+  color: var(--fl-fg-2);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.card__code {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--fl-stroke-2);
+}
+
+.card__code summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fl-fg-3);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+}
+
+// The default disclosure triangle is replaced by a Material chevron that rotates, which
+// is what the rest of the library uses for the same gesture.
+.card__code summary::-webkit-details-marker {
+  display: none;
+}
+
+.card__code summary::before {
+  content: 'chevron_right';
+  font-family: 'Material Symbols Outlined';
+  font-size: 18px;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+
+.card__code[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.card__code summary:hover {
+  color: var(--fl-brand);
+}
+
+.card__snippet {
+  margin: 12px 0 0;
+  padding: 14px;
+  overflow-x: auto;
+  border: 1px solid var(--fl-stroke-2);
+  border-radius: var(--fl-radius-md);
+  background: var(--fl-bg-subtle);
+  color: var(--fl-fg-2);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.card__event {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--fl-stroke-2);
+  border-left: 3px solid var(--fl-brand);
+  border-radius: var(--fl-radius-md);
+  background: var(--fl-brand-subtle);
+  color: var(--fl-fg-2);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 12px;
+}
+
+// A dark theme only reads if the surface behind the elements goes dark too. The card is
+// demo chrome, not part of the theme contract, so it follows along here by hand.
+.card--dark {
+  background: #111827;
+  border-color: #1f2937;
+}
+
+.card--dark .card__title,
+.card--dark .card__note {
+  color: #e5e7eb;
+}
+
+.card--dark .card__type,
+.card--dark .card__json,
+.card--dark .card__snippet {
+  background: #0b1220;
+  border-color: #1f2937;
+  color: #cbd5e1;
+}
+
+.card--dark .card__code {
+  border-top-color: #1f2937;
+}
+
+.theme-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid var(--fl-stroke-2);
+  border-radius: 999px;
+  background: var(--fl-bg-surface);
+  box-shadow:
+    0 8px 16px rgb(0 0 0 / 14%),
+    0 0 2px rgb(0 0 0 / 12%);
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.theme-fab:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 12px 24px rgb(0 0 0 / 18%),
+    0 0 2px rgb(0 0 0 / 12%);
+}
+
+.theme-fab__chips {
+  display: grid;
+  grid-template-columns: repeat(2, 12px);
+  gap: 3px;
+  // Three chips in a 2x2 grid: the first spans the top row, so the shape reads as a
+  // palette rather than a broken grid.
+  grid-template-areas:
+    'a a'
+    'b c';
+}
+
+.theme-fab__chip {
+  width: 100%;
+  height: 12px;
+  border: 1px solid rgb(0 0 0 / 10%);
+  border-radius: 3px;
+}
+
+.theme-fab__chip:nth-child(1) {
+  grid-area: a;
+}
+
+.theme-fab__chip:nth-child(2) {
+  grid-area: b;
+}
+
+.theme-fab__chip:nth-child(3) {
+  grid-area: c;
+}
+
+.theme-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 40%);
+}
+
+.theme-modal__panel {
+  width: min(760px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 20px;
+  background: var(--fl-bg-surface);
+  border-radius: var(--fl-radius-lg);
+  box-shadow:
+    0 32px 64px rgb(0 0 0 / 24%),
+    0 0 8px rgb(0 0 0 / 20%);
+}
+
+.theme-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.theme-modal__title {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.theme-modal__note {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--fl-fg-3);
+  font-size: 13px;
+}
+
+.theme-modal__close {
+  display: inline-flex;
+  padding: 6px;
+  border: none;
+  border-radius: var(--fl-radius-md);
+  background: transparent;
+  color: var(--fl-fg-3);
+  cursor: pointer;
+}
+
+.theme-modal__close:hover {
+  background: var(--fl-bg-subtle);
+  color: var(--fl-fg-1);
+}
+
+.theme-modal__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.theme-card {
+  display: block;
+  padding: 12px;
+  border: 1px solid var(--fl-stroke-2);
+  border-radius: var(--fl-radius-lg);
+  background: var(--fl-bg-surface);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.theme-card:hover {
+  border-color: var(--fl-stroke-1);
+  box-shadow: var(--fl-shadow-2);
+}
+
+.theme-card--active {
+  border-color: var(--fl-brand);
+  box-shadow: 0 0 0 1px var(--fl-brand);
+}
+
+.theme-card__chips {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.theme-card__chip {
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgb(0 0 0 / 10%);
+  border-radius: var(--fl-radius-md);
+}
+
+.theme-card__name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 2px;
+  font-weight: 600;
+}
+
+.theme-card__check {
+  font-size: 16px;
+  color: var(--fl-brand);
+}
+
+.theme-card__note {
+  display: block;
+  color: var(--fl-fg-3);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.theme-modal__code .card__snippet {
+  margin-top: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+

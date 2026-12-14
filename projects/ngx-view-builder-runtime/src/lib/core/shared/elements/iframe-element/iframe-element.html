@@ -1,0 +1,27 @@
+<element-wrapper [model]="model()">
+  <section class="nvb-iframe" [attr.data-testid]="tid('root')">
+    @let iframeSrc = (model().src | dynamicText: model()).trim();
+    @if (iframeSrc) {
+      @if (resolveIframeSrc(iframeSrc); as safeIframeSrc) {
+        <iframe
+          class="nvb-iframe__frame"
+          [attr.src]="safeIframeSrc"
+          [title]="(model().title | dynamicText: model()) || ('iframe.titleDefault' | uiT: 'Embedded content')"
+          [style.height]="model().frameHeight || '360px'"
+          [style.border-width]="model().borderless ? '0' : '1px'"
+          [attr.loading]="model().loading || 'lazy'"
+          [attr.referrerpolicy]="model().referrerPolicy || null"
+          [attr.allow]="model().allow || null"
+          [attr.sandbox]="model().sandbox || null"
+          [attr.allowfullscreen]="model().allowFullscreen ? '' : null"
+        ></iframe>
+      } @else {
+        <div class="nvb-iframe__empty">
+          {{ 'iframe.blocked' | uiT: 'Blocked insecure iframe source.' }}
+        </div>
+      }
+    } @else {
+      <div class="nvb-iframe__empty">{{ 'iframe.noSource' | uiT: 'No iframe source configured.' }}</div>
+    }
+  </section>
+</element-wrapper>

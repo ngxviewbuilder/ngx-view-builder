@@ -1,0 +1,346 @@
+:host {
+  --nvb-dynamic-table-border: color-mix(
+    in oklab,
+    var(--nvb-color-neutral-300) 78%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  // Same chain the data table uses, so both tables round to the host's radius
+  // rather than to a number picked here.
+  --nvb-dynamic-table-radius: var(
+    --nvb-table-radius,
+    var(--nvb-card-radius, var(--nvb-radius-md, var(--nvb-radius-sm)))
+  );
+  // The header band. Neutral 100 rather than the data table's near white tint:
+  // a dynamic table is an editing grid, and the header has to read as chrome
+  // against rows that are full of input controls.
+  --nvb-dynamic-table-header-bg: var(--nvb-color-neutral-100);
+  // Rows are a grid of controls, not standalone fields: the full input height
+  // makes the table tower over everything around it.
+  --nvb-dynamic-table-row-height: 34px;
+}
+
+.nvb-dynamic-table-surface {
+  --nvb-input-height: var(--nvb-dynamic-table-row-height);
+}
+
+/**
+ * The frame the grid lives in. The outer border is drawn here, not on the cells,
+ * which is what lets the corners round: a collapsed border table cannot round its
+ * own outer edge, so the cells keep only their inner lines and this clips them.
+ */
+.nvb-dynamic-table-surface {
+  margin-top: 2px;
+  border: 1px solid var(--nvb-dynamic-table-border);
+  border-radius: var(--nvb-dynamic-table-radius);
+  background: var(--nvb-color-neutral-000, white);
+  // Columns keep their widths on a narrow screen and the grid scrolls sideways,
+  // instead of the last columns being cut off.
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+// Always gridded: every cell draws its right and bottom line, and the cells on
+// the frame's edge drop theirs so the border is never doubled.
+table td {
+  border: 0;
+  border-right: 1px solid var(--nvb-dynamic-table-border);
+  border-bottom: 1px solid var(--nvb-dynamic-table-border);
+  vertical-align: middle;
+  padding: 0;
+}
+
+table tr > td:last-child {
+  border-right: 0;
+}
+
+table tbody:last-child tr:last-child > td,
+table tfoot tr:last-child > td {
+  border-bottom: 0;
+}
+
+table tbody td {
+  height: var(--nvb-dynamic-table-row-height);
+}
+
+.nvb-dynamic-table-body-cell {
+  transition: background-color 0.16s ease;
+}
+
+.nvb-dynamic-table-body-cell--hidden {
+  opacity: 0.4;
+}
+
+.nvb-dynamic-table-body-cell[data-tone='neutral'] {
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-neutral-100) 84%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+}
+
+.nvb-dynamic-table-body-cell[data-tone='success'] {
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-success-500) 11%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+}
+
+.nvb-dynamic-table-body-cell[data-tone='warning'] {
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-warning-500) 14%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+}
+
+.nvb-dynamic-table-body-cell[data-tone='risk'] {
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-risk-500) 11%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+}
+
+.nvb-dynamic-table-body-cell[data-tone='info'],
+.nvb-dynamic-table-body-cell[data-tone='primary'] {
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-primary-500) 10%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+}
+
+table thead td {
+  background: var(--nvb-dynamic-table-header-bg);
+  color: var(--nvb-color-neutral-800);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  // No padding here: the header cell inside brings its own, and stacking the two
+  // both bloated the row and pushed the editor's focus outline away from the text.
+  padding: 0;
+  white-space: nowrap;
+}
+
+.nvb-group-header-row .nvb-group-header-cell {
+  background: var(--nvb-dynamic-table-header-bg);
+  color: var(--nvb-color-neutral-700);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  padding: 6px 5px;
+}
+
+.nvb-group-header-row .nvb-group-header-cell--empty {
+  background: var(--nvb-dynamic-table-header-bg);
+}
+
+.nvb-group-header-row .nvb-group-header-cell--actions,
+.nvb-totals-cell--actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.nvb-totals-row .nvb-totals-cell {
+  background: var(--nvb-dynamic-table-header-bg);
+  color: var(--nvb-color-neutral-700);
+  font-size: 13px;
+  padding: 6px 8px;
+}
+
+.nvb-delete-column {
+  width: 1%;
+  white-space: nowrap;
+  text-align: center;
+  padding: 0px;
+}
+
+.nvb-remove-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--nvb-color-neutral-600);
+
+  &:hover {
+    color: var(--nvb-color-risk-600);
+  }
+}
+
+.nvb-remove-button__icon {
+  font-size: 18px;
+}
+
+.nvb-control__add-row-button {
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.nvb-empty-table {
+  font-size: 14px;
+  color: var(--nvb-color-neutral-500);
+  text-align: center;
+  padding: 5px;
+}
+
+.nvb-header-last-column {
+  border-left: none;
+}
+
+.nvb-dynamic-table-skeleton {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.nvb-dynamic-table-skeleton__row {
+  height: 32px;
+  border-radius: var(--nvb-radius-md);
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--nvb-color-neutral-100) 88%, var(--nvb-color-surface-mix-target, white)) 0%,
+    color-mix(in oklab, var(--nvb-color-neutral-200) 90%, var(--nvb-color-surface-mix-target, white)) 50%,
+    color-mix(in oklab, var(--nvb-color-neutral-100) 88%, var(--nvb-color-surface-mix-target, white)) 100%
+  );
+  background-size: 210% 100%;
+  animation: dynamic-table-loading-shimmer 1.05s ease-in-out infinite;
+}
+
+:host ::ng-deep td .nvb-control__column-input,
+:host ::ng-deep td .nvb-control__text-input,
+:host ::ng-deep td .nvb-control__attribute-input,
+:host ::ng-deep td .nvb-select-button,
+:host ::ng-deep td .nvb-input-wrapper,
+:host ::ng-deep td textarea.nvb-control__column-input,
+:host ::ng-deep td textarea.nvb-control__text-input {
+  border-radius: 0;
+}
+
+:host ::ng-deep td > * {
+  display: block;
+  height: 100%;
+}
+
+:host ::ng-deep td > * > element-wrapper,
+:host ::ng-deep td > * > element-wrapper .nvb-field,
+:host ::ng-deep td > * > element-wrapper .nvb-field__content {
+  height: 100%;
+}
+
+:host ::ng-deep td > * > element-wrapper .nvb-field__content {
+  width: 100%;
+}
+
+:host ::ng-deep td .nvb-select-container,
+:host ::ng-deep td .nvb-multi-select-container,
+:host ::ng-deep td .nvb-datepicker,
+:host ::ng-deep td .nvb-select__control {
+  height: 100%;
+}
+
+:host ::ng-deep td .nvb-control__text-input,
+:host ::ng-deep td .nvb-control__attribute-input,
+:host ::ng-deep td .nvb-select-button,
+:host ::ng-deep td .nvb-input-wrapper,
+:host ::ng-deep td .nvb-select__control,
+:host ::ng-deep td .nvb-datepicker__control {
+  border: none;
+  min-height: 100%;
+  height: 100%;
+  box-shadow: none;
+  background-color: transparent;
+  box-sizing: border-box;
+}
+
+:host ::ng-deep td .nvb-control__column-input,
+:host ::ng-deep td .nvb-control__text-input,
+:host ::ng-deep td .nvb-control__attribute-input,
+:host ::ng-deep td textarea.nvb-control__column-input {
+  border: none;
+  background-color: transparent;
+  min-height: 100%;
+  height: 100%;
+  box-shadow: none;
+  box-sizing: border-box;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+:host ::ng-deep td textarea.nvb-control__text-input,
+:host ::ng-deep td textarea.nvb-control__attribute-input {
+  border: none;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+:host ::ng-deep td .nvb-input-wrapper,
+:host ::ng-deep td .nvb-input-wrapper.nvb-control__column-input,
+:host ::ng-deep td .nvb-input-wrapper.nvb-control__text-input {
+  min-height: 100%;
+  height: 100%;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+:host ::ng-deep td .nvb-select-value {
+  min-height: 0;
+  line-height: 1.2;
+}
+
+:host ::ng-deep td .nvb-control__column-input:focus,
+:host ::ng-deep td .nvb-control__text-input:focus,
+:host ::ng-deep td .nvb-control__attribute-input:focus,
+:host ::ng-deep td .nvb-control__column-input:focus-visible,
+:host ::ng-deep td .nvb-control__text-input:focus-visible,
+:host ::ng-deep td .nvb-control__attribute-input:focus-visible,
+:host ::ng-deep td textarea.nvb-control__column-input:focus,
+:host ::ng-deep td textarea.nvb-control__column-input:focus-visible {
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+
+@keyframes dynamic-table-loading-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+// A focused corner column follows the frame's rounding (minus its 1px border); the
+// outline traces the header cell's radius, so the frame no longer clips its corner.
+thead tr:first-child td:first-child ::ng-deep .nvb-header-cell {
+  border-top-left-radius: calc(var(--nvb-dynamic-table-radius) - 1px);
+}
+
+thead tr:first-child td:last-child ::ng-deep .nvb-header-cell {
+  border-top-right-radius: calc(var(--nvb-dynamic-table-radius) - 1px);
+}
+
+// A row added with the Add button fades in where it lands, so it is clear what appeared.
+// Rows already there, and rows loaded with the data, do not animate.
+.nvb-row-added {
+  animation: nvb-row-added-in var(--nvb-motion-duration, 180ms) var(--nvb-motion-easing, ease-out) backwards;
+}
+
+@keyframes nvb-row-added-in {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}

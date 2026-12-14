@@ -1,0 +1,35 @@
+<element-wrapper [model]="model()">
+  @if (model()) {
+    <!-- viewerHtml runs through dynamicText as well: markup copied over from a
+         customHtml element carries `{el2}`, `{row.column3}` and `{variable1}`
+         tokens, and leaving them alone printed the braces verbatim. -->
+    <nvb-rich-text-editor
+      [html]="editorHtml()"
+      [viewerHtml]="
+        !isInteractiveEditor()
+          ? ((isViewerType() ? resolvedViewerPayload().html : editorHtml())
+            | dynamicText: model())
+          : null
+      "
+      [htmlCss]="editorCss()"
+      [readOnly]="!isInteractiveEditor()"
+      [showToolbar]="!isViewerType()"
+      [enabledTools]="enabledToolbarTools()"
+      [emitOnInput]="!isRuntimeManaged()"
+      [minimalViewer]="isViewerType()"
+      [showWordCount]="!isViewerType() && !!model()?.showWordCount"
+      [attr.aria-label]="(model()?.label | dynamicText: model()) || model()?.name"
+      [attr.data-testid]="tid('editor')"
+      [testId]="tid('editor')"
+      [placeholder]="
+        isViewerType()
+          ? ('richText.emptyViewer' | uiT: 'Content is empty')
+          : ('richText.placeholder' | uiT: 'Write content...')
+      "
+      (htmlChange)="onHtmlChange($event)"
+      (htmlCssChange)="onHtmlCssChange($event)"
+      (editorFocus)="onEditorFocus()"
+      (editorBlur)="onEditorBlur($event)"
+    ></nvb-rich-text-editor>
+  }
+</element-wrapper>

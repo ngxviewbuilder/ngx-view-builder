@@ -1,0 +1,80 @@
+<element-wrapper
+  [model]="model()"
+  [labelForInput]="null"
+  groupRole="radiogroup"
+  #fieldWrapper="elementWrapper"
+>
+  @if (model().dataSource && !dataSourceLoaded()) {
+    @if (isEditorView()) {
+      <div class="nvb-empty-element-wrapper">
+        <ul class="nvb-empty-row" [class.nvb-row]="model().showInline" [class.nvb-column]="!model().showInline">
+          <li>
+            <input type="checkbox" class="nvb-control__radio-input" tabindex="-1" aria-hidden="true" disabled />
+            <hr class="nvb-empty-row__blank" />
+          </li>
+          <li>
+            <input type="checkbox" class="nvb-control__radio-input" tabindex="-1" aria-hidden="true" disabled />
+            <hr class="nvb-empty-row__blank" />
+          </li>
+          <li>
+            <input type="checkbox" class="nvb-control__radio-input" tabindex="-1" aria-hidden="true" disabled />
+            <hr class="nvb-empty-row__blank" />
+          </li>
+        </ul>
+        <small class="nvb-element-title">
+          <span class="material-symbols-outlined">database</span>
+          {{ model()?.dataSource?.source?.title || model()?.dataSource?.name }}
+        </small>
+      </div>
+    } @else {
+      <ul
+        [id]="fieldWrapper.controlId()"
+        class="nvb-choice-list nvb-choice-list--loading"
+        [class.nvb-choice-list--fit-content]="model().fitContent"
+        [class.nvb-row]="model().showInline"
+        [class.nvb-column]="!model().showInline"
+        [attr.aria-describedby]="fieldWrapper.describedByIds()"
+        aria-busy="true"
+        aria-live="polite"
+        role="status"
+      >
+        @for (placeholder of loadingPlaceholderItems; track placeholder) {
+          <li class="nvb-choice-loading-item" aria-hidden="true">
+            <span class="nvb-choice-loading-dot"></span>
+            <span class="nvb-choice-loading-line"></span>
+          </li>
+        }
+        <span class="nvb-sr-only">{{ 'a11y.loadingOptions' | uiT: 'Loading options...' }}</span>
+      </ul>
+    }
+  } @else {
+    <ul
+      [id]="fieldWrapper.controlId()"
+      class="nvb-choice-list"
+      [class.nvb-choice-list--fit-content]="model().fitContent"
+      [class.nvb-row]="model().showInline"
+      [class.nvb-column]="!model().showInline"
+      [attr.aria-describedby]="fieldWrapper.describedByIds()"
+    >
+      @for (option of visibleOptions(); track option.value ?? $index; let optionIndex = $index) {
+        <li class="nvb-input-wrapper">
+          <input
+            [id]="resolveOptionInputId(option, optionIndex)"
+            type="radio"
+            class="nvb-control__radio-input"
+            [attr.name]="model().name"
+            [attr.value]="option.value"
+            [attr.data-testid]="resolveOptionTestId(option, optionIndex)"
+            [attr.aria-describedby]="fieldWrapper.describedByIds()"
+            [disabled]="model().disabled"
+            (click)="selectOption(option)"
+            (focus)="onOptionFocus(option)"
+            (blur)="onOptionBlur(option)"
+            [checked]="model().value === option.value"
+          />
+          <label [for]="resolveOptionInputId(option, optionIndex)">{{ option.label }}</label>
+        </li>
+      }
+    </ul>
+  }
+</element-wrapper>

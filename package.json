@@ -1,0 +1,72 @@
+{
+  "name": "lib-workspace",
+  "version": "0.0.11",
+  "scripts": {
+    "ng": "ng",
+    "ngx-view-builder-watch": "ng build ngx-view-builder-runtime --watch",
+    "build:ngx-view-builder": "npm run build:ngx-view-builder-runtime && npm run build:ngx-view-builder-designer",
+    "build:ngx-view-builder-plugin-templates": "npm run build:ngx-view-builder && ng build ngx-view-builder-plugin-templates --configuration production",
+    "build:ngx-view-builder-plugins": "npm run build:ngx-view-builder-plugin-templates && npm run build:ngx-view-builder-plugin-shared && npm run build:ngx-view-builder-plugin-logic-map && npm run build:ngx-view-builder-plugin-docs && npm run build:ngx-view-builder-plugin-openapi",
+    "dev-app-start": "ng serve dev-app --no-hmr",
+    "dev-app-start-hmr": "ng serve dev-app --hmr --host 0.0.0.0",
+    "ngx-view-builder-designer-watch": "ng build ngx-view-builder-designer --watch",
+    "build:ngx-view-builder-runtime": "ng build ngx-view-builder-runtime --configuration production && node scripts/build-runtime-cli.mjs",
+    "build:ngx-view-builder-designer": "ng build ngx-view-builder-designer --configuration production",
+    "build:ngx-view-builder-mcp": "npm --prefix projects/ngx-view-builder-mcp run build",
+    "mcp-server-start": "npm --prefix projects/ngx-view-builder-mcp run build && npm --prefix projects/ngx-view-builder-mcp start",
+    "build:ngx-view-builder-plugin-logic-map": "ng build ngx-view-builder-plugin-logic-map --configuration production",
+    "build:ngx-view-builder-plugin-openapi": "ng build ngx-view-builder-plugin-openapi --configuration production",
+    "build:ngx-view-builder-plugin-docs": "ng build ngx-view-builder-plugin-docs --configuration production",
+    "build:ngx-view-builder-plugin-shared": "ng build ngx-view-builder-plugin-shared --configuration production"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "singleQuote": true,
+    "overrides": [
+      {
+        "files": "*.html",
+        "options": {
+          "parser": "angular"
+        }
+      }
+    ]
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/cdk": "^22.2.1",
+    "@angular/common": "^22.3.3",
+    "@angular/compiler": "^22.3.3",
+    "@angular/core": "^22.3.3",
+    "@angular/forms": "^22.3.3",
+    "@angular/platform-browser": "^22.3.3",
+    "@angular/router": "^22.3.3",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.6.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.1",
+    "@angular/cli": "^22.2.2",
+    "@angular/compiler-cli": "^22.3.3",
+    "@codemirror/autocomplete": "^6.20.0",
+    "@codemirror/commands": "^6.9.0",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.11",
+    "@codemirror/lang-javascript": "^6.2.4",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/language": "^6.11.2",
+    "@codemirror/merge": "^6.12.2",
+    "@codemirror/state": "^6.5.4",
+    "@codemirror/view": "^6.39.12",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@types/jexl": "^2.3.4",
+    "@types/lodash-es": "^4.17.12",
+    "codemirror": "^6.0.2",
+    "esbuild": "^0.28.1",
+    "jexl": "^2.3.0",
+    "lodash-es": "^4.17.21",
+    "material-symbols": "^0.46.0",
+    "ng-packagr": "^22.3.0",
+    "prettier": "^3.6.2",
+    "typescript": "~6.0.3"
+  }
+}

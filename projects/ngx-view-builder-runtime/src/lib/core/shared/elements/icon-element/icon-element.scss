@@ -1,0 +1,42 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.nvb-icon-wrap {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nvb-icon,
+.nvb-icon__preview {
+  border: 1px solid var(--nvb-color-neutral-300);
+  background: var(--nvb-color-neutral-000);
+  border-radius: var(--nvb-radius-lg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nvb-icon {
+  cursor: pointer;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+}
+
+.nvb-icon span,
+.nvb-icon__preview span {
+  line-height: 1;
+}
+
+.nvb-icon--filled span {
+  font-variation-settings:
+    'FILL' 1,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+}

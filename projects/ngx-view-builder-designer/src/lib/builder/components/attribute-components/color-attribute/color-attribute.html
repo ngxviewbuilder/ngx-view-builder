@@ -1,0 +1,21 @@
+<div class="nvb-color-row">
+  <input [attr.data-testid]="tid('color-input')"
+    type="color"
+    class="nvb-color-picker"
+    [value]="colorPickerValue"
+    (input)="onColorInput($event)"
+  />
+
+  <input [attr.data-testid]="tid('attribute-input')"
+    type="text"
+    class="nvb-control__attribute-input"
+    [spellcheck]="false"
+    [value]="property().value"
+    (input)="onTextInput($event)"
+    placeholder="#ffffff or rgba(...)"
+  />
+</div>
+
+@if (property().error) {
+  <span class="nvb-error-message">{{ property().error }}</span>
+}

@@ -1,0 +1,120 @@
+<div class="oap" data-testid="openapi-picker">
+  @if (!state.hasSpecs()) {
+    <p class="oap-hint">{{ 'openApi.picker.noSpecs' | nvbT }}</p>
+  } @else {
+    @if (linkedOperation(); as operation) {
+      <div class="oap-card" data-testid="openapi-picker-linked">
+        <div class="oap-card__line">
+          <span class="oap-method" [attr.data-method]="badge(operation).tone">{{ badge(operation).text }}</span>
+          <code class="oap-card__path">{{ operation.path }}</code>
+        </div>
+        @if (operation.summary) {
+          <p class="oap-card__summary">{{ operation.summary }}</p>
+        }
+        @if (operation.kind === 'sse' && operation.events?.length) {
+          <ul class="oap-card__facts">
+            <li>{{ 'openApi.picker.events' | nvbT: { events: operation.events!.join(', ') } }}</li>
+          </ul>
+        }
+        @if (responseHint(); as hint) {
+          <ul class="oap-card__facts">
+            @if (hint.listPath === '') {
+              <li>{{ 'openApi.picker.listRoot' | nvbT }}</li>
+            } @else if (hint.listPath) {
+              <li>{{ 'openApi.picker.listAt' | nvbT: { path: hint.listPath } }}</li>
+            }
+            @if (hint.value && hint.label) {
+              <li>{{ 'openApi.picker.optionFields' | nvbT: { value: hint.value, label: hint.label } }}</li>
+            }
+          </ul>
+        }
+        <div class="oap-card__actions">
+          @if (hasBody()) {
+            <button type="button" class="oap-button oap-button--primary" (click)="openBodyBuilder()" data-testid="openapi-picker-body">
+              {{ 'openApi.picker.editBody' | nvbT }}
+            </button>
+          }
+          <button type="button" class="oap-button" (click)="change()" data-testid="openapi-picker-change">
+            {{ 'openApi.picker.change' | nvbT }}
+          </button>
+          <button type="button" class="oap-button" (click)="showInApiTab()" data-testid="openapi-picker-show">
+            {{ 'openApi.picker.show' | nvbT }}
+          </button>
+          <button type="button" class="oap-button oap-button--quiet" (click)="unlink()" data-testid="openapi-picker-unlink">
+            {{ 'openApi.picker.unlink' | nvbT }}
+          </button>
+        </div>
+      </div>
+    } @else if (link(); as staleLink) {
+      <p class="oap-hint oap-hint--warning" data-testid="openapi-picker-missing">
+        {{ 'openApi.picker.missing' | nvbT: { method: staleLink.method, path: staleLink.path } }}
+      </p>
+    }
+
+    <div class="oap-combo" [class.oap-combo--hidden]="linkedOperation() && !open()">
+      <span class="oap-combo__icon" aria-hidden="true"><nvb-icon name="search" /></span>
+      <input
+        #searchInput
+        type="text"
+        class="oap-combo__input"
+        role="combobox"
+        autocomplete="off"
+        [attr.aria-expanded]="open()"
+        [attr.aria-controls]="listId"
+        [attr.aria-activedescendant]="open() && results().length ? listId + '-' + activeIndex() : null"
+        [attr.aria-label]="'openApi.picker.label' | nvbT"
+        [placeholder]="placeholder()"
+        [value]="query()"
+        (input)="onQuery($any($event.target).value)"
+        (focus)="onFocus()"
+        (blur)="onBlur($event)"
+        (keydown)="onKeydown($event)"
+        data-testid="openapi-picker-search"
+      />
+      @if (open()) {
+        <ul class="oap-list" role="listbox" [id]="listId" data-testid="openapi-picker-results">
+          @for (operation of results(); track operation.key; let index = $index) {
+            <li
+              role="option"
+              tabindex="-1"
+              class="oap-option"
+              [id]="listId + '-' + index"
+              [class.oap-option--active]="index === activeIndex()"
+              [attr.aria-selected]="index === activeIndex()"
+              (mousedown)="$event.preventDefault()"
+              (mouseenter)="activeIndex.set(index)"
+              (click)="choose(operation)"
+              [attr.data-testid]="'openapi-picker-option-' + operation.operationId"
+            >
+              <span class="oap-method" [attr.data-method]="badge(operation).tone">{{ badge(operation).text }}</span>
+              <span class="oap-option__text">
+                <code class="oap-option__path">{{ operation.path }}</code>
+                <span class="oap-option__summary">
+                  {{ operation.summary || operation.operationId }}
+                  @if (multipleSpecs()) {
+                    · {{ specTitle(operation.specId) }}
+                  }
+                </span>
+              </span>
+              @if (operation.deprecated) {
+                <span class="oap-option__flag">{{ 'openApi.deprecated' | nvbT }}</span>
+              }
+            </li>
+          } @empty {
+            <li class="oap-list__empty" role="presentation">
+              @if (loading()) {
+                {{ 'openApi.loading' | nvbT }}
+              } @else {
+                {{ 'openApi.picker.noMatch' | nvbT }}
+              }
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    @for (failure of loadErrors(); track failure.title) {
+      <p class="oap-hint oap-hint--warning">{{ 'openApi.loadFailed' | nvbT: { title: failure.title, message: failure.message } }}</p>
+    }
+  }
+</div>

@@ -1,0 +1,34 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.nvb-single-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nvb-space-3);
+  min-height: var(--nvb-input-height);
+  cursor: pointer;
+  user-select: none;
+}
+
+.nvb-single-checkbox--disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.nvb-single-checkbox__input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.nvb-single-checkbox__label {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--nvb-color-neutral-700);
+}
+
+.nvb-single-checkbox__required {
+  color: var(--nvb-color-risk-600);
+}

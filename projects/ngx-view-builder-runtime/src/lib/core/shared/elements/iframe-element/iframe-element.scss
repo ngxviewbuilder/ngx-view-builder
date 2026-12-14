@@ -1,0 +1,29 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.nvb-iframe {
+  width: 100%;
+}
+
+.nvb-iframe__frame {
+  width: 100%;
+  min-height: 220px;
+  border-radius: var(--nvb-radius-lg);
+  border-style: solid;
+  border-color: var(--nvb-color-neutral-300);
+  background: var(--nvb-color-neutral-000);
+}
+
+.nvb-iframe__empty {
+  min-height: 160px;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  border: 1px dashed var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-radius-lg);
+  color: var(--nvb-color-neutral-500);
+  background: color-mix(in oklch, var(--nvb-color-neutral-000) 92%, var(--nvb-color-neutral-100));
+  text-align: center;
+}

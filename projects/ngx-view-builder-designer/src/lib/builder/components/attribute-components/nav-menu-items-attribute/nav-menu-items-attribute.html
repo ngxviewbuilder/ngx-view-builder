@@ -1,0 +1,203 @@
+<ul class="nvb-nav-menu-items" cdkDropList (cdkDropListDropped)="onDrop($event)">
+  @for (item of items(); track item.id; let i = $index) {
+    <li class="nvb-nav-menu-items__item" cdkDrag>
+      <ng-template cdkDragPlaceholder>
+        <div class="nvb-nav-menu-items__drag-placeholder"></div>
+      </ng-template>
+
+      <div class="nvb-nav-menu-items__item-header">
+        <button
+          type="button"
+          class="nvb-nav-menu-items__drag nvb-icon-button nvb-icon-button--drag"
+          cdkDragHandle
+          [attr.data-testid]="tid('move', i)"
+          [attr.aria-label]="('navMenuItem.move' | uiT: 'Move item') + ' ' + (i + 1)"
+        >
+          <nvb-icon name="drag_indicator"></nvb-icon>
+        </button>
+        <div class="nvb-nav-menu-items__kinds" role="group" [attr.aria-label]="'navMenuItem.kind' | uiT: 'Item type'">
+          @for (kind of kinds; track kind.value) {
+            <button
+              type="button"
+              class="nvb-nav-menu-items__kind"
+              [class.nvb-nav-menu-items__kind--active]="item.kind === kind.value"
+              [attr.aria-pressed]="item.kind === kind.value"
+              [attr.data-testid]="tid('kind-' + kind.value, i)"
+              (click)="setKind(i, kind.value)"
+            >
+              {{ kind.key | uiT: kind.label }}
+            </button>
+          }
+        </div>
+        <button
+          type="button"
+          class="nvb-nav-menu-items__delete nvb-icon-button nvb-icon-button--danger"
+          [attr.data-testid]="tid('remove', i)"
+          [attr.aria-label]="('navMenuItem.remove' | uiT: 'Remove item') + ' ' + (i + 1)"
+          (click)="remove(i)"
+        >
+          <nvb-icon name="delete"></nvb-icon>
+        </button>
+      </div>
+
+      @if (item.kind !== 'divider') {
+        <div class="nvb-nav-menu-items__grid">
+          <label class="nvb-nav-menu-items__field">
+            <span class="nvb-nav-menu-items__label">{{ 'navMenuItem.label' | uiT: 'Label' }}</span>
+            <input
+              type="text"
+              class="nvb-control__attribute-input"
+              [(ngModel)]="item.label"
+              [spellcheck]="false"
+              [attr.data-testid]="tid('label', i)"
+              (ngModelChange)="onItemChange()"
+            />
+          </label>
+          @if (item.kind === 'link') {
+            <label class="nvb-nav-menu-items__field">
+              <span class="nvb-nav-menu-items__label">{{ 'navMenuItem.route' | uiT: 'Route or url' }}</span>
+              <input
+                type="text"
+                class="nvb-control__attribute-input"
+                placeholder="/contacts"
+                [(ngModel)]="item.route"
+                [spellcheck]="false"
+                [attr.data-testid]="tid('route', i)"
+                (ngModelChange)="onItemChange()"
+              />
+            </label>
+            <label class="nvb-nav-menu-items__field">
+              <span class="nvb-nav-menu-items__label">{{ 'navMenuItem.icon' | uiT: 'Icon' }}</span>
+              <input
+                type="text"
+                class="nvb-control__attribute-input"
+                placeholder="dashboard"
+                [(ngModel)]="item.icon"
+                [spellcheck]="false"
+                [attr.data-testid]="tid('icon', i)"
+                (ngModelChange)="onItemChange()"
+              />
+            </label>
+            <label class="nvb-nav-menu-items__field">
+              <span class="nvb-nav-menu-items__label">{{ 'navMenuItem.badge' | uiT: 'Badge' }}</span>
+              <input
+                type="text"
+                class="nvb-control__attribute-input"
+                placeholder="{openTasks}"
+                [(ngModel)]="item.badge"
+                [spellcheck]="false"
+                [attr.data-testid]="tid('badge', i)"
+                (ngModelChange)="onItemChange()"
+              />
+            </label>
+          }
+        </div>
+        <label class="nvb-nav-menu-items__field">
+          <span class="nvb-nav-menu-items__label">{{ 'navMenuItem.visibleIf' | uiT: 'Visible if' }}</span>
+          <input
+            type="text"
+            class="nvb-control__attribute-input"
+            [placeholder]="'navMenuItem.visibleIfPlaceholder' | uiT: '{role} == \'admin\''"
+            [(ngModel)]="item.visibleIf"
+            [spellcheck]="false"
+            [attr.data-testid]="tid('visible-if', i)"
+            (ngModelChange)="onItemChange()"
+          />
+        </label>
+        @if (item.kind === 'link') {
+          <label class="nvb-nav-menu-items__check">
+            <input
+              type="checkbox"
+              [(ngModel)]="item.exact"
+              [attr.data-testid]="tid('exact', i)"
+              (ngModelChange)="onItemChange()"
+            />
+            <span>{{ 'navMenuItem.exact' | uiT: 'Active only on this exact url' }}</span>
+          </label>
+
+          <div class="nvb-nav-menu-items__children">
+            <span class="nvb-nav-menu-items__label">{{ 'navMenuItem.children' | uiT: 'Sub-links' }}</span>
+            @if (item.children?.length) {
+              <p class="nvb-nav-menu-items__note">
+                {{ 'navMenuItem.childrenNote' | uiT: 'This link now opens its sub-links instead of navigating. Sub-links show no icon.' }}
+              </p>
+            }
+            @for (child of item.children ?? []; track child.id; let c = $index) {
+              <div class="nvb-nav-menu-items__child">
+                <div class="nvb-nav-menu-items__grid">
+                  <label class="nvb-nav-menu-items__field">
+                    <span class="nvb-nav-menu-items__label">{{ 'navMenuItem.label' | uiT: 'Label' }}</span>
+                    <input
+                      type="text"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="child.label"
+                      [spellcheck]="false"
+                      [attr.data-testid]="tid('child-label', i + '-' + c)"
+                      (ngModelChange)="onItemChange()"
+                    />
+                  </label>
+                  <label class="nvb-nav-menu-items__field">
+                    <span class="nvb-nav-menu-items__label">{{ 'navMenuItem.route' | uiT: 'Route or url' }}</span>
+                    <input
+                      type="text"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="child.route"
+                      [spellcheck]="false"
+                      [attr.data-testid]="tid('child-route', i + '-' + c)"
+                      (ngModelChange)="onItemChange()"
+                    />
+                  </label>
+                  <label class="nvb-nav-menu-items__field">
+                    <span class="nvb-nav-menu-items__label">{{ 'navMenuItem.badge' | uiT: 'Badge' }}</span>
+                    <input
+                      type="text"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="child.badge"
+                      [spellcheck]="false"
+                      [attr.data-testid]="tid('child-badge', i + '-' + c)"
+                      (ngModelChange)="onItemChange()"
+                    />
+                  </label>
+                  <label class="nvb-nav-menu-items__field">
+                    <span class="nvb-nav-menu-items__label">{{ 'navMenuItem.visibleIf' | uiT: 'Visible if' }}</span>
+                    <input
+                      type="text"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="child.visibleIf"
+                      [spellcheck]="false"
+                      [attr.data-testid]="tid('child-visible-if', i + '-' + c)"
+                      (ngModelChange)="onItemChange()"
+                    />
+                  </label>
+                </div>
+                <button
+                  type="button"
+                  class="nvb-nav-menu-items__child-remove nvb-icon-button nvb-icon-button--danger"
+                  [attr.data-testid]="tid('child-remove', i + '-' + c)"
+                  [attr.aria-label]="'navMenuItem.removeChild' | uiT: 'Remove sub-link'"
+                  (click)="removeChild(i, c)"
+                >
+                  <nvb-icon name="delete"></nvb-icon>
+                </button>
+              </div>
+            }
+            <button
+              type="button"
+              class="nvb-nav-menu-items__child-add"
+              [attr.data-testid]="tid('child-add', i)"
+              (click)="addChild(i)"
+            >
+              <nvb-icon name="add"></nvb-icon>
+              {{ 'navMenuItem.addChild' | uiT: 'Add sub-link' }}
+            </button>
+          </div>
+        }
+      }
+    </li>
+  }
+</ul>
+
+<button type="button" class="nvb-control__add-row-button" [attr.data-testid]="tid('add')" (click)="addItem()">
+  <nvb-icon name="add_circle"></nvb-icon>
+  {{ 'common.add' | uiT: 'Add' }}
+</button>

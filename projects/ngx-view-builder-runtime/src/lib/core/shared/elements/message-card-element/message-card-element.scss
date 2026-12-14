@@ -1,0 +1,371 @@
+:host {
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+  container-name: nvb-message;
+}
+
+/*
+ * One component, three appearances:
+ * - soft (default): a tinted banner, the icon beside the text
+ * - card: a white card with the icon in a tile above the text, for feature lists and
+ *   empty states
+ * - accent: a coloured rule on the left and no box, for a hint inside a form
+ * Title and description always share one left edge; buttons are small and sit under the
+ * text, or beside it with `actionsLayout: inline` when there is room.
+ */
+.nvb-message-card {
+  --nvb-message-accent: var(--nvb-color-primary-600);
+  --nvb-message-tint: var(--nvb-color-primary-500);
+  --nvb-message-bg: var(--nvb-color-neutral-000);
+  --nvb-message-border: var(--nvb-color-neutral-200);
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+  padding: 12px 14px;
+  border: 1px solid var(--nvb-message-border);
+  border-radius: var(--nvb-radius-md, var(--nvb-radius-lg));
+  background: var(--nvb-message-bg);
+  color: var(--nvb-color-neutral-700);
+}
+
+.nvb-message-card--no-icon {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Room for the close button, so long titles never run under it. */
+.nvb-message-card--dismissible {
+  padding-right: 44px;
+}
+
+.nvb-message-card__icon {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nvb-message-accent);
+}
+
+.nvb-message-card__icon nvb-icon {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+}
+
+.nvb-message-card__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nvb-message-card__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nvb-message-card__title {
+  margin: 0;
+  color: var(--nvb-color-neutral-900);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.nvb-message-card__description {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--nvb-color-neutral-600);
+  /* Keeps the line breaks the creator typed, but collapses indentation. */
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Icon and title line up on the first text line. */
+.nvb-message-card--appearance-soft .nvb-message-card__icon,
+.nvb-message-card--appearance-accent .nvb-message-card__icon {
+  margin-top: 0;
+}
+
+/* ── Actions: small buttons ─────────────────────────────────────────── */
+
+.nvb-message-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.nvb-message-card__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-button-radius, var(--nvb-radius-md));
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-800);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.nvb-message-card__button nvb-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+}
+
+.nvb-message-card__button:hover {
+  background: var(--nvb-color-neutral-050);
+}
+
+.nvb-message-card__button:focus-visible,
+.nvb-message-card__dismiss:focus-visible {
+  outline: 0;
+  box-shadow: var(--nvb-focus-ring);
+}
+
+/* Filled */
+.nvb-message-card__button--filled {
+  color: var(--nvb-color-neutral-000);
+}
+
+.nvb-message-card__button--filled.nvb-message-card__button--accent {
+  background: var(--nvb-message-accent);
+  border-color: var(--nvb-message-accent);
+}
+
+.nvb-message-card__button--filled.nvb-message-card__button--primary {
+  background: var(--nvb-color-primary-600);
+  border-color: var(--nvb-color-primary-600);
+}
+
+.nvb-message-card__button--filled.nvb-message-card__button--risk {
+  background: var(--nvb-color-risk-600);
+  border-color: var(--nvb-color-risk-600);
+}
+
+.nvb-message-card__button--filled.nvb-message-card__button--neutral {
+  background: var(--nvb-color-neutral-800);
+  border-color: var(--nvb-color-neutral-800);
+}
+
+.nvb-message-card__button--filled:hover {
+  background: color-mix(in oklab, var(--nvb-message-accent) 88%, var(--nvb-color-neutral-950));
+}
+
+.nvb-message-card__button--filled.nvb-message-card__button--primary:hover {
+  background: var(--nvb-color-primary-700);
+}
+
+.nvb-message-card__button--filled.nvb-message-card__button--risk:hover {
+  background: var(--nvb-color-risk-700);
+}
+
+.nvb-message-card__button--filled.nvb-message-card__button--neutral:hover {
+  background: var(--nvb-color-neutral-900);
+}
+
+/* Outlined and text */
+.nvb-message-card__button--outlined.nvb-message-card__button--accent,
+.nvb-message-card__button--text.nvb-message-card__button--accent {
+  color: var(--nvb-message-accent);
+}
+
+.nvb-message-card__button--outlined.nvb-message-card__button--primary,
+.nvb-message-card__button--text.nvb-message-card__button--primary {
+  color: var(--nvb-color-primary-700);
+}
+
+.nvb-message-card__button--outlined.nvb-message-card__button--risk,
+.nvb-message-card__button--text.nvb-message-card__button--risk {
+  color: var(--nvb-color-risk-700);
+}
+
+.nvb-message-card__button--outlined.nvb-message-card__button--risk {
+  border-color: color-mix(in oklab, var(--nvb-color-risk-500) 45%, var(--nvb-color-neutral-300));
+}
+
+.nvb-message-card__button--text {
+  border-color: transparent;
+  background: transparent;
+  padding-inline: 6px;
+}
+
+/* A text button keeps its hover padding but lines its label up with the text above. */
+.nvb-message-card__button--text:first-child {
+  margin-left: -6px;
+}
+
+.nvb-message-card__button--text:hover {
+  background: color-mix(in oklab, var(--nvb-message-tint) 10%, transparent);
+}
+
+/* ── Dismiss ────────────────────────────────────────────────────────── */
+
+.nvb-message-card__dismiss {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--nvb-control-radius, var(--nvb-radius-md));
+  background: transparent;
+  color: var(--nvb-color-neutral-500);
+  cursor: pointer;
+}
+
+.nvb-message-card__dismiss nvb-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+}
+
+.nvb-message-card__dismiss:hover {
+  background: color-mix(in oklab, var(--nvb-color-neutral-900) 7%, transparent);
+  color: var(--nvb-color-neutral-800);
+}
+
+/* ── Appearance: soft (default) ─────────────────────────────────────── */
+
+.nvb-message-card--appearance-soft {
+  --nvb-message-bg: color-mix(in oklab, var(--nvb-message-tint) 7%, var(--nvb-color-neutral-000));
+  --nvb-message-border: color-mix(in oklab, var(--nvb-message-tint) 26%, var(--nvb-color-neutral-200));
+}
+
+/* ── Appearance: card ───────────────────────────────────────────────── */
+
+.nvb-message-card--appearance-card {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 14px;
+  padding: 18px;
+  border-color: var(--nvb-color-neutral-200);
+  background: var(--nvb-color-neutral-000);
+  box-shadow: var(--nvb-shadow-2, 0 1px 2px rgb(0 0 0 / 6%));
+}
+
+.nvb-message-card--appearance-card.nvb-message-card--dismissible {
+  padding-right: 18px;
+}
+
+.nvb-message-card--appearance-card .nvb-message-card__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--nvb-radius-lg);
+  background: color-mix(in oklab, var(--nvb-message-tint) 12%, var(--nvb-color-neutral-000));
+}
+
+.nvb-message-card--appearance-card .nvb-message-card__title {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.nvb-message-card--appearance-card .nvb-message-card__text {
+  gap: 4px;
+}
+
+.nvb-message-card--appearance-card .nvb-message-card__body {
+  gap: 14px;
+}
+
+/* ── Appearance: accent ─────────────────────────────────────────────── */
+
+.nvb-message-card--appearance-accent {
+  padding: 2px 0 2px 14px;
+  border: 0;
+  border-left: 3px solid var(--nvb-message-accent);
+  border-radius: 0;
+  background: transparent;
+}
+
+.nvb-message-card--appearance-accent.nvb-message-card--dismissible {
+  padding-right: 36px;
+}
+
+.nvb-message-card--appearance-accent .nvb-message-card__dismiss {
+  top: -2px;
+  right: 0;
+}
+
+/* ── Inline actions: beside the text when the card is wide enough ───── */
+
+@container nvb-message (min-width: 560px) {
+  .nvb-message-card--actions-inline .nvb-message-card__body {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .nvb-message-card--actions-inline .nvb-message-card__actions {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+}
+
+/* ── Variants: the colour only ──────────────────────────────────────── */
+
+.nvb-message-card--info {
+  --nvb-message-accent: var(--nvb-color-primary-600);
+  --nvb-message-tint: var(--nvb-color-primary-500);
+}
+
+.nvb-message-card--primary {
+  --nvb-message-accent: var(--nvb-color-primary-600);
+  --nvb-message-tint: var(--nvb-color-primary-500);
+}
+
+.nvb-message-card--neutral {
+  --nvb-message-accent: var(--nvb-color-neutral-600);
+  --nvb-message-tint: var(--nvb-color-neutral-500);
+}
+
+.nvb-message-card--success {
+  --nvb-message-accent: var(--nvb-color-success-700);
+  --nvb-message-tint: var(--nvb-color-success-500);
+}
+
+.nvb-message-card--warn,
+.nvb-message-card--warning {
+  --nvb-message-accent: var(--nvb-color-warning-700);
+  --nvb-message-tint: var(--nvb-color-warning-500);
+}
+
+.nvb-message-card--risk,
+.nvb-message-card--error {
+  --nvb-message-accent: var(--nvb-color-risk-700);
+  --nvb-message-tint: var(--nvb-color-risk-500);
+}
+
+/* A neutral soft message is a plain card with a hairline, not a grey wash. */
+.nvb-message-card--neutral.nvb-message-card--appearance-soft {
+  --nvb-message-bg: var(--nvb-color-neutral-000);
+  --nvb-message-border: var(--nvb-color-neutral-200);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nvb-message-card__button {
+    transition: none;
+  }
+}

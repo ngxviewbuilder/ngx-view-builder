@@ -1,0 +1,68 @@
+<element-wrapper [model]="model()">
+  @let dynamicImageSrc = (model().src | dynamicText: model()).trim();
+  @let imageSrc = (model().srcFile ?? '').trim() || dynamicImageSrc;
+  @let imageAlt = (model().alt | dynamicText: model()) || ('image.altDefault' | uiT: 'Image');
+  @let imageTitle = (model().title | dynamicText: model()).trim();
+  @let caption = (model().caption | dynamicText: model()).trim();
+  @let linkUrl = resolveSafeLinkUrl((model().linkUrl | dynamicText: model()).trim());
+  @let openInNewTab = model().openInNewTab;
+
+  <figure class="nvb-image-wrap" [attr.data-testid]="tid('root')">
+    <div class="nvb-image" [ngStyle]="imageFrameStyle()">
+      @if (imageSrc) {
+        @if (linkUrl) {
+          <a [attr.data-testid]="tid('link')"
+            class="nvb-image__media nvb-image__media--link"
+            [href]="linkUrl"
+            [attr.target]="openInNewTab ? '_blank' : null"
+            [attr.rel]="openInNewTab ? 'noopener noreferrer' : null"
+            [attr.aria-label]="imageAlt"
+          >
+            <img
+              class="nvb-image__img"
+              [src]="imageSrc"
+              [alt]="imageAlt"
+              [attr.title]="imageTitle || null"
+              [attr.loading]="model().loading || 'lazy'"
+              [style.object-fit]="resolveFit()"
+              [style.object-position]="resolveObjectPosition()"
+            />
+          </a>
+        } @else {
+          <div class="nvb-image__media">
+            <img [attr.data-testid]="tid('image')"
+              class="nvb-image__img"
+              [src]="imageSrc"
+              [alt]="imageAlt"
+              [attr.title]="imageTitle || null"
+              [attr.loading]="model().loading || 'lazy'"
+              [style.object-fit]="resolveFit()"
+              [style.object-position]="resolveObjectPosition()"
+              (click)="onImageClick(imageSrc, $event)"
+            />
+          </div>
+        }
+      } @else {
+        <div class="nvb-image__placeholder">
+          <span class="material-symbols-outlined">image</span>
+          <p>{{ 'image.noSource' | uiT: 'No image source' }}</p>
+        </div>
+      }
+    </div>
+
+    @if (caption) {
+      <figcaption class="nvb-image__caption" [style.text-align]="resolveCaptionAlign()">
+        {{ caption }}
+      </figcaption>
+    }
+  </figure>
+
+  @if (previewOpen()) {
+    <div [attr.data-testid]="tid('close-preview')" class="nvb-image-preview" (click)="closePreview()">
+      <button [attr.data-testid]="tid('close')" type="button" class="nvb-image-preview__close" (click)="closePreview($event)">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+      <img [src]="previewSrc()" [alt]="imageAlt" />
+    </div>
+  }
+</element-wrapper>

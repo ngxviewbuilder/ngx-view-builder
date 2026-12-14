@@ -1,0 +1,188 @@
+.nvb-page {
+  /* --nvb-page-* hooks let the canvas render mode drop the card, as in the runtime. */
+  padding: var(--nvb-page-padding, 12px);
+  margin-bottom: var(--nvb-page-margin-bottom, 25px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--nvb-page-gap, 8px);
+  border-radius: var(--nvb-page-radius, var(--nvb-radius-md));
+  position: relative;
+  border: 1px solid transparent;
+  transition:
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
+
+  &__header {
+    display: var(--nvb-page-header-display, block);
+  }
+
+  &__header-title {
+    color: var(--nvb-color-neutral-900);
+    font-size: var(--nvb-text-subtitle2);
+    line-height: 22px;
+  }
+
+  &__header-description {
+    color: color-mix(
+      in oklab,
+      var(--nvb-color-neutral-600) 84%,
+      var(--nvb-color-surface-mix-target, white)
+    );
+    font-size: var(--nvb-text-body1);
+    line-height: 20px;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  &__footer-action {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: 15px;
+  }
+
+  &--focused {
+    outline: 2px solid var(--nvb-color-primary-500);
+    outline-offset: 2px;
+  }
+
+  &--editor.nvb-page--hovered:not(.nvb-page--focused) {
+    border-color: color-mix(in oklab, var(--nvb-color-neutral-300) 82%, var(--nvb-color-neutral-400));
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--nvb-color-neutral-300) 38%, transparent);
+  }
+
+  &__content {
+    display: flex;
+    flex-wrap: wrap;
+    z-index: 1;
+    padding: var(--nvb-page-content-padding, 4px);
+  }
+}
+
+.nvb-page-backgraund {
+  background-color: var(
+    --nvb-page-surface,
+    color-mix(in oklab, var(--nvb-color-neutral-000) 90%, var(--nvb-color-neutral-050))
+  );
+  border: 1px solid
+    var(
+      --nvb-page-border-color,
+      color-mix(in oklab, var(--nvb-color-neutral-300) 78%, var(--nvb-color-surface-mix-target, white))
+    );
+}
+
+.nvb-empty-page {
+  background-color: var(--nvb-color-neutral-050);
+  padding: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--nvb-color-neutral-200);
+
+  &__icon {
+    font-size: 60px;
+    color: var(--nvb-color-neutral-600);
+  }
+
+  &__text {
+    color: var(--nvb-color-neutral-600);
+    font-size: var(--nvb-text-body1);
+    line-height: 20px;
+  }
+}
+
+.nvb-empty-page.nvb-top-drop-zone--overlay {
+  border-color: var(--nvb-color-primary-500);
+  background-color: color-mix(in oklab, var(--nvb-color-primary-050) 58%, var(--nvb-color-neutral-050));
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--nvb-color-primary-500) 42%, transparent);
+}
+
+// The selected page gets the same tag and quick actions as a selected element, on its
+// top edge so they never cover the page title.
+.nvb-page-chrome {
+  position: absolute;
+  top: 0;
+  left: 10px;
+  right: 10px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transform: translateY(calc(-100% + 5px));
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+.nvb-page-chrome__tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  max-width: 60%;
+  overflow: hidden;
+  padding: 1px 6px;
+  border-radius: var(--nvb-radius-sm);
+  /* 600, not the 500 selection blue: white text needs 4.5:1. */
+  background: var(--nvb-color-primary-600);
+  color: var(--nvb-color-neutral-000, #fff);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.nvb-page-chrome__name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nvb-page-chrome__actions {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 1px;
+  padding: 1px;
+  border: 1px solid color-mix(in oklab, var(--nvb-color-primary-500) 35%, var(--nvb-color-neutral-200));
+  border-radius: var(--nvb-radius-md);
+  background: var(--nvb-color-neutral-000);
+  box-shadow: 0 1px 3px color-mix(in oklab, var(--nvb-color-neutral-900) 10%, transparent);
+}
+
+.nvb-page-chrome__button {
+  width: 24px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nvb-radius-sm);
+  background: transparent;
+  color: var(--nvb-color-neutral-500);
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--nvb-color-neutral-100);
+    color: var(--nvb-color-neutral-900);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--nvb-color-primary-500);
+    outline-offset: -1px;
+  }
+
+  &--danger:hover {
+    background: color-mix(in oklab, var(--nvb-color-risk-500, #ef4444) 12%, transparent);
+    color: var(--nvb-color-risk-700, #b91c1c);
+  }
+}

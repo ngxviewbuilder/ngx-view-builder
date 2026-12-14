@@ -1,0 +1,23 @@
+<element-wrapper [model]="model()">
+  <label class="nvb-single-checkbox" [class.nvb-single-checkbox--disabled]="model().disabled">
+    <input
+      class="nvb-single-checkbox__input nvb-control__checkbox-input"
+      type="checkbox"
+      [attr.id]="model().name ? model().name + '-single-checkbox' : null"
+      [attr.name]="model().name || null"
+      [attr.data-testid]="tid('root')"
+      [attr.aria-label]="checkboxLabel() | dynamicText: model()"
+      [checked]="checked()"
+      [disabled]="model().disabled"
+      (change)="onToggle($event)"
+      (focus)="onFocus()"
+      (blur)="onBlur()"
+    />
+    <span class="nvb-single-checkbox__label">
+      {{ checkboxLabel() | dynamicText: model() }}
+      @if (model().required) {
+        <span class="nvb-single-checkbox__required">*</span>
+      }
+    </span>
+  </label>
+</element-wrapper>

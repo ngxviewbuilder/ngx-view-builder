@@ -1,0 +1,32 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.nvb-text-input {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+
+.nvb-text-input__field--with-counter {
+  padding-right: 54px !important;
+}
+
+:host ::ng-deep .nvb-control__text-input,
+:host ::ng-deep .nvb-control__column-input {
+  padding-left: 10px;
+  padding-inline-start: 10px;
+  text-indent: 0;
+}
+
+.nvb-text-input__counter {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--nvb-color-neutral-500);
+  pointer-events: none;
+}

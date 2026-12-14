@@ -1,0 +1,43 @@
+<element-wrapper [model]="model()" #fieldWrapper="elementWrapper">
+  <div
+    class="nvb-signature-pad"
+    [class.nvb-signature-pad--disabled]="model().disabled"
+    [class.nvb-signature-pad--readonly]="model().readOnly"
+  >
+    <div class="nvb-signature-pad__canvas-wrapper">
+      <canvas
+        #canvas
+        class="nvb-signature-pad__canvas"
+        [style.height.px]="model().canvasHeight"
+        [attr.aria-label]="(model().label | dynamicText: model()) || 'Signature pad'"
+        [attr.role]="'img'"
+        [attr.data-testid]="tid('root')"
+      ></canvas>
+
+      @if (model().disabled || model().readOnly) {
+        <div class="nvb-signature-pad__overlay" aria-hidden="true"></div>
+      }
+    </div>
+
+    <div class="nvb-signature-pad__footer">
+      <span class="nvb-signature-pad__hint">
+        @if (isEmpty()) {
+          Sign above
+        }
+      </span>
+      @if (!model().disabled && !model().readOnly) {
+        <button
+          type="button"
+          class="nvb-signature-pad__clear"
+          [disabled]="isEmpty()"
+          [attr.aria-label]="model().clearLabel || 'Clear signature'"
+          [attr.data-testid]="tid('clear')"
+          (click)="onClear($event)"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">backspace</span>
+          {{ model().clearLabel || 'Clear' }}
+        </button>
+      }
+    </div>
+  </div>
+</element-wrapper>

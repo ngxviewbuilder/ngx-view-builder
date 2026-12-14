@@ -1,0 +1,81 @@
+<!-- Spacing: horizontal and vertical by default,
+     every side on request, one unit for all of them. -->
+<div class="nvb-spacing" [class.nvb-spacing--sides]="mode() === 'sides'">
+  @if (mode() !== 'sides') {
+    <label class="nvb-spacing__field" [title]="'spacing.horizontal' | uiT: 'Left and right'">
+      <svg class="nvb-spacing__icon" viewBox="0 0 14 14" aria-hidden="true">
+        <rect x="3.5" y="3.5" width="7" height="7" rx="1" class="nvb-spacing__icon-box" />
+        <path d="M1.5 2v10M12.5 2v10" class="nvb-spacing__icon-side" />
+      </svg>
+      <input [attr.data-testid]="tid('horizontal')"
+        type="number"
+        inputmode="decimal"
+        placeholder="0"
+        [value]="horizontal()"
+        (input)="setAxis('horizontal', $event)"
+        [attr.aria-label]="'spacing.horizontal' | uiT: 'Left and right'"
+      />
+    </label>
+    <label class="nvb-spacing__field" [title]="'spacing.vertical' | uiT: 'Top and bottom'">
+      <svg class="nvb-spacing__icon" viewBox="0 0 14 14" aria-hidden="true">
+        <rect x="3.5" y="3.5" width="7" height="7" rx="1" class="nvb-spacing__icon-box" />
+        <path d="M2 1.5h10M2 12.5h10" class="nvb-spacing__icon-side" />
+      </svg>
+      <input [attr.data-testid]="tid('vertical')"
+        type="number"
+        inputmode="decimal"
+        placeholder="0"
+        [value]="vertical()"
+        (input)="setAxis('vertical', $event)"
+        [attr.aria-label]="'spacing.vertical' | uiT: 'Top and bottom'"
+      />
+    </label>
+  } @else {
+    @for (side of sides; track side.key; let tidIndex1 = $index) {
+      <label class="nvb-spacing__field" [title]="side.key | uiT: side.label">
+        <svg class="nvb-spacing__icon" viewBox="0 0 14 14" aria-hidden="true">
+          <rect x="2" y="2" width="10" height="10" rx="1.5" class="nvb-spacing__icon-box" />
+          <path [attr.d]="side.path" class="nvb-spacing__icon-side" />
+        </svg>
+        <input [attr.data-testid]="tid('number-input', tidIndex1)"
+          type="number"
+          inputmode="decimal"
+          placeholder="0"
+          [value]="sideValue(side.name)"
+          (input)="setSide(side.name, $event)"
+          [attr.aria-label]="side.key | uiT: side.label"
+        />
+      </label>
+    }
+  }
+
+  <div class="nvb-spacing__tools">
+    <nvb-select [testId]="tid('unit')"
+      class="nvb-spacing__unit"
+      [value]="unit()"
+      (change)="setUnit($event)"
+      [attr.aria-label]="'spacing.unit' | uiT: 'Unit'"
+    >
+      @for (option of units; track option) {
+        <option [value]="option">{{ option }}</option>
+      }
+    </nvb-select>
+    <button [attr.data-testid]="tid('each-side')"
+      type="button"
+      class="nvb-spacing__toggle"
+      [class.nvb-spacing__toggle--on]="mode() === 'sides'"
+      [attr.aria-pressed]="mode() === 'sides'"
+      [attr.aria-label]="'spacing.eachSide' | uiT: 'Each side'"
+      [title]="'spacing.eachSide' | uiT: 'Each side'"
+      (click)="toggleSides()"
+    >
+      <svg viewBox="0 0 14 14" aria-hidden="true">
+        <path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" />
+      </svg>
+    </button>
+  </div>
+</div>
+
+@if (property().error) {
+  <span class="nvb-error-message">{{ property().error }}</span>
+}

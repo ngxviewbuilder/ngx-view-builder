@@ -1,0 +1,259 @@
+<div class="nvb-element-sidebar">
+  <div class="nvb-element-sidebar__elements-panel">
+    <div class="nvb-element-sidebar__search-panel">
+      <div class="nvb-element-sidebar__search-block">
+        <div class="nvb-element-sidebar__search-title">
+          {{ 'sidebar.searchElements' | uiT: 'Find element in library' }}
+        </div>
+        <builder-search-input
+          class="nvb-element-sidebar__search-input-wrap"
+          [value]="elementSearchTerm"
+          [placeholder]="'sidebar.searchElements' | uiT: 'Find element in library'"
+          [ariaLabel]="'sidebar.searchElements' | uiT: 'Find element in library'"
+          [clearAriaLabel]="'common.clear' | uiT: 'Clear search'"
+          testId="sidebar-element-search"
+          (valueChanged)="elementSearchTerm = $event"
+          (cleared)="clearElementSearch()"
+        />
+      </div>
+    </div>
+
+    <div class="nvb-element-sidebar__tree">
+      @if (hasElementSearchTerm()) {
+        @let availableMatches = getFilteredAvailableElements();
+        @let filteredCopies = getFilteredCopies();
+
+        <div class="nvb-element-sidebar__search-results">
+          @if (!availableMatches.length && !filteredCopies.length) {
+            <p class="nvb-element-sidebar__library-empty">
+              {{ 'sidebar.noMatches' | uiT: 'No matches found.' }}
+            </p>
+          }
+
+          @if (availableMatches.length) {
+            <section class="nvb-element-sidebar__search-section">
+              <h4 class="nvb-element-sidebar__search-section-title">
+                {{ 'sidebar.elements' | uiT: 'Elements' }}
+              </h4>
+              @for (el of availableMatches; track el.type + '-' + el.groupCode) {
+                <div class="nvb-element-sidebar__search-result">
+                  <draggable-item
+                    [text]="el.label"
+                    [icon]="el.icon"
+                    [iconSvg]="el.iconSvg ?? null"
+                    [testId]="'sidebar-element-search-item-' + el.type"
+                    draggable="true"
+                    class="nvb-element-sidebar__tree-item"
+                    (dragstart)="onDragStart($event, el)"
+                    (dragend)="onDragEnd()"
+                    (click)="viewport.compact() && addElement(el)"
+                    (dblclick)="!viewport.compact() && addElement(el)"
+                    (keydown)="onTileKeydown($event, el)"
+                  />
+                  <span class="nvb-element-sidebar__search-meta">{{ el.groupLabel }}</span>
+                </div>
+              }
+            </section>
+          }
+
+          @if (filteredCopies.length) {
+            <section class="nvb-element-sidebar__search-section">
+              <h4 class="nvb-element-sidebar__search-section-title">
+                {{ 'sidebar.copies' | uiT: 'Copies' }}
+              </h4>
+              <div class="nvb-element-sidebar__library-list">
+                @for (item of filteredCopies; track item.id) {
+                  <div class="nvb-element-sidebar__library-item">
+                    <draggable-item
+                      [text]="item.label"
+                      [icon]="item.icon"
+                      [iconSvg]="item.iconSvg ?? null"
+                      [testId]="'sidebar-copy-item-' + item.id"
+                      draggable="true"
+                      class="nvb-element-sidebar__tree-item"
+                      [class.nvb-element-sidebar__tree-item--disabled]="item.type === 'page'"
+                      (dragstart)="onLibraryDragStart($event, item)"
+                      (dragend)="onDragEnd()"
+                      (click)="viewport.compact() && addLibraryItem(item)"
+                      (dblclick)="!viewport.compact() && addLibraryItem(item)"
+                      (keydown.enter)="addLibraryItem(item)"
+                    />
+                    @if (item.type === 'page') {
+                      <button
+                        type="button"
+                        class="nvb-element-sidebar__library-action"
+                        (click)="addCopiedPage(item)"
+                        [attr.aria-label]="'Add copied page ' + item.label"
+                        [attr.data-testid]="'sidebar-copy-add-page-' + item.id"
+                      >
+                        {{ 'sidebar.addCopiedPage' | uiT: 'Add page' }}
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="nvb-element-sidebar__library-delete"
+                      (click)="deleteCopy(item.id)"
+                      [attr.aria-label]="'Delete copy ' + item.label"
+                      [attr.data-testid]="'sidebar-copy-delete-' + item.id"
+                    >
+                      <nvb-icon name="close"></nvb-icon>
+                    </button>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+        </div>
+      } @else {
+        @if (!elementTreeRoots.length) {
+          <p class="nvb-element-sidebar__library-empty">
+            {{ 'sidebar.emptyElements' | uiT: 'No elements.' }}
+          </p>
+        } @else {
+          @for (root of elementTreeRoots; track root.code) {
+            <div class="nvb-element-sidebar__tree-node">
+              <button
+                type="button"
+                class="nvb-element-sidebar__tree-node-header"
+                [class.nvb-element-sidebar__tree-node-header--open]="isOpen(root.code)"
+                (click)="toggleNode(root.code)"
+                [attr.aria-expanded]="isOpen(root.code)"
+                [attr.aria-label]="
+                  ('sidebar.toggleGroup' | uiT: 'Toggle group') + ' ' + root.label
+                "
+                [attr.data-testid]="'sidebar-tree-root-' + root.code"
+              >
+                <nvb-icon
+                  class="nvb-element-sidebar__tree-icon"
+                  [name]="root.icon ?? 'widgets'"
+                  [svg]="root.iconSvg ?? null"
+                ></nvb-icon>
+                <span class="nvb-element-sidebar__tree-label">{{ root.label }}</span>
+              </button>
+
+              @if (isOpen(root.code) && root.children?.length) {
+                <div class="nvb-element-sidebar__tree-children">
+                  @for (child of root.children; track child.code) {
+                    <div class="nvb-element-sidebar__tree-node">
+                      <button
+                        type="button"
+                        class="nvb-element-sidebar__tree-node-header nvb-element-sidebar__tree-node-header--group"
+                        (click)="toggleNode(child.code)"
+                        [attr.aria-expanded]="isOpen(child.code)"
+                        [attr.aria-label]="
+                          ('sidebar.toggleGroup' | uiT: 'Toggle group') + ' ' + child.label
+                        "
+                        [attr.data-testid]="'sidebar-tree-group-' + child.code"
+                      >
+                        <nvb-icon
+                          class="nvb-element-sidebar__tree-toggle"
+                          [name]="isOpen(child.code) ? 'expand_more' : 'chevron_right'"
+                        ></nvb-icon>
+                        <span class="nvb-element-sidebar__tree-label">{{ child.label }}</span>
+                      </button>
+
+                      @if (isOpen(child.code) && child.elements?.length) {
+                        <div
+                          class="nvb-element-sidebar__tree-items"
+                          role="list"
+                          [attr.aria-label]="child.label"
+                        >
+                          @for (el of child.elements; track el.label) {
+                            <draggable-item
+                              [text]="el.label"
+                              [icon]="el.icon"
+                              [iconSvg]="el.iconSvg ?? null"
+                              [testId]="'sidebar-element-' + el.type"
+                              variant="tile"
+                              draggable="true"
+                              role="listitem"
+                              class="nvb-element-sidebar__tree-item nvb-element-sidebar__tree-item--tile"
+                              (dragstart)="onDragStart($event, el)"
+                              (dragend)="onDragEnd()"
+                              (click)="viewport.compact() && addElement(el)"
+                              (dblclick)="!viewport.compact() && addElement(el)"
+                              (keydown)="onTileKeydown($event, el)"
+                            />
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        }
+
+        @if (builderPluginContext.showCopiesLibrary()) {
+          <div class="nvb-element-sidebar__tree-node">
+            <button
+              type="button"
+              class="nvb-element-sidebar__tree-node-header"
+              [class.nvb-element-sidebar__tree-node-header--open]="isOpen(sidebarTabsEnum.COPIES)"
+              (click)="toggleNode(sidebarTabsEnum.COPIES)"
+              [attr.aria-expanded]="isOpen(sidebarTabsEnum.COPIES)"
+              data-testid="sidebar-tree-root-copies"
+            >
+              <nvb-icon class="nvb-element-sidebar__tree-icon" name="content_copy"></nvb-icon>
+              <span class="nvb-element-sidebar__tree-label">{{
+                'sidebar.copies' | uiT: 'Copies'
+              }}</span>
+              @if (copies.length > 0) {
+                <span class="nvb-element-sidebar__tree-count">{{ copies.length }}</span>
+              }
+            </button>
+            @if (isOpen(sidebarTabsEnum.COPIES)) {
+              <div class="nvb-element-sidebar__library-list nvb-element-sidebar__library-list--nested">
+                @if (!copies.length) {
+                  <p class="nvb-element-sidebar__library-empty">
+                    {{ 'sidebar.noCopies' | uiT: 'No copies yet.' }}
+                  </p>
+                } @else {
+                  @for (item of copies; track item.id) {
+                    <div class="nvb-element-sidebar__library-item">
+                      <draggable-item
+                        [text]="item.label"
+                        [icon]="item.icon"
+                        [iconSvg]="item.iconSvg ?? null"
+                        [testId]="'sidebar-copy-item-' + item.id"
+                        draggable="true"
+                        class="nvb-element-sidebar__tree-item"
+                        [class.nvb-element-sidebar__tree-item--disabled]="item.type === 'page'"
+                        (dragstart)="onLibraryDragStart($event, item)"
+                        (dragend)="onDragEnd()"
+                        (click)="viewport.compact() && addLibraryItem(item)"
+                        (dblclick)="!viewport.compact() && addLibraryItem(item)"
+                        (keydown.enter)="addLibraryItem(item)"
+                      />
+                      @if (item.type === 'page') {
+                        <button
+                          type="button"
+                          class="nvb-element-sidebar__library-action"
+                          (click)="addCopiedPage(item)"
+                          [attr.aria-label]="'Add copied page ' + item.label"
+                          [attr.data-testid]="'sidebar-copy-add-page-' + item.id"
+                        >
+                          {{ 'sidebar.addCopiedPage' | uiT: 'Add page' }}
+                        </button>
+                      }
+                      <button
+                        type="button"
+                        class="nvb-element-sidebar__library-delete"
+                        (click)="deleteCopy(item.id)"
+                        [attr.aria-label]="'Delete copy ' + item.label"
+                        [attr.data-testid]="'sidebar-copy-delete-' + item.id"
+                      >
+                        <nvb-icon name="close"></nvb-icon>
+                      </button>
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>

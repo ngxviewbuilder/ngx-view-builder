@@ -1,0 +1,26 @@
+<element-wrapper [model]="model()">
+  <nav class="nvb-breadcrumbs" [attr.aria-label]="'breadcrumbs.label' | uiT: 'Breadcrumbs'" [attr.data-testid]="tid('root')">
+    <ol>
+      @for (item of renderedItems(); track $index; let itemIndex = $index; let isLast = $last) {
+        <li>
+          @if (item.ellipsis) {
+            <span class="nvb-breadcrumbs__ellipsis">...</span>
+          } @else if (!isLast && item.value) {
+            <a [attr.data-testid]="tid('link', itemIndex)"
+              [attr.href]="resolveItemHref(item.value | dynamicText: model())"
+              (click)="onItemClick(item, itemIndex, $event)"
+            >
+              {{ item.label | dynamicText: model() }}
+            </a>
+          } @else {
+            <span class="nvb-breadcrumbs__current">{{ item.label | dynamicText: model() }}</span>
+          }
+
+          @if (!isLast) {
+            <nvb-icon class="nvb-breadcrumbs__separator" [name]="separatorIcon()"></nvb-icon>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+</element-wrapper>

@@ -1,0 +1,253 @@
+<element-wrapper [model]="model()" #fieldWrapper="elementWrapper">
+  <div
+    class="nvb-datepicker"
+    [ngClass]="{ 'nvb-datepicker--compact': useCompactStyle(), 'nvb-datepicker--open': isOpen() }"
+  >
+    <button
+      type="button"
+      class="nvb-datepicker__trigger"
+      [disabled]="model().disabled"
+      [ngClass]="this.useCompactStyle() ? 'nvb-control__column-input' : 'nvb-control__text-input'"
+      [attr.aria-describedby]="fieldWrapper.describedByIds()"
+      [attr.aria-errormessage]="fieldWrapper.isInvalid() ? fieldWrapper.errorId() : null"
+      [attr.aria-invalid]="fieldWrapper.isInvalid() ? 'true' : null"
+      [attr.aria-labelledby]="fieldWrapper.hasLabelText() ? fieldWrapper.labelId() + ' ' + fieldWrapper.labelId() + '-value' : null"
+      [attr.aria-label]="fieldWrapper.hasLabelText() ? null : (model().label | dynamicText: model()) || model().name"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="isOpen()"
+      [attr.data-testid]="tid('trigger')"
+      (click)="togglePanel($event)"
+    >
+      <span
+        [id]="fieldWrapper.labelId() + '-value'"
+        class="nvb-datepicker__value"
+        [class.nvb-datepicker__value--placeholder]="!displayValue()"
+      >
+        @if (displayValue()) {
+          {{ displayValue() }}
+        } @else if (model().placeholder) {
+          {{ model().placeholder | dynamicText: model() }}
+        } @else {
+          {{ 'datePicker.select' | uiT: 'Select date' }}
+        }
+      </span>
+
+      <span class="material-symbols-outlined nvb-datepicker__icon" aria-hidden="true">calendar_month</span>
+    </button>
+
+    @if (isOpen()) {
+      <div
+        class="nvb-datepicker__panel"
+        role="dialog"
+        [attr.aria-labelledby]="fieldWrapper.hasLabelText() ? fieldWrapper.labelId() : null"
+        [attr.aria-label]="fieldWrapper.hasLabelText() ? null : (model().label | dynamicText: model()) || model().name"
+        [attr.data-testid]="tid('popup')"
+        [style.--nvb-datepicker-panel-max-height.px]="panelMaxHeight()"
+        [style.left.px]="panelLeft()"
+        [style.top]="panelTop() !== null ? panelTop() + 'px' : 'auto'"
+        [style.bottom]="panelBottom() !== null ? panelBottom() + 'px' : 'auto'"
+        [style.min-width.px]="panelMinWidth()"
+        [style.width.px]="panelWidth()"
+        (mousedown)="$event.stopPropagation()"
+      >
+        <div class="nvb-datepicker__body">
+          @if (showCalendar()) {
+            <div class="nvb-datepicker__calendar">
+              <div class="nvb-datepicker__calendar-header">
+                <button
+                  type="button"
+                  class="nvb-datepicker__nav"
+                  (click)="previousMonth($event)"
+                  [attr.aria-label]="'datePicker.previousMonth' | uiT: 'Previous month'"
+                  [attr.data-testid]="tid('prev-month')"
+                >
+                  <span class="material-symbols-outlined">chevron_left</span>
+                </button>
+
+                <div class="nvb-datepicker__calendar-selectors">
+                  <nvb-select [testId]="tid('month-select')"
+                    class="nvb-datepicker__calendar-select nvb-datepicker__calendar-select--month"
+                    [value]="selectedMonth()"
+                    (change)="onMonthPickerChange($event)"
+                  >
+                    @for (month of monthOptions(); track month.value) {
+                      <option [value]="month.value">{{ month.label }}</option>
+                    }
+                  </nvb-select>
+
+                  <nvb-select [testId]="tid('year-select')"
+                    class="nvb-datepicker__calendar-select nvb-datepicker__calendar-select--year"
+                    [value]="selectedYear()"
+                    (change)="onYearPickerChange($event)"
+                  >
+                    @for (year of yearOptions(); track year.value) {
+                      <option [value]="year.value">{{ year.label }}</option>
+                    }
+                  </nvb-select>
+                </div>
+
+                <button
+                  type="button"
+                  class="nvb-datepicker__nav"
+                  (click)="nextMonth($event)"
+                  [attr.aria-label]="'datePicker.nextMonth' | uiT: 'Next month'"
+                  [attr.data-testid]="tid('next-month')"
+                >
+                  <span class="material-symbols-outlined">chevron_right</span>
+                </button>
+              </div>
+
+              <div class="nvb-datepicker__weekdays" aria-hidden="true">
+                @for (weekday of weekDays(); track weekday + $index) {
+                  <span>{{ weekday }}</span>
+                }
+              </div>
+
+              <div class="nvb-datepicker__days">
+                @for (day of calendarDays(); track day.key) {
+                  <button
+                    type="button"
+                    class="nvb-datepicker__day"
+                    [class.nvb-datepicker__day--outside]="day.outsideMonth"
+                    [class.nvb-datepicker__day--today]="day.isToday"
+                    [class.nvb-datepicker__day--selected]="day.isSelected"
+                    [disabled]="day.disabled"
+                    [attr.aria-label]="dayLabel(day.date)"
+                    [attr.aria-pressed]="day.isSelected"
+                    [attr.data-testid]="tid('day', day.key)"
+                    (click)="selectDay(day, $event)"
+                  >
+                    {{ day.day }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          @if (showTime()) {
+            <div class="nvb-datepicker__time" [attr.data-testid]="tid('time')">
+              <div class="nvb-datepicker__time-column">
+                <span class="nvb-datepicker__time-heading" aria-hidden="true">HH</span>
+                <div
+                  class="nvb-datepicker__time-list"
+                  role="listbox"
+                  [attr.aria-label]="'datePicker.hours' | uiT: 'Hours'"
+                  [attr.data-testid]="tid('hours')"
+                >
+                  @for (hour of hours; track hour) {
+                    <button
+                      type="button"
+                      role="option"
+                      class="nvb-datepicker__time-option"
+                      [class.nvb-datepicker__time-option--selected]="isHourSelected(hour)"
+                      [attr.aria-selected]="isHourSelected(hour)"
+                      [attr.data-testid]="tid('hour', padValue(hour))"
+                      (click)="selectHour(hour, $event)"
+                    >
+                      {{ padValue(hour) }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="nvb-datepicker__time-column">
+                <span class="nvb-datepicker__time-heading" aria-hidden="true">mm</span>
+                <div
+                  class="nvb-datepicker__time-list"
+                  role="listbox"
+                  [attr.aria-label]="'datePicker.minutes' | uiT: 'Minutes'"
+                  [attr.data-testid]="tid('minutes')"
+                >
+                  @for (minute of minutes; track minute) {
+                    <button
+                      type="button"
+                      role="option"
+                      class="nvb-datepicker__time-option"
+                      [class.nvb-datepicker__time-option--selected]="isMinuteSelected(minute)"
+                      [attr.aria-selected]="isMinuteSelected(minute)"
+                      [attr.data-testid]="tid('minute', padValue(minute))"
+                      (click)="selectMinute(minute, $event)"
+                    >
+                      {{ padValue(minute) }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              @if (includeSeconds()) {
+                <div class="nvb-datepicker__time-column">
+                  <span class="nvb-datepicker__time-heading" aria-hidden="true">ss</span>
+                  <div
+                    class="nvb-datepicker__time-list"
+                    role="listbox"
+                    [attr.aria-label]="'datePicker.seconds' | uiT: 'Seconds'"
+                    [attr.data-testid]="tid('seconds')"
+                  >
+                    @for (second of seconds; track second) {
+                      <button
+                        type="button"
+                        role="option"
+                        class="nvb-datepicker__time-option"
+                        [class.nvb-datepicker__time-option--selected]="isSecondSelected(second)"
+                        [attr.aria-selected]="isSecondSelected(second)"
+                        [attr.data-testid]="tid('second', padValue(second))"
+                        (click)="selectSecond(second, $event)"
+                      >
+                        {{ padValue(second) }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        @if (minLabel() || maxLabel()) {
+          <div class="nvb-datepicker__range-hint">
+            @if (minLabel()) {
+              <span>{{ 'datePicker.min' | uiT: 'Min' }}: {{ minLabel() }}</span>
+            }
+            @if (maxLabel()) {
+              <span>{{ 'datePicker.max' | uiT: 'Max' }}: {{ maxLabel() }}</span>
+            }
+          </div>
+        }
+
+        <div class="nvb-datepicker__actions">
+          @if (showCalendar()) {
+            <button
+              type="button"
+              class="nvb-datepicker__action nvb-datepicker__action--today"
+              [disabled]="!canSelectToday()"
+              (click)="selectToday($event)"
+              [attr.data-testid]="tid('today')"
+            >
+              {{ 'datePicker.today' | uiT: 'Today' }}
+            </button>
+          }
+          <button
+            type="button"
+            class="nvb-datepicker__action"
+            (click)="clearSelection($event)"
+            [attr.data-testid]="tid('clear')"
+          >
+            {{ 'datePicker.clear' | uiT: 'Clear' }}
+          </button>
+
+          @if (mode() !== 'date') {
+            <button
+              type="button"
+              class="nvb-datepicker__action nvb-datepicker__action--primary"
+              [disabled]="!canApply()"
+              (click)="applySelection($event)"
+              [attr.data-testid]="tid('apply')"
+            >
+              {{ 'datePicker.apply' | uiT: 'Apply' }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</element-wrapper>

@@ -1,0 +1,41 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.nvb-builder-search-input {
+  position: relative;
+  width: 100%;
+}
+
+.nvb-builder-search-input__icon {
+  color: var(--nvb-color-neutral-400);
+}
+
+.nvb-builder-search-input__control {
+  min-height: var(--nvb-input-height, 32px);
+  height: var(--nvb-input-height, 32px);
+  padding: 0 34px 0 36px;
+  background: var(--nvb-color-neutral-000);
+  /* Without this the input keeps its intrinsic width and stops the sidebar shrinking below ~210px. */
+  width: 100%;
+  min-width: 0;
+}
+
+.nvb-builder-search-input.nvb-search-field--no-icon .nvb-builder-search-input__control {
+  padding-left: 12px;
+}
+
+.nvb-builder-search-input__clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--nvb-color-neutral-500);
+  z-index: 2;
+
+  .material-symbols-outlined {
+    font-size: 15px;
+    line-height: 1;
+  }
+}

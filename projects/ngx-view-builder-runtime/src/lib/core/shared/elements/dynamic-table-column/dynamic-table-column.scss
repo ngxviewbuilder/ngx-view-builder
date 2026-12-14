@@ -1,0 +1,33 @@
+.nvb-header-cell,
+.nvb-body-cell {
+  vertical-align: middle;
+  word-wrap: break-word;
+  color: var(--nvb-color-neutral-600);
+  padding: 5px;
+}
+
+// Fills its cell, so the focus outline traces the column rather than a box
+// floating inside it, and the header row keeps the data table's proportions.
+.nvb-header-cell {
+  padding: 6px 10px;
+}
+.nvb-header-cell-required {
+  color: var(--nvb-color-risk-600);
+}
+
+// Matches the data table's focused column exactly. `outline-offset: -2px` draws the
+// ring inside the cell: drawn outside, the top edge was clipped away by the
+// surface's `overflow: hidden` for the header row sitting right on that edge.
+.nvb-focused {
+  outline: 2px solid var(--nvb-color-primary-500);
+  outline-offset: -2px;
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-primary-050) 75%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+}
+
+.nvb-header-cell--hidden {
+  opacity: 0.4;
+}

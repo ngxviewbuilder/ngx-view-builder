@@ -1,0 +1,456 @@
+@let columnsExist = hasTemplateRows();
+
+@if (headerTemplateCss()) {
+  <nvb-style-outlet
+    [cssText]="headerTemplateCss()"
+    [renderInPlace]="true"
+    [styleKey]="styleOutletKey()"
+  ></nvb-style-outlet>
+}
+
+<div
+  class="nvb-panel"
+  [attr.aria-label]="(model().label | dynamicText: model()) || model().name"
+  [attr.data-testid]="tid('root')"
+  [ngStyle]="panelStyle()"
+>
+  @if (hasHeaderContent()) {
+    <header
+      class="nvb-panel__header"
+      [class.nvb-panel__header--templated]="!!headerTemplateHtml()"
+      [attr.data-testid]="tid('header')"
+    >
+      @if (model()?.label) {
+        <h4 class="nvb-panel__header-heading">
+          {{ $safeNavigationMigration(model()?.label) | dynamicText: model() }}
+        </h4>
+      }
+      @if (model()?.description) {
+        <p class="nvb-panel__header-description">
+          {{ $safeNavigationMigration(model()?.description) | dynamicText: model() }}
+        </p>
+      }
+      @if (headerTemplateHtml()) {
+        <div [attr.data-testid]="tid('header-template')"
+          class="nvb-panel__header-template"
+          [attr.data-nvb-template-scope]="templateScopeId"
+          [innerHTML]="headerTemplateHtml() | nvbTemplateHtml"
+          (click)="onHeaderTemplateClick($event)"
+        ></div>
+      }
+    </header>
+  }
+
+  <div class="nvb-panel__body" [ngStyle]="bodyStyle()" [attr.data-testid]="tid('body')">
+    @if (hasDataSource() && !dataSourceLoaded()) {
+      <div class="nvb-dynamic-panel-skeleton" [attr.data-testid]="tid('loading')">
+        @for (_row of [0, 1, 2]; track _row) {
+          <div
+            class="nvb-dynamic-panel-skeleton__row"
+            [attr.data-testid]="tid('loading-row', _row)"
+          ></div>
+        }
+      </div>
+    } @else {
+      @if (columnsExist) {
+        @if (isEditor()) {
+          <div class="nvb-panel__content nvb-panel__content--builder" [attr.data-testid]="tid('builder-content')">
+            <ng-container
+              *ngTemplateOutlet="
+                rowsTemplate;
+                context: {
+                  rows: column().rows,
+                  parentElement: model(),
+                  builderLayerDepth: builderLayerDepth(),
+                }
+              "
+            ></ng-container>
+          </div>
+        } @else if (data()?.length > 0) {
+          @for (value of data(); track value; let rowIndex = $index) {
+            <div class="nvb-panel-item" [class.nvb-row-added]="rowIndex === addedRow.index()" [attr.data-testid]="tid('row', rowIndex)">
+              <ng-container
+                *ngTemplateOutlet="
+                  rowsPreviewTemplate;
+                  context: {
+                    rows: column().rows,
+                    value: value,
+                    rowIndex: rowIndex,
+                    parentElement: model(),
+                  }
+                "
+              ></ng-container>
+
+              @if (!isEditor() && canDeleteRow(value, rowIndex)) {
+                <div class="nvb-delete-warapper">
+                  <button
+                    type="button"
+                    class="nvb-remove-button"
+                    (click)="deleteRow(rowIndex)"
+                    [title]="resolveRemoveRowButtonText()"
+                    [attr.aria-label]="resolveRemoveRowButtonText()"
+                    [attr.data-testid]="tid('delete-row', rowIndex)"
+                  >
+                    <nvb-icon name="do_not_disturb_on" class="nvb-remove-button__icon"></nvb-icon>
+                    {{ resolveRemoveRowButtonText() | dynamicText: model() }}
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        } @else {
+          <div class="nvb-empty-panel" [attr.data-testid]="tid('empty')">
+            <p class="nvb-empty-panel__text">
+              {{ resolveEmptyMessage() | dynamicText: model() }}
+            </p>
+          </div>
+        }
+      } @else {
+        <div
+          class="nvb-empty-panel"
+          role="status"
+          aria-live="polite"
+          [class.nvb-empty-panel--overlay]="hoveredElementName === model().name"
+          [attr.data-testid]="
+            !columnsExist && !isEditor()
+              ? tid('empty-template')
+              : tid('empty-builder')
+          "
+        >
+          @if (!columnsExist && !isEditor()) {
+            <nvb-icon name="draft" class="nvb-empty-panel__icon"></nvb-icon>
+            <p class="nvb-empty-panel__text">{{ 'dynamicPanel.emptyPanel' | uiT: 'Panel is empty' }}</p>
+          } @else {
+            <nvb-icon name="note_stack_add" class="nvb-empty-panel__icon"></nvb-icon>
+            <p class="nvb-empty-panel__text">
+              {{
+                'dynamicPanel.emptyBuilder'
+                  | uiT: 'Add elements from the left menu to build content'
+              }}
+            </p>
+          }
+          @if (dropOverlay() && isEditor()) {
+            <div
+              class="nvb-drop-overlay"
+              (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeav($event)"
+              (drop)="onDrop($event)"
+            ></div>
+          }
+        </div>
+      }
+    }
+
+    @if (!isEditor() && columnsExist && dataSourceLoaded() && isAddRowControlVisible()) {
+      <div class="nvb-add-warapper">
+        <button
+          type="button"
+          class="nvb-control__add-row-button nvb-control__add-row-button--compact"
+          (click)="addRow()"
+          [disabled]="!canAddRows()"
+          [attr.aria-label]="resolveAddRowButtonText() | dynamicText: model()"
+          [attr.data-testid]="tid('add-row')"
+        >
+          <nvb-icon name="add_circle"></nvb-icon>
+          {{ resolveAddRowButtonText() | dynamicText: model() }}
+        </button>
+      </div>
+    }
+  </div>
+</div>
+
+<ng-template
+  #rowsTemplate
+  let-rows="rows"
+  let-parentElement="parentElement"
+  let-builderLayerDepth="builderLayerDepth"
+>
+  @for (row of rows; track $index; let rowIndex = $index) {
+    <row
+      [model]="row"
+      [rows]="rows"
+      [index]="rowIndex"
+      [isTemplateElement]="true"
+      [parentElement]="parentElement || model()"
+    >
+      @for (
+        column of row.columns;
+        track getColumnElementTrackKey(column);
+        let columnIndex = $index
+      ) {
+        @let element = getElement(column.elementRef);
+
+        @if (element) {
+          <column
+            [model]="element"
+            [index]="columnIndex"
+            [columns]="row.columns"
+            [parentElement]="parentElement || model()"
+            [builderLayerDepth]="builderLayerDepth || 1"
+          >
+            @if (element.type === 'panel') {
+              <panel-element [model]="element" [column]="column" [isMobileView]="isMobileView()">
+                @if (column.rows && column.rows.length > 0) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      rowsTemplate;
+                      context: {
+                        rows: column.rows,
+                        parentElement: element,
+                        builderLayerDepth: (builderLayerDepth || 1) + 1,
+                      }
+                    "
+                  ></ng-container>
+                }
+              </panel-element>
+            } @else if (element.type === 'dynamicPanel' || element.type === 'objectPanel') {
+              <dynamic-panel
+                [model]="element"
+                [column]="column"
+                [isMobileView]="isMobileView()"
+                [builderLayerDepth]="(builderLayerDepth || 1) + 1"
+              />
+            } @else if (element.type === 'tabs') {
+              <tabs-element
+                [model]="$any(element)"
+                [column]="column"
+                [isMobileView]="isMobileView()"
+              >
+                @if (column.rows && column.rows.length > 0) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      rowsTemplate;
+                      context: {
+                        rows: column.rows,
+                        parentElement: element,
+                        builderLayerDepth: (builderLayerDepth || 1) + 1,
+                      }
+                    "
+                  ></ng-container>
+                }
+              </tabs-element>
+            } @else if (element.type === 'progressFlow') {
+              <progress-flow-element
+                [model]="$any(element)"
+                [column]="column"
+                [isMobileView]="isMobileView()"
+                [rowsTemplate]="rowsTemplate"
+                [templateContext]="{
+                  parentElement: element,
+                  builderLayerDepth: (builderLayerDepth || 1) + 1,
+                }"
+              />
+            } @else if (element.type === 'splitter') {
+              <splitter-element
+                [model]="$any(element)"
+                [column]="column"
+                [isMobileView]="isMobileView()"
+                [rowsTemplate]="rowsTemplate"
+                [templateContext]="{ builderLayerDepth: (builderLayerDepth || 1) + 1 }"
+              />
+            } @else if (element.type === 'dialog') {
+              <dialog-element
+                [model]="$any(element)"
+                [column]="column"
+                [isMobileView]="isMobileView()"
+                [rowsTemplate]="rowsTemplate"
+                [templateContext]="{ builderLayerDepth: (builderLayerDepth || 1) + 1 }"
+              />
+            } @else if (element.type === 'emptyBlock') {
+              <empty-block-element
+                [model]="element"
+                [column]="column"
+                [isMobileView]="isMobileView()"
+              >
+                @if (column.rows && column.rows.length > 0) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      rowsTemplate;
+                      context: {
+                        rows: column.rows,
+                        parentElement: element,
+                        builderLayerDepth: (builderLayerDepth || 1) + 1,
+                      }
+                    "
+                  ></ng-container>
+                }
+              </empty-block-element>
+            } @else {
+              <ng-container
+                *ngTemplateOutlet="layoutTemplate; context: { $implicit: element }"
+              ></ng-container>
+            }
+          </column>
+        }
+      }
+    </row>
+  }
+</ng-template>
+
+<ng-template
+  #rowsPreviewTemplate
+  let-rows="rows"
+  let-value="value"
+  let-rowIndex="rowIndex"
+  let-parentElement="parentElement"
+>
+  @for (row of rows; track $index) {
+    <div class="nvb-row" [ngStyle]="previewRowStyle(parentElement)">
+      @for (
+        column of row.columns;
+        track getColumnElementTrackKey(column);
+        let columnIndex = $index
+      ) {
+        @let element = getElement(column.elementRef);
+
+        @let elementModel = getElementModel(rowIndex, column.elementRef);
+
+        @if (element) {
+          <!-- `element` is the shared template entry, `elementModel` this row's own
+               instance - visibility is a per-row condition, so it has to come from
+               the row. -->
+          <div
+            class="nvb-column"
+            [class.nvb-column--hidden]="(elementModel ?? element).hidden"
+            [ngStyle]="resolvePreviewColumnStyle(parentElement, element)"
+          >
+            @if (element.type === 'panel') {
+              @if (elementModel) {
+                <panel-element
+                  [model]="elementModel"
+                  [column]="column"
+                  [isMobileView]="isMobileView()"
+                >
+                  @if (column.rows && column.rows.length > 0) {
+                    <ng-container
+                      *ngTemplateOutlet="
+                        rowsPreviewTemplate;
+                        context: {
+                          rows: column.rows,
+                          value: value,
+                          rowIndex: rowIndex,
+                          parentElement: elementModel,
+                        }
+                      "
+                    ></ng-container>
+                  }
+                </panel-element>
+              } @else {
+                <panel-element [model]="element" [column]="column" [isMobileView]="isMobileView()">
+                  @if (column.rows && column.rows.length > 0) {
+                    <ng-container
+                      *ngTemplateOutlet="
+                        rowsPreviewTemplate;
+                        context: {
+                          rows: column.rows,
+                          value: value,
+                          rowIndex: rowIndex,
+                          parentElement: element,
+                        }
+                      "
+                    ></ng-container>
+                  }
+                </panel-element>
+              }
+            } @else if (element.type === 'dynamicPanel' || element.type === 'objectPanel') {
+              @if (elementModel) {
+                <dynamic-panel
+                  [model]="elementModel"
+                  [column]="column"
+                  [isMobileView]="isMobileView()"
+                />
+              }
+            } @else if (element.type === 'tabs') {
+              @if (elementModel) {
+                <tabs-element
+                  [model]="$any(elementModel)"
+                  [column]="column"
+                  [isMobileView]="isMobileView()"
+                >
+                  @if (column.rows && column.rows.length > 0) {
+                    <ng-container
+                      *ngTemplateOutlet="
+                        rowsPreviewTemplate;
+                        context: {
+                          rows: column.rows,
+                          value: value,
+                          rowIndex: rowIndex,
+                          parentElement: elementModel,
+                        }
+                      "
+                    ></ng-container>
+                  }
+                </tabs-element>
+              }
+            } @else if (element.type === 'progressFlow') {
+              @if (elementModel) {
+                <progress-flow-element
+                  [model]="$any(elementModel)"
+                  [column]="column"
+                  [isMobileView]="isMobileView()"
+                  [rowsTemplate]="rowsPreviewTemplate"
+                  [templateContext]="{ value: value, rowIndex: rowIndex }"
+                />
+              }
+            } @else if (element.type === 'splitter') {
+              @if (elementModel) {
+                <splitter-element
+                  [model]="$any(elementModel)"
+                  [column]="column"
+                  [isMobileView]="isMobileView()"
+                  [rowsTemplate]="rowsPreviewTemplate"
+                  [templateContext]="{ value: value, rowIndex: rowIndex }"
+                />
+              }
+            } @else if (element.type === 'dialog') {
+              @if (elementModel) {
+                <dialog-element
+                  [model]="$any(elementModel)"
+                  [column]="column"
+                  [isMobileView]="isMobileView()"
+                  [rowsTemplate]="rowsPreviewTemplate"
+                  [templateContext]="{ value: value, rowIndex: rowIndex }"
+                />
+              }
+            } @else if (element.type === 'emptyBlock') {
+              <empty-block-element
+                [model]="element"
+                [column]="column"
+                [isMobileView]="isMobileView()"
+              >
+                @if (column.rows && column.rows.length > 0) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      rowsPreviewTemplate;
+                      context: {
+                        rows: column.rows,
+                        value: value,
+                        rowIndex: rowIndex,
+                        parentElement: element,
+                      }
+                    "
+                  ></ng-container>
+                }
+              </empty-block-element>
+            } @else {
+              @if (elementModel) {
+                <ng-container
+                  *ngComponentOutlet="
+                    getElementComponent(elementModel.type);
+                    inputs: { model: elementModel }
+                  "
+                ></ng-container>
+              }
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+</ng-template>
+
+<ng-template #layoutTemplate let-element>
+  <ng-container
+    *ngComponentOutlet="getElementComponent(element.type); inputs: { model: element }"
+  ></ng-container>
+</ng-template>

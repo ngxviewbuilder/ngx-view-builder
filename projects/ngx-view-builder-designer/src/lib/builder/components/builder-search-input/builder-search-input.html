@@ -1,0 +1,32 @@
+<div
+  class="nvb-builder-search-input nvb-search-field"
+  [class.nvb-search-field--no-icon]="!showSearchIcon()"
+>
+  @if (showSearchIcon()) {
+    <nvb-icon class="nvb-builder-search-input__icon nvb-search-field__icon" name="search"></nvb-icon>
+  }
+
+  <input
+    #inputElement
+    type="text"
+    class="nvb-builder-search-input__control nvb-search-field__input nvb-control__text-input"
+    [value]="value()"
+    [placeholder]="placeholder()"
+    [attr.aria-label]="ariaLabel() || placeholder()"
+    [attr.data-testid]="testId() || null"
+    (input)="onInput($event)"
+  />
+
+  @if (value().trim()) {
+    <button
+      type="button"
+      class="nvb-builder-search-input__clear nvb-builder-icon-button nvb-icon-button nvb-icon-button--sx nvb-icon-button--ghost"
+      [attr.aria-label]="clearAriaLabel()"
+      [attr.title]="clearAriaLabel()"
+      [attr.data-testid]="testId() ? testId() + '-clear' : null"
+      (click)="clear()"
+    >
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  }
+</div>

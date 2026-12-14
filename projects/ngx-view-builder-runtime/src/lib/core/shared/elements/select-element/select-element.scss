@@ -1,0 +1,296 @@
+.nvb-select-container {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+.nvb-select-container--open {
+  z-index: var(--nvb-floating-overlay-container-z-index, 2147482990);
+}
+
+.nvb-select-container--loading {
+  cursor: progress;
+}
+
+.nvb-select-value {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--nvb-input-height) - 2px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.nvb-select-value--placeholder {
+  color: var(--nvb-color-neutral-500);
+}
+
+.nvb-select-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+}
+
+.nvb-clear-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* A 24px target (WCAG 2.5.8) that still takes 16px of room. */
+  width: 24px;
+  height: 24px;
+  margin: -4px;
+  font-size: 14px;
+  color: var(--nvb-color-neutral-500);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.nvb-clear-button:hover {
+  background-color: var(--nvb-color-neutral-100);
+  color: var(--nvb-color-neutral-700);
+}
+
+.nvb-select-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: transform 0.2s;
+  color: var(--nvb-color-neutral-500);
+}
+
+.nvb-select-arrow.nvb-open {
+  transform: rotate(180deg);
+}
+
+.nvb-dropdown {
+  --nvb-select-dropdown-max-height: 300px;
+  position: fixed;
+  left: 0;
+  top: 0;
+  background: color-mix(in oklab, var(--nvb-color-neutral-000) 92%, var(--nvb-color-neutral-050));
+  border: 1px solid
+    color-mix(in oklab, var(--nvb-color-neutral-300) 82%, var(--nvb-color-surface-mix-target, white));
+  border-radius: var(--nvb-menu-radius, var(--nvb-input-radius, var(--nvb-radius-md)));
+  box-shadow: var(
+    --nvb-shadow-16,
+    0 12px 24px color-mix(in oklab, var(--nvb-color-neutral-950) 12%, transparent)
+  );
+  z-index: var(--nvb-floating-overlay-z-index, 2147483000);
+  max-height: var(--nvb-select-dropdown-max-height);
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  overflow: hidden;
+}
+
+.nvb-dropdown.nvb-dropdown-top {
+  transform: translateY(calc(-100% - 4px));
+}
+
+.nvb-search-container {
+  padding: 0 0 4px;
+  border-bottom: 1px solid var(--nvb-color-neutral-200);
+  background: transparent;
+  position: relative;
+}
+
+.nvb-search-container .nvb-control__text-input {
+  box-sizing: border-box;
+  height: var(--nvb-input-height);
+  min-height: var(--nvb-input-height);
+  line-height: calc(var(--nvb-input-height) - 2px);
+  padding-top: 0;
+  padding-bottom: 0;
+  border-color: var(--nvb-color-neutral-300);
+  background-color: color-mix(in oklab, var(--nvb-color-neutral-000) 90%, var(--nvb-color-neutral-050));
+  color: var(--nvb-color-neutral-800);
+}
+
+.nvb-search-container .nvb-control__text-input::placeholder {
+  color: var(--nvb-color-neutral-500);
+}
+
+.nvb-search-clear-button {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 16px;
+  color: var(--nvb-color-neutral-500);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.nvb-search-clear-button:hover {
+  background-color: var(--nvb-color-neutral-100);
+  color: var(--nvb-color-neutral-700);
+}
+
+.nvb-options-container {
+  overflow-y: auto;
+  max-height: calc(var(--nvb-select-dropdown-max-height) - 44px);
+  min-height: 0;
+  padding-top: 4px;
+  background: transparent;
+}
+
+.nvb-options-container__custom {
+  display: block;
+  min-height: 1px;
+}
+
+.nvb-option {
+  min-height: 32px;
+  margin: 1px 0;
+  padding: 0 10px;
+  border-radius: var(--nvb-control-radius, var(--nvb-radius-md));
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--nvb-color-neutral-800);
+  transition: background-color 0.15s;
+}
+
+.nvb-option:hover {
+  background-color: color-mix(in oklab, var(--nvb-color-neutral-100) 78%, var(--nvb-color-neutral-000));
+}
+
+.nvb-option.nvb-selected {
+  background-color: color-mix(in oklab, var(--nvb-color-primary-500) 18%, var(--nvb-color-neutral-000));
+  color: var(--nvb-color-primary-700);
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.nvb-option-group .nvb-group-label {
+  min-height: 28px;
+  margin: 4px 0 2px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nvb-color-neutral-600);
+  text-transform: uppercase;
+  background-color: transparent;
+  border-top: 1px solid var(--nvb-color-neutral-200);
+}
+
+.nvb-option-group .nvb-group-label:first-child {
+  border-top: none;
+}
+
+.nvb-no-results {
+  padding: 12px;
+  text-align: center;
+  color: var(--nvb-color-neutral-500);
+  font-size: 14px;
+}
+
+.nvb-input-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--nvb-input-height);
+}
+
+.nvb-input-wrapper--disabled {
+  cursor: not-allowed;
+  border-color: color-mix(in oklab, var(--nvb-color-neutral-300) 88%, var(--nvb-color-neutral-100));
+  background: color-mix(in oklab, var(--nvb-color-neutral-100) 76%, var(--nvb-color-neutral-000));
+  color: var(--nvb-color-neutral-500);
+}
+
+.nvb-input-wrapper--disabled .nvb-select-value,
+.nvb-input-wrapper--disabled .nvb-select-arrow,
+.nvb-input-wrapper--disabled .nvb-clear-button {
+  color: var(--nvb-color-neutral-500);
+}
+
+.nvb-input-wrapper--loading {
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in oklab, var(--nvb-color-neutral-000) 72%, transparent) 48%,
+      transparent 100%
+    ),
+    color-mix(in oklab, var(--nvb-color-neutral-050) 78%, var(--nvb-color-neutral-000));
+  background-size: 220% 100%;
+  animation: nvb-select-loading-shimmer 1.35s ease-in-out infinite;
+}
+
+.nvb-select-loading-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in oklab, var(--nvb-color-neutral-400) 45%, transparent);
+  border-top-color: var(--nvb-color-primary-500);
+  border-radius: var(--nvb-radius-full);
+  animation: nvb-select-loading-spin 0.8s linear infinite;
+}
+
+.nvb-empty-select-placeholder {
+  height: 31px;
+  background: linear-gradient(
+    90deg,
+    var(--nvb-color-neutral-100) 25%,
+    var(--nvb-color-neutral-200) 50%,
+    var(--nvb-color-neutral-100) 75%
+  );
+}
+
+:host ::ng-deep .nvb-options-container__custom .nvb-select-fallback-option {
+  cursor: pointer;
+  display: block;
+  min-height: 32px;
+  margin: 1px 0;
+  padding: 0 10px;
+  border-radius: var(--nvb-control-radius, var(--nvb-radius-md));
+  line-height: 32px;
+}
+
+:host ::ng-deep .nvb-options-container__custom .nvb-select-fallback-option:hover {
+  background-color: color-mix(in oklab, var(--nvb-color-neutral-100) 78%, var(--nvb-color-neutral-000));
+}
+
+:host ::ng-deep .nvb-options-container__custom .nvb-select-fallback-option--selected {
+  background-color: color-mix(in oklab, var(--nvb-color-primary-500) 18%, var(--nvb-color-neutral-000));
+  color: var(--nvb-color-primary-700);
+  font-weight: 500;
+}
+
+@keyframes nvb-select-loading-shimmer {
+  0% {
+    background-position: 180% 0;
+  }
+
+  100% {
+    background-position: -80% 0;
+  }
+}
+
+@keyframes nvb-select-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

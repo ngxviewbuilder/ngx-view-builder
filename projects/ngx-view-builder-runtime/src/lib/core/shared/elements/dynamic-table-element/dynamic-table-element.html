@@ -1,0 +1,150 @@
+@let hasData = visibleRows().length > 0;
+
+<element-wrapper [model]="model()">
+  @if (hasDataSource() && !dataSourceLoaded()) {
+    <div class="nvb-dynamic-table-skeleton" [attr.data-testid]="tid('loading')">
+      @for (_row of [0, 1, 2, 3]; track _row) {
+        <div
+          class="nvb-dynamic-table-skeleton__row"
+          [attr.data-testid]="tid('loading-row', _row)"
+        ></div>
+      }
+    </div>
+  } @else {
+    <div class="nvb-dynamic-table-surface" [attr.data-testid]="tid('surface')">
+      <table [attr.aria-label]="(model().label | dynamicText: model()) || model().name" [attr.data-testid]="tid('root')">
+        <caption class="nvb-sr-only">{{ (model().label | dynamicText: model()) || model().name }}</caption>
+        <thead>
+          @if (hasHeaderGroupingRow()) {
+            <tr class="nvb-group-header-row" [attr.data-testid]="tid('group-header-row')">
+              @for (group of getHeaderGroups(); track $index; let groupIndex = $index) {
+                <td
+                  class="nvb-group-header-cell"
+                  [attr.colspan]="group.colspan"
+                  [class.nvb-group-header-cell--empty]="!group.label"
+                  [attr.data-testid]="tid('group-header-cell', groupIndex)"
+                >
+                  @if (group.label) {
+                    <span>{{ group.label }}</span>
+                  }
+                </td>
+              }
+              @if (showActionsColumn()) {
+                <td
+                  class="nvb-group-header-cell nvb-group-header-cell--actions"
+                  [attr.data-testid]="tid('group-header-actions')"
+                ></td>
+              }
+            </tr>
+          }
+
+          <tr [attr.data-testid]="tid('header-row')">
+            @for (column of getVisibleColumns(); track column.name ?? $index; let columnIndex = $index) {
+              <td
+                [style.width.px]="column.width"
+                [attr.data-testid]="resolveHeaderCellTestId(column, columnIndex)"
+              >
+                <dynamic-table-column [model]="column" [required]="isColumnRequired(column)" />
+              </td>
+            }
+            @if (showActionsColumn()) {
+              <td class="nvb-header-last-column" [attr.data-testid]="tid('header-actions')"></td>
+            }
+          </tr>
+        </thead>
+
+        <tbody>
+          @if (hasData) {
+            @for (rowView of visibleRows(); track rowView.row) {
+              @let rowIndex = rowView.sourceIndex;
+              <tr [attr.data-testid]="resolveBodyRowTestId(rowIndex)" [class.nvb-row-added]="rowIndex === addedRow.index()">
+                @for (column of getVisibleColumns(); track column.name ?? $index; let columnIndex = $index) {
+                  @let element = getElementModel(rowIndex, column);
+                  <td
+                    class="nvb-dynamic-table-body-cell"
+                    [class.nvb-dynamic-table-body-cell--hidden]="isEditor() && column.hidden"
+                    [attr.data-tone]="resolveCellTone(rowView.row, rowIndex, column)"
+                    [attr.data-testid]="resolveBodyCellTestId(rowIndex, column, columnIndex)"
+                    [attr.data-nvb-label]="
+                      resolveCellAccessibleLabel(column.label | dynamicText: element ?? model(), column, rowIndex)
+                    "
+                  >
+                    @if (element) {
+                      <ng-container
+                        *ngComponentOutlet="
+                          getElementComponent(element.type);
+                          inputs: { model: element }
+                        "
+                      ></ng-container>
+                    }
+                  </td>
+                }
+                @if (showActionsColumn()) {
+                  <td class="nvb-delete-column">
+                    @if (canDeleteRow(rowView.row, rowIndex)) {
+                      <button
+                        type="button"
+                        class="nvb-remove-button"
+                        (click)="deleteRow(rowIndex)"
+                        [title]="'dynamicTable.deleteRowTitle' | uiT: 'Delete row'"
+                        [attr.aria-label]="('dynamicTable.deleteRowTitle' | uiT: 'Delete row') + ' ' + (rowIndex + 1)"
+                        [attr.data-testid]="tid('delete-row', rowIndex)"
+                      >
+                        <nvb-icon name="delete" class="nvb-remove-button__icon"></nvb-icon>
+                      </button>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          } @else {
+            <tr>
+              <td
+                [attr.colspan]="getEmptyStateColspan()"
+                class="nvb-empty-table"
+                [attr.data-testid]="tid('empty')"
+              >
+                {{ resolveEmptyMessage() | dynamicText: model() }}
+              </td>
+            </tr>
+          }
+        </tbody>
+
+        @if (hasData && hasTotalsFooter()) {
+          <tfoot>
+            <tr class="nvb-totals-row" [attr.data-testid]="tid('footer-row')">
+              @for (column of getVisibleColumns(); track column.name ?? $index; let columnIndex = $index) {
+                <td
+                  class="nvb-totals-cell"
+                  [attr.data-testid]="resolveFooterCellTestId(column, columnIndex)"
+                >
+                  {{ getFooterCellText(column) }}
+                </td>
+              }
+              @if (showActionsColumn()) {
+                <td
+                  class="nvb-totals-cell nvb-totals-cell--actions"
+                  [attr.data-testid]="tid('footer-actions')"
+                ></td>
+              }
+            </tr>
+          </tfoot>
+        }
+      </table>
+    </div>
+
+    @if (!isEditor() && isAddRowControlVisible()) {
+      <button
+        type="button"
+        class="nvb-control__add-row-button nvb-control__add-row-button--compact"
+        (click)="addRow()"
+        [disabled]="!canAddRow()"
+        [attr.aria-label]="resolveAddRowButtonText()"
+        [attr.data-testid]="tid('add-row')"
+      >
+        <nvb-icon name="add_circle"></nvb-icon>
+        {{ resolveAddRowButtonText() }}
+      </button>
+    }
+  }
+</element-wrapper>

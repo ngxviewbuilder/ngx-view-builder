@@ -1,0 +1,47 @@
+.nvb-file-attribute {
+  display: grid;
+  gap: 8px;
+}
+
+.nvb-file-attribute__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nvb-file-attribute__button {
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-button-radius);
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-700);
+  min-height: 32px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.nvb-file-attribute__button:focus-visible {
+  outline: 0;
+  box-shadow: var(--nvb-focus-ring);
+}
+
+.nvb-file-attribute__button:hover {
+  background: var(--nvb-color-neutral-050);
+}
+
+.nvb-file-attribute__button input {
+  display: none;
+}
+
+.nvb-file-attribute__button--secondary {
+  background: transparent;
+}
+
+.nvb-file-attribute__button nvb-icon {
+  width: 16px;
+  height: 16px;
+}

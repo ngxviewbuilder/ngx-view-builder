@@ -1,0 +1,50 @@
+@if (dropOverlay && !isGroupedLocked() && showTopDropGutter()) {
+  <div
+    class="nvb-row-drop-gutter nvb-row-drop-gutter--top"
+    [attr.data-testid]="'builder-row-drop-top-' + rowTestToken()"
+    [ngClass]="{
+      'nvb-row-drop-gutter--active': isTopDropActive(),
+      'nvb-row-drop-gutter--debug': dragDebugEnabled,
+    }"
+    (dragover)="onDragOverTop($event)"
+    (dragleave)="onDragLeavTop($event)"
+    (drop)="onDropTop($event)"
+  >
+    @if (isTopDropActive() && dropIndicator.draggedLabel()) {
+      <span class="nvb-row-drop-gutter__label">{{ dropIndicator.draggedLabel() }}</span>
+    }
+  </div>
+}
+
+<div
+  class="nvb-row-content"
+  [attr.data-testid]="'builder-row-' + rowTestToken()"
+  [style.display]="rowDisplay"
+  [style.flex-direction]="rowFlexDirection"
+  [style.flex-wrap]="rowFlexWrap"
+  [style.grid-template-columns]="rowGridTemplateColumns"
+  [style.grid-auto-rows]="rowGridAutoRows"
+  [style.justify-content]="rowJustifyContent"
+  [style.align-items]="rowAlignItems"
+  [style.gap]="rowGap"
+>
+  <ng-content></ng-content>
+</div>
+
+@if (dropOverlay && !isGroupedLocked()) {
+  <div
+    class="nvb-row-drop-gutter nvb-row-drop-gutter--bottom"
+    [attr.data-testid]="'builder-row-drop-bottom-' + rowTestToken()"
+    [ngClass]="{
+      'nvb-row-drop-gutter--active': isBottomDropActive(),
+      'nvb-row-drop-gutter--debug': dragDebugEnabled,
+    }"
+    (dragover)="onDragOverBottom($event)"
+    (dragleave)="onDragLeavBottom($event)"
+    (drop)="onDropBottom($event)"
+  >
+    @if (isBottomDropActive() && dropIndicator.draggedLabel()) {
+      <span class="nvb-row-drop-gutter__label">{{ dropIndicator.draggedLabel() }}</span>
+    }
+  </div>
+}

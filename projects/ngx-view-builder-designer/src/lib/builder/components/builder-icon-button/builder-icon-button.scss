@@ -1,0 +1,23 @@
+:host {
+  display: contents;
+}
+
+.nvb-builder-icon-button {
+  flex: 0 0 auto;
+}
+
+.nvb-builder-icon-button--active {
+  border-color: var(--nvb-color-primary-500);
+  background: color-mix(in oklab, var(--nvb-color-primary-050) 44%, var(--nvb-color-neutral-000));
+  color: var(--nvb-color-primary-700);
+}
+
+.nvb-builder-icon-button .material-symbols-outlined {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.nvb-builder-icon-button nvb-icon {
+  width: 16px;
+  height: 16px;
+}

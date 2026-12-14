@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.nvb-video-wrap {
+  width: 100%;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.nvb-video {
+  width: 100%;
+  min-height: 180px;
+  border: 1px solid var(--nvb-color-neutral-300);
+  background: var(--nvb-color-neutral-900);
+  border-radius: var(--nvb-radius-xl);
+  overflow: hidden;
+  position: relative;
+}
+
+.nvb-video__media,
+.nvb-video__embed-host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.nvb-video__empty {
+  min-height: inherit;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  color: color-mix(in oklch, var(--nvb-color-neutral-000) 82%, var(--nvb-color-neutral-200));
+  text-align: center;
+  font-size: 13px;
+}
+
+.nvb-video__caption {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--nvb-color-neutral-600);
+}

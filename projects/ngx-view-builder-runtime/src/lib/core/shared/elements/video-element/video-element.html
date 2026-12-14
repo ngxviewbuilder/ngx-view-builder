@@ -1,0 +1,56 @@
+<element-wrapper [model]="model()">
+  @let dynamicSrc = (model().src | dynamicText: model()).trim();
+  @let dynamicTitle = (model().title | dynamicText: model()).trim() || ('video.titleDefault' | uiT: 'Video');
+  @let dynamicCaption = (model().caption | dynamicText: model()).trim();
+  @let dynamicPoster = (model().poster | dynamicText: model()).trim();
+  @let provider = resolveProvider();
+  @let fileSrc = (model().srcFile ?? '').trim();
+  @let safeEmbedSrc = provider !== 'file' ? resolveEmbedSrc(dynamicSrc) : null;
+  @let safeVideoSrc = provider === 'file' ? resolveVideoSrc(fileSrc || dynamicSrc) : null;
+
+  <figure class="nvb-video-wrap" [attr.data-testid]="tid('root')">
+    <div class="nvb-video" [ngStyle]="frameStyle()">
+      @switch (provider) {
+        @case ('file') {
+          @if (safeVideoSrc) {
+            <video
+              class="nvb-video__media"
+              [src]="safeVideoSrc"
+              [attr.poster]="dynamicPoster || null"
+              [attr.controls]="model().controls ? '' : null"
+              [attr.autoplay]="model().autoplay ? '' : null"
+              [attr.muted]="model().muted ? '' : null"
+              [attr.loop]="model().loop ? '' : null"
+              [attr.playsinline]="model().playsInline ? '' : null"
+              preload="metadata"
+            ></video>
+          } @else {
+            <div class="nvb-video__empty">{{ 'video.noSource' | uiT: 'No video source configured.' }}</div>
+          }
+        }
+        @default {
+          @if (safeEmbedSrc) {
+            <div
+              #iframeHost
+              class="nvb-video__embed-host"
+              [attr.data-src]="safeEmbedSrc"
+              [attr.data-title]="dynamicTitle"
+              [attr.data-loading]="model().loading || 'lazy'"
+              [attr.data-referrerpolicy]="model().referrerPolicy || null"
+              [attr.data-allow]="resolveIframeAllow()"
+              [attr.data-allowfullscreen]="model().allowFullscreen ? 'true' : null"
+            ></div>
+          } @else {
+            <div class="nvb-video__empty">
+              {{ 'video.blocked' | uiT: 'Blocked insecure or missing video URL.' }}
+            </div>
+          }
+        }
+      }
+    </div>
+
+    @if (dynamicCaption) {
+      <figcaption class="nvb-video__caption">{{ dynamicCaption }}</figcaption>
+    }
+  </figure>
+</element-wrapper>

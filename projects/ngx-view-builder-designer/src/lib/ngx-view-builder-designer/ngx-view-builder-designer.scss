@@ -1,0 +1,249 @@
+@import '../../../../ngx-view-builder-runtime/src/styles/index.css';
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  isolation: isolate;
+  overflow: hidden;
+  font-family: var(
+    --nvb-font-family-base,
+    'Segoe UI Variable Text',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Helvetica Neue',
+    sans-serif
+  );
+  color: var(--nvb-color-neutral-800);
+  background: linear-gradient(
+    180deg,
+    var(--nvb-color-neutral-050),
+    color-mix(in oklab, var(--nvb-color-neutral-100) 72%, white)
+  );
+  color-scheme: light;
+}
+
+:host([data-theme='dark']) {
+  color-scheme: dark;
+}
+
+:host * {
+  box-sizing: border-box;
+}
+
+/* Accessibility: clear, visible focus states */
+:host button:focus-visible,
+:host input:focus-visible,
+:host select:focus-visible,
+:host textarea:focus-visible,
+:host [tabindex]:focus-visible {
+  outline: 2px solid var(--nvb-color-primary-500);
+  outline-offset: 2px;
+  border-radius: var(--nvb-radius-md);
+}
+
+:host button,
+:host input,
+:host select,
+:host textarea {
+  font-family: var(
+    --nvb-font-family-base,
+    'Segoe UI Variable Text',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Helvetica Neue',
+    sans-serif
+  );
+}
+
+:host button {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+:host(.nvb-theme-switching),
+:host(.nvb-theme-switching) * {
+  transition: none !important;
+  animation: none !important;
+}
+
+.nvb-layout {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+
+  &__header {
+    max-height: 120px;
+    overflow: auto;
+    border-bottom: 1px solid var(--nvb-color-neutral-200);
+    background: var(--nvb-color-neutral-000);
+  }
+
+  &__body {
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    overflow: hidden;
+  }
+}
+
+.nvb-layout__body > * {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.nvb-layout__plugin-builder {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.nvb-layout__plugin-tab-shell {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.nvb-layout__plugin-tab-shell > * {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.nvb-layout__plugin-builder-header {
+  border-bottom: 1px solid var(--nvb-color-neutral-200);
+  background: var(--nvb-color-neutral-000);
+  min-width: 0;
+}
+
+.nvb-layout__plugin-builder-body {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Shown while a large view is built for the Preview. The spinner animates only
+   transform, which the browser runs off the main thread, so it keeps turning while the
+   build holds the page. */
+.nvb-layout__body > .nvb-layout__preparing {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: auto;
+  background: color-mix(in oklab, var(--nvb-color-neutral-000) 88%, transparent);
+  color: var(--nvb-color-neutral-700);
+}
+
+.nvb-layout__spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid color-mix(in oklab, var(--nvb-color-primary-500) 22%, transparent);
+  border-top-color: var(--nvb-color-primary-600);
+  border-radius: 50%;
+  will-change: transform;
+  animation: nvb-layout-spin 0.8s linear infinite;
+}
+
+.nvb-layout__preparing-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nvb-color-neutral-900);
+}
+
+.nvb-layout__preparing-meta {
+  font-size: 12px;
+  color: var(--nvb-color-neutral-500);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes nvb-layout-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nvb-layout__spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* Dialogs and menus open with a short fade and a few pixels of lift, so a new layer reads
+   as coming in front of the builder rather than replacing it. This sheet sits in the
+   designer's shadow root unscoped, which is how it reaches every dialog inside. Only
+   opacity and the separate translate property move: a dialog dragged aside keeps its
+   own position, and nothing is laid out again. */
+[class*='__backdrop'] {
+  animation: nvb-layer-fade-in var(--nvb-motion-duration-fast, 120ms) linear backwards;
+}
+
+[role='dialog'][aria-modal='true'] {
+  animation: nvb-layer-lift-in var(--nvb-motion-duration, 180ms) var(--nvb-motion-easing, ease-out) backwards;
+}
+
+[role='menu'] {
+  animation: nvb-layer-drop-in var(--nvb-motion-duration-fast, 120ms) var(--nvb-motion-easing, ease-out) backwards;
+}
+
+@keyframes nvb-layer-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes nvb-layer-lift-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes nvb-layer-drop-in {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+/* Touch screens: iOS zooms the page into a text field set under 16px and leaves it
+   zoomed after. The builder's own fields go to 16px there; the canvas and the Preview
+   keep the view's own sizes (.nvb-theme-scope). */
+@media (max-width: 900px) and (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']):not(
+      .nvb-theme-scope *
+    ),
+  textarea:not(.nvb-theme-scope *),
+  select:not(.nvb-theme-scope *),
+  [contenteditable='true']:not(.nvb-theme-scope *) {
+    font-size: 16px !important;
+  }
+}

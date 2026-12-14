@@ -1,0 +1,19 @@
+<element-wrapper [model]="model()">
+  <section class="nvb-icon-wrap" [attr.data-testid]="tid('root')">
+    <button [attr.data-testid]="tid('icon')"
+      type="button"
+      class="nvb-icon"
+      [ngClass]="{ 'nvb-icon--filled': model().filled }"
+      [ngStyle]="iconStyle()"
+      (click)="onIconClick($event)"
+    >
+      <nvb-icon [name]="iconName()"></nvb-icon>
+    </button>
+
+    @if (model().showPreview) {
+      <div class="nvb-icon__preview" [ngStyle]="previewStyle()">
+        <nvb-icon [name]="iconName()"></nvb-icon>
+      </div>
+    }
+  </section>
+</element-wrapper>

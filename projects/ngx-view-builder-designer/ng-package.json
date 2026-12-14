@@ -1,0 +1,25 @@
+{
+  "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../dist/ngxviewbuilder/designer",
+  "assets": [
+    "LICENSE.md"
+  ],
+  "allowedNonPeerDependencies": [
+    "lodash-es",
+    "prettier",
+    "@codemirror/autocomplete",
+    "@codemirror/commands",
+    "@codemirror/lang-css",
+    "@codemirror/lang-html",
+    "@codemirror/lang-javascript",
+    "@codemirror/lang-json",
+    "@codemirror/merge",
+    "@codemirror/language",
+    "@codemirror/state",
+    "@codemirror/view",
+    "@lezer/highlight"
+  ],
+  "lib": {
+    "entryFile": "src/public-api.ts"
+  }
+}

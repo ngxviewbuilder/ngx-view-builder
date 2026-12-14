@@ -1,0 +1,50 @@
+<div class="nvb-column-list" cdkDropList (cdkDropListDropped)="onDrop($event)">
+  @for (column of columns(); track column.id; let i = $index) {
+    <article class="nvb-column-item" cdkDrag>
+      <header class="nvb-column-item__header">
+        <div class="nvb-column-item__title-wrap">
+          <button [attr.data-testid]="tid('move', i)"
+            type="button"
+            class="nvb-column-item__drag nvb-icon-button nvb-icon-button--drag"
+            cdkDragHandle
+            [attr.aria-label]="('table.column.move' | uiT: 'Move column') + ' ' + (i + 1)"
+          >
+            <nvb-icon name="drag_indicator"></nvb-icon>
+          </button>
+          <button [attr.data-testid]="tid('open', i)"
+            type="button"
+            class="nvb-column-item__title"
+            [title]="'table.column.open' | uiT: 'Open column settings'"
+            (click)="openColumn(i)"
+          >
+            {{ getColumnDisplayName(column, i) }}
+          </button>
+        </div>
+        <div class="nvb-column-item__actions">
+          <button [attr.data-testid]="tid('settings', i)"
+            type="button"
+            class="nvb-icon-button"
+            [attr.aria-label]="('table.column.open' | uiT: 'Open column settings') + ' ' + getColumnDisplayName(column, i)"
+            [title]="'table.column.open' | uiT: 'Open column settings'"
+            (click)="openColumn(i)"
+          >
+            <nvb-icon name="settings"></nvb-icon>
+          </button>
+          <button [attr.data-testid]="tid('remove', i)"
+            type="button"
+            class="nvb-danger nvb-icon-button nvb-icon-button--danger"
+            [attr.aria-label]="('table.column.remove' | uiT: 'Remove column') + ' ' + (i + 1)"
+            (click)="removeColumn(i)"
+          >
+            <nvb-icon name="delete"></nvb-icon>
+          </button>
+        </div>
+      </header>
+    </article>
+  }
+</div>
+
+<button [attr.data-testid]="tid('add-row-button')" type="button" class="nvb-control__add-row-button" (click)="addColumn()">
+  <nvb-icon name="add_circle"></nvb-icon>
+  {{ 'table.column.add' | uiT: 'Add column' }}
+</button>

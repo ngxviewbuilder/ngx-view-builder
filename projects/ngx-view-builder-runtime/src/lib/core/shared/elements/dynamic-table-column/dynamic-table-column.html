@@ -1,0 +1,19 @@
+@let elementFocused = focusedElementName() === resolveFocusKey(model());
+
+<div
+  class="nvb-header-cell"
+  [class.nvb-focused]="elementFocused && isEditor()"
+  [class.nvb-header-cell--hidden]="isEditor() && isHidden()"
+  [tabIndex]="isEditor() ? 0 : -1"
+  [attr.title]="isEditor() ? model()?.name || null : null"
+  [attr.aria-label]="(model()?.label | dynamicText: model()) || model()?.name"
+  [attr.data-testid]="tid('root')"
+  (mousedown)="onMouseDown($event)"
+  (focus)="focusColumn()"
+  (contextmenu)="onContextMenu($event)"
+>
+  <span> {{ model().label | dynamicText: model() }}</span>
+  @if (isRequired()) {
+    <span class="nvb-header-cell-required">*</span>
+  }
+</div>

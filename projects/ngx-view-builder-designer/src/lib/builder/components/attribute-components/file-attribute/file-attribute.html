@@ -1,0 +1,27 @@
+<div class="nvb-file-attribute">
+  <input [attr.data-testid]="tid('attribute-input')"
+    type="text"
+    class="nvb-control__attribute-input"
+    [spellcheck]="false"
+    [value]="property().value || ''"
+    [placeholder]="'fileAttribute.placeholder' | uiT: 'Paste image URL or data URI'"
+    (input)="onManualInput($event)"
+    (blur)="onManualBlur($event)"
+  />
+
+  <div class="nvb-file-attribute__actions">
+    <label class="nvb-file-attribute__button">
+      <input [attr.data-testid]="tid('file-input')" type="file" accept="image/*" (change)="onFileChange($event)" />
+      <nvb-icon name="upload"></nvb-icon>
+      <span>{{ 'fileAttribute.choose' | uiT: 'Choose file' }}</span>
+    </label>
+
+    <button [attr.data-testid]="tid('clear-value')"
+      type="button"
+      class="nvb-file-attribute__button nvb-file-attribute__button--secondary"
+      (click)="clearValue()"
+    >
+      {{ 'fileAttribute.clear' | uiT: 'Clear' }}
+    </button>
+  </div>
+</div>

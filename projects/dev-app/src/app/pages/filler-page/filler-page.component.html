@@ -1,0 +1,20 @@
+<ngx-view-builder-runtime
+  class="filler-page__content"
+  [pageJson]="pageJson()"
+  [dataJson]="dataInput()"
+  [theme]="theme()"
+  [language]="language()"
+/>
+
+@if (!embedMode() && isLocalDev) {
+  <app-dev-tools-panel
+    [theme]="theme()"
+    [language]="language()"
+    [showDataControls]="true"
+    (themeChange)="theme.set($event)"
+    (languageChange)="language.set($event)"
+    (resetJson)="resetStructureJson()"
+    (resetDataJson)="resetDataJson()"
+    (saveDataJson)="saveDataJson()"
+  />
+}

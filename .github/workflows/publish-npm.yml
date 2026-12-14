@@ -1,0 +1,54 @@
+name: Publish ngx-view-builder to npm
+
+on:
+  release:
+    types: [created]
+  workflow_dispatch:
+
+# Least privilege: the job reads the repository and mints an OIDC token for npm provenance;
+# it never needs to write to the repository. Actions are pinned to commit SHAs.
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      - run: npm ci
+
+      - run: npm run build:ngx-view-builder-plugins
+
+      # In dependency order: the designer declares the runtime as a peer pinned to the
+      # same version, the plugins sit on the designer, and logic-map, docs and openapi need
+      # plugin-shared. A version already on npm is skipped, so a re-run after a failure
+      # (or for a package added later) publishes only what is missing.
+      #
+      # --provenance attaches a signed attestation linking each package to this workflow run.
+      # NPM_TOKEN stays until the @ngxviewbuilder scope is switched to npm trusted publishing
+      # (OIDC); then remove the env line and the token.
+      - name: Publish the packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          for pkg in runtime designer plugin-templates plugin-shared plugin-logic-map plugin-docs plugin-openapi; do
+            dir=./dist/ngxviewbuilder/$pkg
+            name=$(node -p "require('$dir/package.json').name")
+            version=$(node -p "require('$dir/package.json').version")
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "$name@$version is already on npm, skipped"
+            elif [[ "$version" == *-* ]]; then
+              # A prerelease (1.0.0-rc.0) goes to "next", so a plain npm install keeps
+              # getting the latest stable version.
+              npm publish "$dir" --tag next --provenance --access public
+            else
+              npm publish "$dir" --provenance --access public
+            fi
+          done

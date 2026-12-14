@@ -1,0 +1,19 @@
+.nvb-button {
+  padding: 3px;
+  height: 20px;
+  width: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: var(--nvb-radius-md);
+  color: white;
+
+  &:hover {
+    background-color: var(--nvb-color-primary-600);
+    color: var(--nvb-color-primary-050);
+  }
+
+  &__icon {
+    font-size: 16px;
+  }
+}

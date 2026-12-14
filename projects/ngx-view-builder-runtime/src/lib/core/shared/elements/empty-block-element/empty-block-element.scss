@@ -1,0 +1,69 @@
+:host {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
+.nvb-empty-block {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+.nvb-empty-block--scrollable {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.nvb-empty-block--editor {
+  border: 1px dashed var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-radius-lg);
+  background: var(--nvb-color-neutral-000);
+  min-height: 40px;
+}
+
+.nvb-empty-block--form {
+  border-color: color-mix(in oklab, var(--nvb-color-primary-500) 28%, var(--nvb-color-neutral-300));
+}
+
+.nvb-empty-block__placeholder {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 120px;
+  color: var(--nvb-color-neutral-500);
+  background: var(--nvb-color-neutral-050);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: clamp(16px, 5vw, 28px);
+  text-align: center;
+}
+
+.nvb-empty-block__placeholder span {
+  font-size: 28px;
+}
+
+.nvb-empty-block__placeholder p {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.nvb-empty-block__placeholder--overlay {
+  background: var(--nvb-color-primary-050);
+}
+
+.nvb-empty-block__drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}

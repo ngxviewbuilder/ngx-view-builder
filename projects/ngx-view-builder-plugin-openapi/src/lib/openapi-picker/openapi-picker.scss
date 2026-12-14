@@ -1,0 +1,222 @@
+@use '../openapi-method' as method;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.oap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.oap-hint {
+  margin: 0;
+  color: var(--nvb-color-neutral-600);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.oap-hint--warning {
+  color: var(--nvb-color-warning-700, #b45309);
+}
+
+@include method.badge('.oap-method');
+
+/* Linked operation */
+
+.oap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-radius-md, 4px);
+  background: color-mix(in oklab, var(--nvb-color-neutral-050) 70%, var(--nvb-color-surface-mix-target, white));
+}
+
+.oap-card__line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.oap-card__path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 12px;
+  color: var(--nvb-color-neutral-800);
+}
+
+.oap-card__summary {
+  margin: 0;
+  color: var(--nvb-color-neutral-700);
+  font-size: 12px;
+}
+
+.oap-card__facts {
+  margin: 0;
+  padding-left: 16px;
+  color: var(--nvb-color-neutral-600);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.oap-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.oap-button {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-button-radius, 4px);
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-700);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--nvb-color-primary-400);
+    color: var(--nvb-color-primary-700);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--nvb-color-primary-500);
+    outline-offset: 1px;
+  }
+}
+
+.oap-button--primary {
+  border-color: color-mix(in oklab, var(--nvb-color-primary-500) 40%, transparent);
+  background: color-mix(in oklab, var(--nvb-color-primary-500) 10%, var(--nvb-color-neutral-000));
+  color: var(--nvb-color-primary-700);
+}
+
+.oap-button--quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--nvb-color-neutral-500);
+}
+
+/* Search */
+
+.oap-combo {
+  position: relative;
+}
+
+.oap-combo--hidden {
+  display: none;
+}
+
+.oap-combo__icon {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  color: var(--nvb-color-neutral-500);
+  transform: translateY(-50%);
+  pointer-events: none;
+
+  nvb-icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.oap-combo__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--nvb-control-height, 32px);
+  padding: 0 10px 0 30px;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-control-radius, 4px);
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-800);
+  font: inherit;
+  font-size: 13px;
+
+  &:focus {
+    border-color: var(--nvb-color-primary-500);
+    outline: 2px solid color-mix(in oklab, var(--nvb-color-primary-500) 25%, transparent);
+    outline-offset: 0;
+  }
+}
+
+.oap-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  max-height: 320px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-radius-md, 4px);
+  background: var(--nvb-color-neutral-000);
+  box-shadow: var(--nvb-shadow-8, 0 8px 24px rgb(15 23 42 / 14%));
+}
+
+.oap-list__empty {
+  padding: 10px;
+  color: var(--nvb-color-neutral-500);
+  font-size: 12px;
+}
+
+.oap-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.oap-option--active {
+  background: color-mix(in oklab, var(--nvb-color-primary-500) 10%, var(--nvb-color-neutral-000));
+}
+
+.oap-option__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.oap-option__path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 12px;
+  color: var(--nvb-color-neutral-800);
+}
+
+.oap-option__summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--nvb-color-neutral-600);
+  font-size: 12px;
+}
+
+.oap-option__flag {
+  flex: 0 0 auto;
+  color: var(--nvb-color-warning-700, #b45309);
+  font-size: 11px;
+}

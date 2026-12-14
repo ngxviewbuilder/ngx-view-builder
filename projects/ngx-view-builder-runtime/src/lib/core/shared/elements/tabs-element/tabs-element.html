@@ -1,0 +1,129 @@
+<div
+  class="nvb-tabs"
+  [attr.aria-label]="(model().label | dynamicText: model()) || model().name"
+  [ngClass]="{
+    'nvb-tabs--side': isSideTabsLayout(),
+    'nvb-tabs--side-right': isRightSideTabsLayout(),
+    'nvb-tabs--mobile-top': isMobileTabsLayout(),
+    'nvb-tabs--variant-header': isHeaderVariant(),
+    'nvb-tabs--variant-underline': isUnderlineVariant(),
+    'nvb-tabs--variant-buttons': isButtonsVariant(),
+    'nvb-tabs--loading': dataSourceLoading(),
+  }"
+  [attr.aria-busy]="dataSourceLoading() ? 'true' : null"
+  [attr.data-testid]="tid('root')"
+>
+  @if (tabTemplateCss()) {
+    <nvb-style-outlet
+      [cssText]="tabTemplateCss()"
+      [renderInPlace]="true"
+      [styleKey]="tabTemplateStyleKey()"
+    ></nvb-style-outlet>
+  }
+
+  <div
+    class="nvb-tabs__header"
+    [ngClass]="{
+      'nvb-tabs__header--full': model().fullWidthTabs && !isSideTabsLayout(),
+      'nvb-tabs__header--side': isSideTabsLayout(),
+      'nvb-tabs__header--variant-header': isHeaderVariant(),
+      'nvb-tabs__header--variant-underline': isUnderlineVariant(),
+    }"
+    role="tablist"
+    [attr.aria-label]="(model().label | dynamicText: model()) || model().name || 'Tabs'"
+    [attr.data-testid]="tid('header')"
+  >
+    @if (dataSourceLoading()) {
+      @for (placeholder of loadingPlaceholderItems; track placeholder) {
+        <span class="nvb-tabs__loading-tab" aria-hidden="true"></span>
+      }
+      <span class="nvb-sr-only">{{ 'a11y.loadingTabs' | uiT: 'Loading tabs...' }}</span>
+    } @else {
+      @for (tab of visibleTabs(); track resolveTabIdentity(tab, $index); let tabIndex = $index) {
+        <button
+          type="button"
+          class="nvb-tabs__tab"
+          [ngClass]="{
+            'nvb-tabs__tab--active': isActiveTab(tab, tabIndex),
+            'nvb-tabs__tab--disabled': isTabDisabled(tab),
+            'nvb-tabs__tab--variant-header': isHeaderVariant(),
+            'nvb-tabs__tab--variant-underline': isUnderlineVariant(),
+          }"
+          [disabled]="isTabDisabled(tab)"
+          role="tab"
+          [attr.id]="resolveTabDomId(tab, tabIndex)"
+          [attr.aria-selected]="isActiveTab(tab, tabIndex)"
+          [attr.aria-current]="isActiveTab(tab, tabIndex) ? 'page' : null"
+          [attr.aria-controls]="tabsPanelDomId()"
+          [attr.aria-label]="resolveTabLabel(tab, tabIndex) | dynamicText: model()"
+          [attr.data-testid]="tid('tab', resolveTabIdentity(tab, tabIndex))"
+          (click)="onTabClick(tab, tabIndex, $event)"
+        >
+          @if (hasTabTemplate()) {
+            <span
+              class="nvb-tabs__tab-template"
+              [attr.data-nvb-template-scope]="tabTemplateScopeId"
+              [innerHTML]="renderTabTemplate(tab, tabIndex) | nvbTemplateHtml"
+            ></span>
+          } @else {
+            {{ resolveTabLabel(tab, tabIndex) | dynamicText: model() }}
+          }
+        </button>
+      }
+    }
+  </div>
+
+  @if (model().showContent !== false) {
+    <section
+      class="nvb-tabs__content"
+      [class.nvb-tabs__content--empty]="!hasContentRows()"
+      role="tabpanel"
+      [attr.id]="tabsPanelDomId()"
+      [attr.aria-labelledby]="activeTabDomId()"
+      [attr.aria-label]="(model().label | dynamicText: model()) || model().name"
+      [attr.data-testid]="tid('content')"
+    >
+      @if (dataSourceLoading()) {
+        <div class="nvb-tabs__loading-content" role="status" aria-live="polite">
+          <span class="nvb-tabs__loading-line nvb-tabs__loading-line--wide" aria-hidden="true"></span>
+          <span class="nvb-tabs__loading-line" aria-hidden="true"></span>
+          <span class="nvb-sr-only">{{ 'a11y.loadingTabContent' | uiT: 'Loading tab content...' }}</span>
+        </div>
+      } @else if (hasContentRows()) {
+        @if (rowsTemplate(); as templateRef) {
+          <ng-container
+            *ngTemplateOutlet="templateRef; context: buildRowsTemplateContext()"
+          ></ng-container>
+        } @else {
+          <ng-content></ng-content>
+        }
+      } @else if (isEditor()) {
+        <div
+          class="nvb-tabs__placeholder"
+          role="status"
+          aria-live="polite"
+          [class.nvb-tabs__placeholder--overlay]="hoveredElementName === model().name"
+          [attr.data-testid]="tid('empty-builder')"
+        >
+          <span class="material-symbols-outlined">note_stack_add</span>
+          <p>{{ 'tabs.emptyBuilder' | uiT: 'Drop content into tabs' }}</p>
+
+          @if (dropOverlay()) {
+            <div
+              class="nvb-tabs__drop-overlay"
+              (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeave($event)"
+              (drop)="onDrop($event)"
+            ></div>
+          }
+        </div>
+      } @else if (activeTabContent(); as tabContent) {
+        <article
+          class="nvb-tabs__text-content"
+          [innerHTML]="sanitizeTabContent(tabContent | dynamicText: model())"
+          [attr.data-testid]="tid('text-content')"
+        ></article>
+      }
+    </section>
+  }
+</div>

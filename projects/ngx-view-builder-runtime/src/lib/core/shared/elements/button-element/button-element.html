@@ -1,0 +1,68 @@
+<element-wrapper [model]="model()" #fieldWrapper="elementWrapper">
+  <div [class]="shellClass()">
+    <button
+      #buttonTrigger
+      type="button"
+      [class]="buttonClass()"
+      [disabled]="model().disabled || model().readOnly"
+      [attr.aria-busy]="isLoading()"
+      [attr.aria-haspopup]="isMenuButton() ? 'menu' : null"
+      [attr.aria-expanded]="isMenuButton() ? isMenuOpen() : null"
+      [attr.aria-describedby]="fieldWrapper.describedByIds()"
+      [attr.aria-labelledby]="fieldWrapper.hasLabelText() ? fieldWrapper.labelId() : null"
+      [attr.aria-label]="
+        iconOnlyName() ? (iconOnlyName() | dynamicText: model()) : (fieldWrapper.hasLabelText() ? null : (buttonText() | dynamicText: model()) || (model().label | dynamicText: model()) || model().name)
+      "
+      [attr.title]="iconOnlyName() ? (iconOnlyName() | dynamicText: model()) : null"
+      [attr.data-testid]="tid('trigger')"
+      [ngStyle]="buttonStyle()"
+      (click)="onButtonClick($event)"
+    >
+      @if (showVisual()) {
+        @if (isLoading()) {
+          <span class="nvb-button__spinner" aria-hidden="true"></span>
+        } @else if (hasIcon()) {
+          <nvb-icon class="nvb-button__icon" [name]="buttonIcon()"></nvb-icon>
+        }
+      }
+      @if (showText() || hasBadge()) {
+        <span class="nvb-button__content">
+          @if (showText()) {
+            <span class="nvb-button__text">{{ buttonText() | dynamicText: model() }}</span>
+          }
+          @if (hasBadge()) {
+            <span class="nvb-button__badge">{{ badgeText() | dynamicText: model() }}</span>
+          }
+        </span>
+      }
+    </button>
+
+    @if (isMenuButton() && isMenuOpen()) {
+      <div
+        class="nvb-button-menu"
+        [class.nvb-button-menu--top]="menuPosition() === 'top'"
+        [ngStyle]="menuStyle()"
+        role="menu"
+      >
+        @for (action of menuActions(); track action.id || action.label || $index; let i = $index) {
+          <button
+            type="button"
+            class="nvb-button-menu__item"
+            role="menuitem"
+            [attr.aria-label]="resolveMenuActionLabel(action, i)"
+            [attr.data-testid]="tid('menu-item', i)"
+            (click)="onMenuActionClick(action, $event)"
+          >
+            @if (resolveMenuActionIcon(action)) {
+              <nvb-icon
+                class="nvb-button-menu__icon"
+                [name]="resolveMenuActionIcon(action)"
+              ></nvb-icon>
+            }
+            <span>{{ resolveMenuActionLabel(action, i) }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+</element-wrapper>

@@ -1,0 +1,77 @@
+.nvb-error-message {
+  color: red;
+  font-size: 11px;
+}
+
+.nvb-attribute-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nvb-attribute-code-actions {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nvb-attribute-code-button-item {
+  flex: 0 0 auto;
+}
+
+.nvb-attribute-code-help {
+  flex: 0 0 auto;
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-600);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nvb-color-neutral-500);
+  cursor: pointer;
+}
+
+.nvb-attribute-code-help:hover {
+  color: var(--nvb-color-primary-700);
+}
+
+.nvb-code-preview {
+  display: block;
+  margin-top: 6px;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-control-radius);
+  background: color-mix(in oklab, var(--nvb-color-neutral-050) 80%, transparent);
+  padding: 8px 10px;
+  max-height: 94px;
+  overflow: auto;
+}
+
+.nvb-code-preview code {
+  display: block;
+  color: var(--nvb-color-neutral-700);
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: Consolas, 'Courier New', monospace;
+  line-height: 1.35;
+}
+
+.nvb-code-preview--empty code {
+  color: color-mix(in oklch, var(--nvb-color-neutral-700) 46%, var(--nvb-color-neutral-000));
+  font-style: italic;
+}
+
+:host-context([data-theme='dark']) .nvb-code-preview--empty,
+:host-context(.nvb-root.nvb-dark) .nvb-code-preview--empty,
+:host-context(.nvb-root[data-theme='dark']) .nvb-code-preview--empty,
+:host-context(.nvb-dark) .nvb-code-preview--empty {
+  background: color-mix(in oklch, var(--nvb-color-neutral-900) 72%, var(--nvb-color-neutral-700));
+  border-color: color-mix(in oklch, var(--nvb-color-neutral-600) 68%, var(--nvb-color-neutral-700));
+}
+
+:host-context([data-theme='dark']) .nvb-code-preview--empty code,
+:host-context(.nvb-root.nvb-dark) .nvb-code-preview--empty code,
+:host-context(.nvb-root[data-theme='dark']) .nvb-code-preview--empty code,
+:host-context(.nvb-dark) .nvb-code-preview--empty code {
+  color: color-mix(in oklch, var(--nvb-color-neutral-100) 68%, var(--nvb-color-neutral-400));
+}

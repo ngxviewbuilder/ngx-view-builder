@@ -1,0 +1,31 @@
+@if (hasRenderableContent()) {
+  <header
+    class="nvb-content-header"
+    [ngClass]="{
+      'nvb-content-header--logo-right': logoAlign() === 'right',
+    }"
+  >
+    @if (showLogo()) {
+      <div class="nvb-content-header__logo-wrap">
+        <img
+          class="nvb-content-header__logo"
+          [src]="$safeNavigationMigration(model()?.logo)"
+          [alt]="model()?.label || 'Form logo'"
+        />
+      </div>
+    }
+
+    <div class="nvb-content-header__text">
+      @if (showTitle()) {
+        <h3 class="nvb-content-header__title">
+          {{ $safeNavigationMigration(model()?.label) | dynamicText: model() }}
+        </h3>
+      }
+      @if (showDescription()) {
+        <p class="nvb-content-header__description">
+          {{ $safeNavigationMigration(model()?.description) | dynamicText: model() }}
+        </p>
+      }
+    </div>
+  </header>
+}

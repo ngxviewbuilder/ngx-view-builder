@@ -1,0 +1,96 @@
+<element-wrapper [model]="model()" #fieldWrapper="elementWrapper">
+  <div
+    class="nvb-time-picker"
+    [class.nvb-time-picker--open]="isOpen()"
+    [class.nvb-time-picker--disabled]="model().disabled"
+    [class.nvb-time-picker--readonly]="model().readOnly"
+  >
+    <!-- Trigger -->
+    <button
+      type="button"
+      class="nvb-time-picker__trigger"
+      [id]="fieldWrapper.controlId()"
+      [disabled]="model().disabled"
+      [attr.aria-expanded]="isOpen()"
+      [attr.aria-haspopup]="'listbox'"
+      [attr.aria-labelledby]="fieldWrapper.labelId()"
+      [attr.aria-invalid]="fieldWrapper.isInvalid() ? 'true' : null"
+      [attr.aria-errormessage]="fieldWrapper.isInvalid() ? fieldWrapper.errorId() : null"
+      [attr.aria-describedby]="fieldWrapper.describedByIds()"
+      [attr.data-testid]="tid('root')"
+      (click)="toggle($event)"
+    >
+      @if (displayTime()) {
+        <span class="nvb-time-picker__value">{{ displayTime() }}</span>
+      } @else {
+        <span class="nvb-time-picker__placeholder">{{ model().placeholder ? (model().placeholder | dynamicText: model()) : ('timePicker.select' | uiT: 'Select time') }}</span>
+      }
+      <span class="material-symbols-outlined nvb-time-picker__icon" aria-hidden="true">schedule</span>
+    </button>
+
+    <!-- Panel -->
+    @if (isOpen()) {
+      <div [attr.data-testid]="tid('popup')"
+        class="nvb-time-picker__panel"
+        role="listbox"
+        [attr.aria-label]="'timePicker.select' | uiT: 'Select time'"
+        [style.left.px]="panelLeft()"
+        [style.top]="panelTop() !== null ? panelTop() + 'px' : 'auto'"
+        [style.bottom]="panelBottom() !== null ? panelBottom() + 'px' : 'auto'"
+        (mousedown)="$event.stopPropagation()"
+        (click)="$event.stopPropagation()"
+      >
+        <!-- Hours -->
+        <div class="nvb-time-picker__col" role="group" [attr.aria-label]="'datePicker.hours' | uiT: 'Hours'">
+          @for (h of hourOptions(); track h) {
+            <button [attr.data-testid]="tid('hour', h)"
+              type="button"
+              class="nvb-time-picker__opt"
+              [class.nvb-time-picker__opt--selected]="isHourSelected(h)"
+              role="option"
+              [attr.aria-selected]="isHourSelected(h)"
+              (click)="selectHour(h, $event)"
+            >{{ pad(h) }}</button>
+          }
+        </div>
+
+        <span class="nvb-time-picker__sep" aria-hidden="true">:</span>
+
+        <!-- Minutes -->
+        <div class="nvb-time-picker__col" role="group" [attr.aria-label]="'datePicker.minutes' | uiT: 'Minutes'">
+          @for (m of minuteOptions(); track m) {
+            <button [attr.data-testid]="tid('minute', m)"
+              type="button"
+              class="nvb-time-picker__opt"
+              [class.nvb-time-picker__opt--selected]="selectedMinute() === m"
+              role="option"
+              [attr.aria-selected]="selectedMinute() === m"
+              (click)="selectMinute(m, $event)"
+            >{{ pad(m) }}</button>
+          }
+        </div>
+
+        @if (format() === '12h') {
+          <div class="nvb-time-picker__col nvb-time-picker__col--ampm" role="group" [attr.aria-label]="'timePicker.period' | uiT: 'AM or PM'">
+            <button [attr.data-testid]="tid('am')"
+              type="button"
+              class="nvb-time-picker__opt"
+              [class.nvb-time-picker__opt--selected]="ampm() === 'AM'"
+              role="option"
+              [attr.aria-selected]="ampm() === 'AM'"
+              (click)="selectAmPm('AM', $event)"
+            >AM</button>
+            <button [attr.data-testid]="tid('pm')"
+              type="button"
+              class="nvb-time-picker__opt"
+              [class.nvb-time-picker__opt--selected]="ampm() === 'PM'"
+              role="option"
+              [attr.aria-selected]="ampm() === 'PM'"
+              (click)="selectAmPm('PM', $event)"
+            >PM</button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</element-wrapper>

@@ -1,0 +1,17 @@
+<element-wrapper [model]="model()">
+  @if (templateCss()) {
+    <nvb-style-outlet
+      [cssText]="templateCss()"
+      [renderInPlace]="true"
+      [styleKey]="styleOutletKey()"
+    ></nvb-style-outlet>
+  }
+
+  <div
+    class="nvb-custom-html"
+    [attr.data-nvb-template-scope]="templateScopeId"
+    [innerHTML]="renderedHtml() | nvbTemplateHtml"
+    (click)="onContentClick($event)"
+    [attr.data-testid]="tid('root')"
+  ></div>
+</element-wrapper>

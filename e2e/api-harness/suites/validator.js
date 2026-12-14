@@ -1,0 +1,10 @@
+const v = window.__val; await wait(2500);
+const sm = (r) => r && typeof r === 'object' ? { isValid: r.isValid, issues: (r.issues || []).map(i => i.elementName) } : r;
+await t('validator', 'autoValidateOnInit emits (validated) without a backend', () => ok(v.results.length > 0 && v.errors.length === 0, { results: v.results.map(sm), errors: v.errors.map(e => String(e?.message ?? e)) }));
+await t('validator', 'result lists firstName + email', () => { const r = v.results.at(-1); return ok(r && r.isValid === false && r.issues.some(i => i.elementName === 'firstName') && r.issues.some(i => i.elementName === 'email'), sm(r)); });
+await t('validator', 'validate() on instance', async () => { const c = ng.getComponent(document.querySelector('ngx-view-builder-validator')); const r = await c.validate(); return ok(r?.isValid === false, sm(r)); });
+await t('validator', 'global headless API ping', () => ok(window.__NGX_VIEW_BUILDER__?.ping?.() === 'ok'));
+await t('validator', 'global headless validateData(structure, data) valid', async () => { const r = await window.__NGX_VIEW_BUILDER__.validateData(v.structure, { firstName: 'A', email: 'a@b.lt' }); return ok(r?.isValid === true, sm(r)); });
+await t('validator', 'global headless validateData invalid', async () => { const r = await window.__NGX_VIEW_BUILDER__.validateData(v.structure, { email: 'x' }); return ok(r?.isValid === false && r.issues.some(i => i.elementName === 'firstName'), sm(r)); });
+await t('validator', 'global headless validateData({formJson,dataJson})', async () => { const r = await window.__NGX_VIEW_BUILDER__.validateData({ formJson: v.structure, dataJson: { email: 'x' } }); return ok(r?.isValid === false, sm(r)); });
+return report();

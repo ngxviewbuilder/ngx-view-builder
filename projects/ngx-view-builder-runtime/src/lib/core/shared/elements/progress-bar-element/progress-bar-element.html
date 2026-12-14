@@ -1,0 +1,127 @@
+<element-wrapper [model]="model()" [showTextWrapperInput]="false" #fieldWrapper="elementWrapper">
+  @if (model().dataSource && !dataSourceLoaded()) {
+    @if (isEditorView()) {
+      <div class="nvb-progress-bar nvb-progress-bar--editor-placeholder" [ngClass]="shellClass()">
+        @if (isCircular()) {
+          <div class="nvb-progress-bar__circle-shell nvb-progress-bar__circle-shell--placeholder">
+            <svg class="nvb-progress-bar__circle" viewBox="0 0 128 128" aria-hidden="true">
+              <circle class="nvb-progress-bar__circle-track" cx="64" cy="64" r="54"></circle>
+              <circle
+                class="nvb-progress-bar__circle-fill"
+                cx="64"
+                cy="64"
+                r="54"
+                [attr.stroke-dasharray]="circleCircumference()"
+                [attr.stroke-dashoffset]="circleCircumference() * 0.58"
+              ></circle>
+            </svg>
+            <span class="nvb-progress-bar__circle-value">42</span>
+          </div>
+        } @else {
+          <div class="nvb-progress-bar__track">
+            <div class="nvb-progress-bar__fill" style="width: 42%"></div>
+          </div>
+        }
+
+        <small class="nvb-progress-bar__source">
+          {{ model()?.dataSource?.source?.title || model()?.dataSource?.name }}
+        </small>
+      </div>
+    } @else {
+      <div class="nvb-progress-bar nvb-progress-bar--loading" aria-busy="true" role="status">
+        <div class="nvb-progress-bar__track">
+          <div class="nvb-progress-bar__fill nvb-progress-bar__fill--loading"></div>
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="nvb-progress-bar" [ngClass]="shellClass()">
+      @if (model().label || (model().showValueLabel && !isCircular())) {
+        <div class="nvb-progress-bar__header">
+          @if (model().label) {
+            <span
+              [id]="fieldWrapper.labelId()"
+              class="nvb-progress-bar__label"
+              [attr.data-testid]="instanceToken() ? 'nvb-label-' + instanceToken() : null"
+            >
+              {{ model().label | dynamicText: model() }}
+            </span>
+          }
+
+          @if (model().showValueLabel && !isCircular()) {
+            <span [id]="fieldWrapper.partId('value')" class="nvb-progress-bar__value">
+              {{ valueLabelText() }}
+            </span>
+          }
+        </div>
+      }
+
+      @if (isCircular()) {
+        <div class="nvb-progress-bar__circle-shell">
+          <svg
+            class="nvb-progress-bar__circle"
+            [id]="fieldWrapper.controlId()"
+            viewBox="0 0 128 128"
+            role="progressbar"
+            [attr.aria-labelledby]="fieldWrapper.labelId()"
+            [attr.aria-describedby]="
+              fieldWrapper.describedByIds(model().showValueLabel ? fieldWrapper.partId('value') : null)
+            "
+            [attr.aria-valuemin]="model().resolveMin()"
+            [attr.aria-valuemax]="progressMax()"
+            [attr.aria-valuenow]="progressValue()"
+            [attr.aria-valuetext]="trackAriaValueText()"
+            [attr.data-testid]="tid('root')"
+          >
+            <circle class="nvb-progress-bar__circle-track" cx="64" cy="64" r="54"></circle>
+            <circle
+              class="nvb-progress-bar__circle-fill"
+              cx="64"
+              cy="64"
+              r="54"
+              [attr.stroke-dasharray]="circleCircumference()"
+              [attr.stroke-dashoffset]="circleDashOffset()"
+            ></circle>
+          </svg>
+
+          @if (model().showValueLabel) {
+            <span [id]="fieldWrapper.partId('value')" class="nvb-progress-bar__circle-value">
+              {{ valueLabelText() }}
+            </span>
+          }
+        </div>
+      } @else {
+        <div
+          class="nvb-progress-bar__track"
+          [id]="fieldWrapper.controlId()"
+          role="progressbar"
+          [attr.aria-labelledby]="fieldWrapper.labelId()"
+          [attr.aria-describedby]="
+            fieldWrapper.describedByIds(model().showValueLabel ? fieldWrapper.partId('value') : null)
+          "
+          [attr.aria-valuemin]="model().resolveMin()"
+          [attr.aria-valuemax]="progressMax()"
+          [attr.aria-valuenow]="progressValue()"
+          [attr.aria-valuetext]="trackAriaValueText()"
+          [attr.data-testid]="tid('root')"
+        >
+          <div
+            class="nvb-progress-bar__fill"
+            [style.width.%]="progressPercent()"
+            [style.--nvb-progress-percent]="progressPercent()"
+          ></div>
+        </div>
+      }
+
+      @if (model().description) {
+        <span
+          [id]="fieldWrapper.descriptionId()"
+          class="nvb-progress-bar__description"
+          [attr.data-testid]="instanceToken() ? 'nvb-description-' + instanceToken() : null"
+        >
+          {{ model().description | dynamicText: model() }}
+        </span>
+      }
+    </div>
+  }
+</element-wrapper>

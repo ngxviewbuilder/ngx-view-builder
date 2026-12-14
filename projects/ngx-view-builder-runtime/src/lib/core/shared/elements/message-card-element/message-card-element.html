@@ -1,0 +1,62 @@
+<element-wrapper [model]="model()">
+  @if (visible()) {
+    <article
+      class="nvb-message-card"
+      [ngClass]="cardClasses()"
+      [attr.data-testid]="tid('root')"
+      [attr.role]="messageRole()"
+      [attr.aria-live]="messageAriaLive()"
+    >
+      @if (model().showIcon) {
+        <span class="nvb-message-card__icon" aria-hidden="true">
+          <nvb-icon [name]="iconName()"></nvb-icon>
+        </span>
+      }
+
+      <div class="nvb-message-card__body">
+        <div class="nvb-message-card__text">
+          @if (resolvedTitle()) {
+            <h4 class="nvb-message-card__title">{{ resolvedTitle() | dynamicText: model() }}</h4>
+          }
+          <!-- No whitespace inside: the description keeps line breaks (pre-line) and the
+               template's own indentation used to push it right of the title. -->
+          @if (resolvedDescription()) {
+            <p class="nvb-message-card__description">{{ resolvedDescription() | dynamicText: model() }}</p>
+          }
+        </div>
+
+        @if (buttonActions().length) {
+          <div class="nvb-message-card__actions" [attr.data-testid]="tid('actions')">
+            @for (action of buttonActions(); track action.id || $index) {
+              <button
+                type="button"
+                class="nvb-message-card__button"
+                [ngClass]="resolveActionButtonClass(action, $index)"
+                (click)="onActionClick($event, action)"
+                [attr.data-testid]="tid('action', $index)"
+              >
+                @if (action.icon) {
+                  <nvb-icon [name]="action.icon"></nvb-icon>
+                }
+                <span>{{ action.label | dynamicText: model() }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (model().dismissible) {
+        <button
+          type="button"
+          class="nvb-message-card__dismiss"
+          (click)="onDismiss($event)"
+          [attr.aria-label]="dismissLabel()"
+          [attr.title]="dismissLabel()"
+          [attr.data-testid]="tid('dismiss')"
+        >
+          <nvb-icon name="close"></nvb-icon>
+        </button>
+      }
+    </article>
+  }
+</element-wrapper>

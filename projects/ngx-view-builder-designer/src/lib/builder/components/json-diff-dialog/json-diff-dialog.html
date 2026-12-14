@@ -1,0 +1,139 @@
+@if (open()) {
+  <div class="nvb-json-diff__backdrop" nvbFloatingDialog="json-diff" [attr.data-testid]="tid('backdrop')">
+    <section
+      class="nvb-json-diff"
+      [class.nvb-json-diff--wide]="stage() === 'diff'"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="nvb-json-diff-title"
+      (click)="$event.stopPropagation()"
+      [attr.data-testid]="tid('root')"
+    >
+      <header class="nvb-json-diff__header" data-dialog-handle>
+        <div class="nvb-json-diff__heading">
+          <h3 class="nvb-json-diff__title" id="nvb-json-diff-title">
+            {{ 'json.diff.title' | uiT: 'Compare JSON' }}
+          </h3>
+          <p class="nvb-json-diff__subtitle">
+            @if (stage() === 'paste') {
+              {{ 'json.diff.pasteHint' | uiT: 'Paste another version of the structure. It is compared with the JSON in the editor.' }}
+            } @else if (swapped()) {
+              {{ 'json.diff.legendSwapped' | uiT: 'Red lines are only in the pasted JSON, green lines only in the editor JSON.' }}
+            } @else {
+              {{ 'json.diff.legend' | uiT: 'Red lines are only in the editor JSON, green lines only in the pasted JSON.' }}
+            }
+          </p>
+        </div>
+        <button
+          type="button"
+          class="nvb-icon-button nvb-icon-button--lg"
+          (click)="close()"
+          [attr.aria-label]="'common.close' | uiT: 'Close'"
+          [attr.data-testid]="tid('close')"
+        >
+          <nvb-icon name="close"></nvb-icon>
+        </button>
+      </header>
+
+      @if (stage() === 'paste') {
+        <div class="nvb-json-diff__body">
+          <textarea
+            class="nvb-json-diff__paste nvb-control__text-input"
+            spellcheck="false"
+            [value]="pastedText()"
+            (input)="onPastedInput($any($event.target).value)"
+            [attr.aria-label]="'json.diff.pasteLabel' | uiT: 'JSON to compare'"
+            [placeholder]="'json.diff.pastePlaceholder' | uiT: '{ &quot;settings&quot;: { ... } }'"
+            [attr.data-testid]="tid('paste-input')"
+          ></textarea>
+          @if (error()) {
+            <p class="nvb-json-diff__error" role="alert">{{ error() | uiT: error() }}</p>
+          }
+        </div>
+        <footer class="nvb-json-diff__footer">
+          <span class="nvb-json-diff__hint">Ctrl+Enter</span>
+          <button type="button" class="nvb-button nvb-button--neutral" (click)="close()" [attr.data-testid]="tid('cancel')">
+            {{ 'common.cancel' | uiT: 'Cancel' }}
+          </button>
+          <button
+            type="button"
+            class="nvb-button nvb-button--primary"
+            [disabled]="!pastedText().trim()"
+            (click)="compare()"
+            [attr.data-testid]="tid('compare')"
+          >
+            {{ 'json.diff.compare' | uiT: 'Compare' }}
+          </button>
+        </footer>
+      } @else {
+        <div class="nvb-json-diff__toolbar">
+          <div class="nvb-json-diff__stats" [attr.data-testid]="tid('summary')">
+            @if (summary().changes === 0) {
+              <span>{{ 'json.diff.identical' | uiT: 'No differences' }}</span>
+            } @else {
+              <span>{{ summary().changes }} {{ (summary().changes === 1 ? 'json.diff.change' : 'json.diff.changes') | uiT: (summary().changes === 1 ? 'change' : 'changes') }}</span>
+              <span class="nvb-json-diff__added">+{{ summary().added }}</span>
+              <span class="nvb-json-diff__removed">&minus;{{ summary().removed }}</span>
+            }
+          </div>
+          <div class="nvb-json-diff__tools">
+            <button
+              type="button"
+              class="nvb-button nvb-button--neutral nvb-button--sm"
+              [class.nvb-button--active]="onlyChanges()"
+              [attr.aria-pressed]="onlyChanges()"
+              (click)="toggleOnlyChanges()"
+              [attr.data-testid]="tid('only-changes')"
+            >
+              {{ 'json.diff.onlyChanges' | uiT: 'Hide unchanged lines' }}
+            </button>
+            <button type="button" class="nvb-button nvb-button--neutral nvb-button--sm" (click)="toggleSwap()" [attr.data-testid]="tid('swap')">
+              <nvb-icon name="swap_vert"></nvb-icon>
+              {{ 'json.diff.swap' | uiT: 'Swap sides' }}
+            </button>
+            <button
+              type="button"
+              class="nvb-icon-button"
+              [disabled]="summary().changes === 0"
+              (click)="previousChange()"
+              [attr.aria-label]="'json.diff.previous' | uiT: 'Previous change'"
+              [title]="'json.diff.previous' | uiT: 'Previous change'"
+              [attr.data-testid]="tid('previous')"
+            >
+              <nvb-icon name="keyboard_arrow_up"></nvb-icon>
+            </button>
+            <button
+              type="button"
+              class="nvb-icon-button"
+              [disabled]="summary().changes === 0"
+              (click)="nextChange()"
+              [attr.aria-label]="'json.diff.next' | uiT: 'Next change'"
+              [title]="'json.diff.next' | uiT: 'Next change'"
+              [attr.data-testid]="tid('next')"
+            >
+              <nvb-icon name="keyboard_arrow_down"></nvb-icon>
+            </button>
+          </div>
+        </div>
+        <div class="nvb-json-diff__diff" [attr.data-testid]="tid('view')">
+          <native-code-editor
+            language="json"
+            [theme]="theme()"
+            [readOnly]="true"
+            [value]="changed()"
+            [mergeOriginal]="original()"
+            [mergeCollapseUnchanged]="onlyChanges()"
+          />
+        </div>
+        <footer class="nvb-json-diff__footer">
+          <button type="button" class="nvb-button nvb-button--neutral" (click)="backToPaste()" [attr.data-testid]="tid('back')">
+            {{ 'json.diff.edit' | uiT: 'Edit pasted JSON' }}
+          </button>
+          <button type="button" class="nvb-button nvb-button--primary" (click)="close()" [attr.data-testid]="tid('done')">
+            {{ 'common.close' | uiT: 'Close' }}
+          </button>
+        </footer>
+      }
+    </section>
+  </div>
+}

@@ -1,0 +1,327 @@
+<div class="nvb-variables nvb-vars" data-testid="variables-root">
+  <div class="nvb-vars__list">
+    @if (variableRows().length > 0) {
+      <ul class="nvb-vars-list" role="listbox" [attr.aria-label]="'variables.table' | uiT: 'Variables'" data-testid="variables-table">
+        @for (row of variableRows(); track $index) {
+          <li
+            class="nvb-vars-list__row"
+            role="option"
+            tabindex="0"
+            [class.nvb-vars-list__row--selected]="$index === selectedIndex()"
+            [attr.aria-selected]="$index === selectedIndex()"
+            (click)="selectVariable($index)"
+            (keydown.enter)="selectVariable($index)"
+            [attr.data-testid]="'variables-row-' + $index"
+          >
+            <span class="nvb-vars-badge">{{ typeBadge(row) }}</span>
+            <span class="nvb-vars-list__text">
+              <span class="nvb-vars-list__title">{{ row.title || row.name }}</span>
+              <span class="nvb-vars-list__code">{{ row.name }}</span>
+            </span>
+            <span class="nvb-vars-list__value" [title]="valuePreview(row)">{{ valuePreview(row) }}</span>
+            <button
+              type="button"
+              class="nvb-vars-list__delete"
+              (click)="$event.stopPropagation(); deleteVariable($index)"
+              [attr.aria-label]="('variables.delete' | uiT: 'Delete variable') + ' ' + (row.title || row.name)"
+              [title]="'variables.delete' | uiT: 'Delete variable'"
+              [attr.data-testid]="'variables-delete-' + $index"
+            >
+              <nvb-icon name="delete"></nvb-icon>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="nvb-vars-empty">
+        <p>
+          {{
+            'variables.emptyLead'
+              | uiT: 'Variables hold values the whole view can use: a route parameter, a constant, a calculation or a data source result.'
+          }}
+        </p>
+        <button type="button" class="nvb-button nvb-button--neutral nvb-button--sm" (click)="addVariable()" data-testid="variables-empty-add">
+          {{ 'variables.add' | uiT: 'New variable' }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="nvb-vars__editor">
+    @if (selectedRow(); as row) {
+      @let index = selectedIndex()!;
+      <div class="nvb-vars-head">
+        <input
+          type="text"
+          class="nvb-vars-head__title"
+          [ngModel]="row.title"
+          [placeholder]="'Variable ' + (index + 1)"
+          (ngModelChange)="onRowChange(index, 'title', $event)"
+          (blur)="normalizeRow(index)"
+          [attr.aria-label]="'variables.title' | uiT: 'Title'"
+          [attr.data-testid]="'variables-title-' + index"
+        />
+        <label class="nvb-vars-head__code">
+          <span>{{ 'variables.code' | uiT: 'Code' }}</span>
+          <input
+            type="text"
+            [ngModel]="row.name"
+            [placeholder]="'variable' + (index + 1)"
+            (ngModelChange)="onRowChange(index, 'name', $event)"
+            (blur)="normalizeRow(index)"
+            [attr.aria-label]="'variables.name' | uiT: 'Name'"
+            [attr.data-testid]="'variables-name-' + index"
+          />
+        </label>
+      </div>
+
+      <div class="nvb-vars-form">
+        <div class="nvb-vars-row nvb-vars-row--top">
+          <span class="nvb-vars-row__label">{{ 'variables.valueFrom' | uiT: 'Value from' }}</span>
+          <div class="nvb-vars-field">
+            <nvb-select
+              class="nvb-vars-select"
+              [ngModel]="row.sourceType"
+              (ngModelChange)="onRowChange(index, 'sourceType', $event); normalizeRow(index)"
+              [attr.aria-label]="'variables.type' | uiT: 'Type'"
+              [attr.data-testid]="'variables-type-' + index"
+            >
+              @for (option of sourceTypeOptions; track option.value) {
+                <option [value]="option.value">{{ option.key | uiT: option.fallback }}</option>
+              }
+            </nvb-select>
+            <small class="nvb-vars-hint">{{ typeHint(row) }}</small>
+          </div>
+        </div>
+
+        @if (isSourceVisible(row)) {
+          <div class="nvb-vars-row nvb-vars-row--top">
+            <span class="nvb-vars-row__label">{{ 'variables.path' | uiT: 'Path' }}</span>
+            <div class="nvb-vars-field">
+              <input
+                type="text"
+                class="nvb-vars-input nvb-vars-input--mono"
+                [class.nvb-vars-input--warning]="resolveRouteSourceWarning(row)"
+                [ngModel]="row.source"
+                [placeholder]="row.sourceType === 'external' ? 'external.apiBaseUrl' : 'route.params.id'"
+                (ngModelChange)="onRowChange(index, 'source', $event)"
+                (blur)="normalizeRow(index)"
+                [attr.aria-label]="'variables.valueSource' | uiT: 'Path'"
+                [attr.data-testid]="'variables-source-' + index"
+              />
+              @if (resolveRouteSourceWarning(row); as routeWarning) {
+                <small class="nvb-vars-hint nvb-vars-hint--warning">{{ routeWarning }}</small>
+              } @else if (row.sourceType === 'external') {
+                <small class="nvb-vars-hint">{{ 'variables.externalHint' | uiT: 'Values the host app passes in with setExternalVariables().' }}</small>
+              } @else {
+                <small class="nvb-vars-hint">{{ 'variables.routeHint' | uiT: 'route.params.*, route.queryParams.*, route.data.* or route.state.*' }}</small>
+              }
+            </div>
+          </div>
+        }
+
+        @if (isExpressionVisible(row)) {
+          <div class="nvb-vars-row">
+            <span class="nvb-vars-row__label">{{ 'variables.expression' | uiT: 'Expression' }}</span>
+            <button
+              type="button"
+              class="nvb-vars-expression"
+              [class.nvb-vars-expression--empty]="!hasExpression(row)"
+              (click)="openExpressionEditor(index)"
+              [attr.data-testid]="'variables-expression-' + index"
+            >
+              <span class="nvb-vars-expression__text">
+                {{ hasExpression(row) ? resolveExpressionSummary(row) : ('variables.expressionEmpty' | uiT: 'Write a calculation, e.g. toNumber({price}) * 1.21') }}
+              </span>
+              <span class="nvb-vars-expression__edit">{{ 'common.edit' | uiT: 'Edit' }}</span>
+            </button>
+          </div>
+        }
+
+        @if (isConstantVisible(row)) {
+          <div class="nvb-vars-row">
+            <span class="nvb-vars-row__label">{{ 'variables.value' | uiT: 'Value' }}</span>
+            <input
+              type="text"
+              class="nvb-vars-input nvb-vars-input--mono"
+              [ngModel]="row.constantValueText"
+              placeholder='"Vilnius", 42 or {"apiBaseUrl":"https://api.example.com"}'
+              (ngModelChange)="onRowChange(index, 'constantValueText', $event)"
+              (blur)="normalizeRow(index)"
+              [attr.aria-label]="'variables.constantValue' | uiT: 'Constant value'"
+              [attr.data-testid]="'variables-constant-' + index"
+            />
+          </div>
+        }
+
+        @if (isDataSourceVisible(row)) {
+          <div class="nvb-vars-row">
+            <span class="nvb-vars-row__label">{{ 'variables.dataSource' | uiT: 'Data source' }}</span>
+            <nvb-select
+              class="nvb-vars-select"
+              [ngModel]="row.source"
+              (ngModelChange)="onRowChange(index, 'source', $event); normalizeRow(index)"
+              [placeholder]="'variables.pickSource' | uiT: 'Pick a data source'"
+              [attr.aria-label]="'variables.dataSource' | uiT: 'Data source'"
+              [attr.data-testid]="'variables-datasource-' + index"
+            >
+              @for (source of dataSourceOptions(); track source.name) {
+                <option [value]="source.name">{{ source.label }}</option>
+              }
+            </nvb-select>
+          </div>
+          <div class="nvb-vars-row nvb-vars-row--top">
+            <span class="nvb-vars-row__label">{{ 'variables.reload' | uiT: 'Reload' }}</span>
+            <div class="nvb-vars-field">
+              <label class="nvb-vars-switch">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  [ngModel]="row.refreshOnChange"
+                  (ngModelChange)="onRowChange(index, 'refreshOnChange', $event)"
+                  [attr.data-testid]="'variables-refresh-on-change-' + index"
+                />
+                <span>{{ 'variables.reloadOnChange' | uiT: 'When these fields change' }}</span>
+              </label>
+              @if (row.refreshOnChange) {
+                <input
+                  type="text"
+                  class="nvb-vars-input nvb-vars-input--mono"
+                  [ngModel]="row.refreshPathsText"
+                  [placeholder]="'variables.refreshPathsPlaceholder' | uiT: 'userId, filters.status'"
+                  (ngModelChange)="onRowChange(index, 'refreshPathsText', $event)"
+                  (blur)="normalizeRow(index)"
+                  [attr.aria-label]="'variables.refreshPaths' | uiT: 'Refresh paths'"
+                  [attr.data-testid]="'variables-refresh-paths-' + index"
+                />
+              }
+            </div>
+          </div>
+        }
+
+        @if (isManualVisible(row)) {
+          <div class="nvb-vars-row">
+            <span class="nvb-vars-row__label"></span>
+            <small class="nvb-vars-hint">{{ 'variables.manualHint' | uiT: 'A "Set variable" action on a button or event writes this value.' }}</small>
+          </div>
+        }
+
+        <div class="nvb-vars-row">
+          <span class="nvb-vars-row__label">{{ 'variables.ifEmpty' | uiT: 'If empty' }}</span>
+          <input
+            type="text"
+            class="nvb-vars-input nvb-vars-input--mono"
+            [ngModel]="row.fallbackValueText"
+            [placeholder]="'variables.fallbackPlaceholder' | uiT: 'Value used while there is none'"
+            (ngModelChange)="onRowChange(index, 'fallbackValueText', $event)"
+            (blur)="normalizeRow(index)"
+            [attr.aria-label]="'variables.fallback' | uiT: 'Fallback'"
+            [attr.data-testid]="'variables-fallback-' + index"
+          />
+        </div>
+
+        <div class="nvb-vars-row">
+          <span class="nvb-vars-row__label">{{ 'variables.formData' | uiT: 'Form data' }}</span>
+          <label class="nvb-vars-switch">
+            <input
+              type="checkbox"
+              role="switch"
+              [ngModel]="row.includeInDataJson"
+              (ngModelChange)="onRowChange(index, 'includeInDataJson', $event)"
+              [attr.data-testid]="'variables-include-' + index"
+            />
+            <span>{{ 'variables.includeInDataLong' | uiT: 'Include in the submitted data' }}</span>
+          </label>
+        </div>
+
+        <div class="nvb-vars-row nvb-vars-row--top">
+          <span class="nvb-vars-row__label">{{ 'variables.currentValue' | uiT: 'Current value' }}</span>
+          <div class="nvb-vars-field">
+            <code class="nvb-vars-current" data-testid="variables-current-value">{{ valuePreview(row, true) }}</code>
+            <button [attr.data-testid]="tid('refresh')" type="button" class="nvb-vars-refresh" (click)="refresh()">{{ 'variables.refresh' | uiT: 'Refresh' }}</button>
+          </div>
+        </div>
+      </div>
+    } @else if (variableRows().length > 0) {
+      <div class="nvb-vars-empty nvb-vars-empty--editor">
+        <p>{{ 'variables.emptySelect' | uiT: 'Select a variable on the left to edit it.' }}</p>
+      </div>
+    }
+  </div>
+
+  @if (expressionEditorIndex() !== null) {
+    <div
+      class="nvb-variables-dialog__backdrop"
+      data-testid="variables-expression-backdrop"
+      nvbFloatingDialog="variables-expression"
+    >
+      <div
+        class="nvb-variables-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="variables-expression-title"
+        (click)="$event.stopPropagation()"
+        data-testid="variables-expression-dialog"
+      >
+        <div class="nvb-variables-dialog__header">
+          <div class="nvb-variables-dialog__title-wrap">
+            <strong id="variables-expression-title">{{
+              'variables.expressionEdit' | uiT: 'Edit expression'
+            }}</strong>
+            <span>{{ resolveExpressionEditorTitle() }}</span>
+          </div>
+          <button
+            type="button"
+            class="nvb-variables-dialog__close nvb-icon-button nvb-icon-button--sx"
+            (click)="closeExpressionEditor()"
+            [attr.aria-label]="'common.close' | uiT: 'Close'"
+            data-testid="variables-expression-close"
+          >
+            <nvb-icon name="close"></nvb-icon>
+          </button>
+        </div>
+
+        <div class="nvb-variables-dialog__body">
+          <span class="nvb-variables-dialog__label">{{
+            'variables.expression' | uiT: 'Expression'
+          }}</span>
+          <div class="nvb-variables-dialog__editor">
+            <native-code-editor
+              language="expression"
+              [value]="expressionEditorDraft()"
+              [completions]="getExpressionCompletions()"
+              (valueChange)="onExpressionEditorChange($event)"
+              (editorBlur)="onExpressionEditorChange($event)"
+              data-testid="variables-expression-editor"
+            />
+          </div>
+          <small class="nvb-variables-dialog__hint">
+            {{
+              'variables.expressionHint'
+                | uiT: 'Reference fields and variables in braces, for example toNumber({el1}) + 10.'
+            }}
+          </small>
+        </div>
+
+        <div class="nvb-variables-dialog__footer">
+          <button
+            type="button"
+            class="nvb-button nvb-button--neutral nvb-button--sm"
+            (click)="closeExpressionEditor()"
+            data-testid="variables-expression-cancel"
+          >
+            {{ 'common.cancel' | uiT: 'Cancel' }}
+          </button>
+          <button
+            type="button"
+            class="nvb-button nvb-button--primary nvb-button--sm"
+            (click)="saveExpressionEditor()"
+            data-testid="variables-expression-save"
+          >
+            {{ 'common.save' | uiT: 'Save' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

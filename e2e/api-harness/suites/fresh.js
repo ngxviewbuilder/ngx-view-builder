@@ -1,0 +1,10 @@
+// The builder starts empty, then the host loads a view: the canvas must show it.
+// Covers a host that fetches the view after start, and a first visit with nothing saved.
+await t('fresh', 'starts with one empty page', () => ok(els().length === 1 && !q('builder-column-inp'), els()));
+await t('fresh', 'builderModel.setJson after start -> canvas', async () => { h.builderModel.setJson(JSON.stringify(FIX)); await wait(1500); return ok(!!q('builder-column-inp') && !!q('builder-column-tbl') && els().length > 40, [els().length, !!q('builder-column-inp')]); });
+await t('fresh', 'structureChanged output after the load', () => ok(!!h.lastStructure?.elements?.inp, Object.keys(h.lastStructure?.elements ?? {}).length));
+await t('fresh', 'undo does not go back to the empty page', async () => { await click(q('header-undo')); await wait(400); return ok(!!q('builder-column-inp'), els().length); });
+await t('fresh', 'api.setStructure -> canvas shows the new view', async () => { api.setStructure({ pages: [{ name: 'p9', rows: [{ columns: [{ elementRef: 'only1' }] }] }], elements: { p9: { name: 'p9', type: 'page', label: 'P9' }, only1: { name: 'only1', type: 'text', label: 'Only one' } } }); await wait(1200); return ok(!!q('builder-column-only1') && !q('builder-column-inp'), [!!q('builder-column-only1'), !!q('builder-column-inp')]); });
+await t('fresh', 'edit after setStructure reaches the canvas', async () => { api.setElementProperty('only1', 'label', 'Changed'); await wait(500); return ok(canvasLabel('only1').includes('Changed'), canvasLabel('only1')); });
+await t('fresh', 'a new BuilderModel handed in -> canvas', async () => { const m = new h.builderModel.constructor(); m.setJson(JSON.stringify({ pages: [{ name: 'q1', rows: [{ columns: [{ elementRef: 'swap1' }] }] }], elements: { q1: { name: 'q1', type: 'page', label: 'Q1' }, swap1: { name: 'swap1', type: 'text', label: 'Swapped' } } })); h.builderModel = m; h.hideSave.set(true); await wait(300); h.hideSave.set(false); await wait(1200); return ok(!!q('builder-column-swap1') && !q('builder-column-only1'), [!!q('builder-column-swap1'), !!q('builder-column-only1')]); });
+return report();

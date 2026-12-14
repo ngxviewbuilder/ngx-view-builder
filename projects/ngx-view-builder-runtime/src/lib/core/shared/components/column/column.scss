@@ -1,0 +1,572 @@
+:host {
+  flex: 1 1 200px;
+  min-width: 200px;
+  max-width: 100%;
+  padding: calc(var(--nvb-form-element-spacing, 10px) / 2);
+  box-sizing: border-box;
+  position: relative;
+}
+
+// An AI build played onto the canvas: an element waits invisible in its final slot, so
+// the layout never jumps, then rises in with a short accent ring that fades out.
+:host(.nvb-ai-pending) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+:host(.nvb-ai-revealing) {
+  animation: nvb-ai-enter 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  > .nvb-box {
+    animation: nvb-ai-ring 1100ms ease-out both;
+  }
+}
+
+@keyframes nvb-ai-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nvb-ai-ring {
+  0%,
+  35% {
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--nvb-color-primary-500) 55%, transparent);
+  }
+
+  100% {
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host(.nvb-ai-revealing),
+  :host(.nvb-ai-revealing) > .nvb-box {
+    animation: none;
+  }
+}
+
+// A drop on the builder canvas: the element settles in its slot and a light ring marks
+// where it went. Shorter and quieter than an AI reveal, since a person caused it.
+:host(.nvb-placed:not(.nvb-ai-revealing)) {
+  animation: nvb-placed-enter var(--nvb-motion-duration, 180ms) var(--nvb-motion-easing, ease-out) backwards;
+
+  > .nvb-box {
+    animation: nvb-placed-ring 700ms ease-out both;
+  }
+}
+
+// On the canvas the row's columns slide to their new widths when a field joins or leaves
+// the row. Runtime views keep widths instant.
+:host-context([data-testid='builder-canvas']) {
+  transition:
+    flex-basis var(--nvb-motion-duration, 180ms) var(--nvb-motion-easing, ease-out),
+    max-width var(--nvb-motion-duration, 180ms) var(--nvb-motion-easing, ease-out);
+}
+
+@keyframes nvb-placed-enter {
+  from {
+    opacity: 0.35;
+    translate: 0 4px;
+  }
+}
+
+@keyframes nvb-placed-ring {
+  0%,
+  30% {
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--nvb-color-primary-500) 35%, transparent);
+  }
+
+  100% {
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+
+.nvb-column-drop-overlay {
+  position: absolute;
+  inset: calc(var(--nvb-form-element-spacing, 10px) / 2);
+  display: flex;
+  z-index: var(--nvb-builder-z-column-overlay, 18);
+  pointer-events: none;
+
+  &__surface {
+    flex: 1 1 50%;
+    pointer-events: none;
+  }
+
+  // Drop preview beside a field: a vertical line in the gap on the side it will land,
+  // dotted at both ends, without tinting the field it sits next to.
+  &--left::before,
+  &--right::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    width: 8px;
+    background:
+      linear-gradient(var(--nvb-color-primary-500), var(--nvb-color-primary-500)) center / 2px
+        calc(100% - 8px) no-repeat,
+      radial-gradient(circle at 50% 4px, var(--nvb-color-primary-500) 3.5px, transparent 4px),
+      radial-gradient(
+        circle at 50% calc(100% - 4px),
+        var(--nvb-color-primary-500) 3.5px,
+        transparent 4px
+      );
+  }
+
+  &--left::before {
+    left: calc(var(--nvb-form-element-spacing, 10px) / -2 - 4px);
+  }
+
+  &--right::after {
+    right: calc(var(--nvb-form-element-spacing, 10px) / -2 - 4px);
+  }
+
+  &--edge-only {
+    z-index: var(--nvb-builder-z-row-gutter, 60);
+  }
+
+  &--edge-only .nvb-column-drop-overlay__surface {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: clamp(28px, 3.5%, 56px);
+    max-width: 50%;
+    flex: 0 0 auto;
+    pointer-events: auto;
+    background: transparent;
+  }
+
+  &--edge-only .nvb-column-drop-overlay__surface--left {
+    left: 0;
+  }
+
+  &--edge-only .nvb-column-drop-overlay__surface--right {
+    right: 0;
+  }
+
+  &--debug {
+    background: color-mix(in oklab, var(--nvb-color-warning-500, #f59e0b) 6%, transparent);
+    outline: 1px dashed color-mix(in oklab, var(--nvb-color-warning-500, #f59e0b) 55%, transparent);
+    outline-offset: -1px;
+  }
+}
+
+.nvb-left-drop-zone {
+  width: 50%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  z-index: var(--nvb-builder-z-column-overlay, 18);
+
+  &--overlay::before {
+    content: '';
+    display: block;
+    position: absolute;
+    background-color: var(--nvb-color-primary-500);
+    width: 6px;
+    left: -2px;
+    top: 0;
+    height: 100%;
+    z-index: 10;
+    border-radius: var(--nvb-radius-sm);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--nvb-color-primary-500) 82%, transparent),
+      0 0 14px color-mix(in oklab, var(--nvb-color-primary-500) 52%, transparent);
+  }
+}
+
+.nvb-right-drop-zone {
+  width: 50%;
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  z-index: var(--nvb-builder-z-column-overlay, 18);
+
+  &--overlay::after {
+    content: '';
+    display: block;
+    position: absolute;
+    background-color: var(--nvb-color-primary-500);
+    width: 6px;
+    right: -2px;
+    top: 0;
+    height: 100%;
+    z-index: 10;
+    border-radius: var(--nvb-radius-sm);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--nvb-color-primary-500) 82%, transparent),
+      0 0 14px color-mix(in oklab, var(--nvb-color-primary-500) 52%, transparent);
+  }
+}
+
+.nvb-box {
+  position: relative;
+  background-color: var(--nvb-color-neutral-000);
+  border-radius: var(--nvb-card-radius, var(--nvb-radius-lg));
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  user-select: none;
+  -webkit-user-drag: element;
+  cursor: grab;
+
+  &--is-element {
+    padding: 10px;
+    padding-bottom: 8px;
+    border: 1px solid var(--nvb-card-border-color, var(--nvb-color-neutral-200));
+    transition:
+      border-color 0.12s ease,
+      box-shadow 0.12s ease;
+  }
+
+  // Hover reads as "this is what a click selects": a thin primary line, lighter than the
+  // 2px selection outline so the two never look alike.
+  &--is-element.nvb-box--hovered:not(.nvb-box--focused):not(.nvb-box--effect-element) {
+    border-color: color-mix(in oklab, var(--nvb-color-primary-500) 55%, var(--nvb-color-neutral-300));
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--nvb-color-primary-500) 18%, transparent);
+  }
+
+  &:not(.nvb-box--is-element).nvb-box--hovered:not(.nvb-box--focused):not(.nvb-box--effect-element) {
+    outline: 1px dashed color-mix(in oklab, var(--nvb-color-primary-500) 60%, var(--nvb-color-neutral-300));
+    outline-offset: 0;
+  }
+
+  &--fit-content {
+    width: fit-content;
+    max-width: 100%;
+    align-self: flex-start;
+  }
+
+  &--drag-debug {
+    outline: 1px dashed color-mix(in oklab, var(--nvb-color-warning-500, #f59e0b) 48%, transparent);
+    outline-offset: 2px;
+  }
+
+  &--effect-element {
+    opacity: 0.3;
+    scale: 0.98;
+    cursor: grabbing;
+  }
+
+  &--focused {
+    outline: 2px solid var(--nvb-color-primary-500);
+    outline-offset: 0px;
+  }
+
+  &--grouped-locked {
+    cursor: default;
+
+    > *:not(.nvb-box__interaction-surface):not(.nvb-box__grouped-overlay):not(.nvb-box-chrome) {
+      pointer-events: none;
+      user-select: none;
+    }
+  }
+
+  &--builder-interactive {
+    cursor: default;
+    user-select: auto;
+    -webkit-user-drag: auto;
+  }
+
+  &--interaction-overlay {
+    isolation: isolate;
+    cursor: grab;
+
+    > *:not(.nvb-box__interaction-surface):not(.nvb-box__grouped-overlay):not(.nvb-box-chrome) {
+      position: relative;
+      z-index: 0;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    ::ng-deep * {
+      cursor: grab !important;
+    }
+  }
+
+  &--interaction-overlay.nvb-box--effect-element,
+  &--interaction-overlay.nvb-box--effect-element ::ng-deep * {
+    cursor: grabbing !important;
+  }
+
+  &__interaction-surface {
+    position: absolute;
+    inset: 0;
+    z-index: var(--nvb-builder-z-interaction-surface, 6);
+    pointer-events: auto;
+    background: transparent;
+    cursor: inherit;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  &__grouped-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: var(--nvb-builder-z-grouped-overlay, 20);
+    pointer-events: auto;
+    background: color-mix(in oklab, var(--nvb-color-neutral-000) 0%, transparent);
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  &__footer-action {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: 15px;
+    z-index: 1;
+  }
+}
+
+.nvb-box-context-menu {
+  position: fixed;
+  min-width: 188px;
+  background-color: var(--nvb-color-neutral-000);
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-card-radius, var(--nvb-radius-lg));
+  box-shadow: 0 8px 18px color-mix(in oklab, var(--nvb-color-neutral-950) 16%, transparent);
+  padding: 3px;
+  z-index: var(--nvb-builder-z-context-menu, 250);
+}
+
+.nvb-box-context-menu__item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 6px 8px;
+  border-radius: calc(var(--nvb-radius-md) - 2px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--nvb-color-neutral-800);
+  cursor: pointer;
+  text-align: left;
+
+  &:hover {
+    background-color: var(--nvb-color-neutral-100);
+  }
+}
+
+.nvb-box-context-menu__item--danger {
+  color: var(--nvb-color-risk-700, #b91c1c);
+
+  &:hover {
+    background-color: color-mix(in oklab, var(--nvb-color-risk-500, #ef4444) 10%, transparent);
+  }
+}
+
+.nvb-box-context-menu__divider {
+  height: 1px;
+  background-color: var(--nvb-color-neutral-200);
+  margin: 4px 6px;
+}
+
+.nvb-box-context-menu__switch {
+  width: 30px;
+  height: 18px;
+  border-radius: var(--nvb-radius-full);
+  background-color: var(--nvb-color-neutral-300);
+  position: relative;
+  transition: background-color 0.18s ease;
+  flex: 0 0 auto;
+}
+
+.nvb-box-context-menu__switch-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--nvb-color-neutral-000);
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  transition: left 0.18s ease;
+}
+
+.nvb-box-context-menu__switch--active {
+  background-color: var(--nvb-color-primary-500);
+}
+
+.nvb-box-context-menu__switch--active .nvb-box-context-menu__switch-thumb {
+  left: 15px;
+}
+
+.nvb-box-context-menu__shortcut {
+  font: inherit;
+  font-size: 11px;
+  color: var(--nvb-color-neutral-500);
+}
+
+// Selection tag and quick actions. They sit on the box's top edge, half outside, so they
+// never cover the field they belong to.
+.nvb-box-chrome {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  right: 8px;
+  z-index: calc(var(--nvb-builder-z-interaction-surface, 6) + 1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  // Mostly above the edge: only a sliver overlaps the border, so the tag never crowds the
+  // field's own label just underneath.
+  transform: translateY(calc(-100% + 5px));
+  pointer-events: none;
+  cursor: default;
+  animation: nvb-box-chrome-in 0.12s ease-out;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+@keyframes nvb-box-chrome-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.nvb-box-chrome__tag {
+  min-width: 0;
+  max-width: 60%;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 1px 6px;
+  border-radius: var(--nvb-radius-sm);
+  /* 600, not the 500 selection blue: white text needs 4.5:1. */
+  background: var(--nvb-color-primary-600);
+  color: var(--nvb-color-neutral-000, #fff);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.nvb-box-chrome__type {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nvb-box-chrome__name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 500;
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nvb-box-chrome__actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 1px;
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-radius-md);
+  background: var(--nvb-color-neutral-000);
+  box-shadow: 0 1px 3px color-mix(in oklab, var(--nvb-color-neutral-900) 10%, transparent);
+  opacity: 0.94;
+}
+
+.nvb-box-chrome--selected .nvb-box-chrome__actions {
+  opacity: 1;
+  border-color: color-mix(in oklab, var(--nvb-color-primary-500) 35%, var(--nvb-color-neutral-200));
+}
+
+.nvb-box-chrome__button {
+  width: 24px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nvb-radius-md);
+  background: transparent;
+  color: var(--nvb-color-neutral-500);
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+
+  nvb-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+  }
+
+  &:hover {
+    background: var(--nvb-color-neutral-100);
+    color: var(--nvb-color-neutral-900);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--nvb-color-primary-500);
+    outline-offset: -1px;
+  }
+
+  &--danger:hover {
+    background: color-mix(in oklab, var(--nvb-color-risk-500, #ef4444) 12%, transparent);
+    color: var(--nvb-color-risk-700, #b91c1c);
+  }
+}
+
+// The overlay forces a grab cursor on everything inside the box; the chrome is not
+// something to drag.
+.nvb-box--interaction-overlay .nvb-box-chrome ::ng-deep * {
+  cursor: default !important;
+}
+
+.nvb-box--interaction-overlay .nvb-box-chrome .nvb-box-chrome__button,
+.nvb-box--interaction-overlay .nvb-box-chrome .nvb-box-chrome__button ::ng-deep * {
+  cursor: pointer !important;
+}
+
+// The container a drag would drop into gets a dashed outline, so a drop inside a panel
+// never looks like a drop beside it.
+.nvb-box--drop-target {
+  outline: 1.5px dashed var(--nvb-color-primary-500);
+  outline-offset: 2px;
+}
+
+/* An element hidden for the person filling the form stays editable on the canvas, but it
+   has to read as hidden: dimmed, dashed, and labelled. */
+.nvb-box--hidden {
+  outline: 1px dashed var(--nvb-color-neutral-400);
+  outline-offset: -1px;
+}
+
+.nvb-box--hidden > :not(.nvb-box-chrome):not(.nvb-box-hidden-badge) {
+  opacity: 0.45;
+}
+
+.nvb-box-hidden-badge {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  z-index: 1;
+  padding: 0 6px;
+  border-radius: var(--nvb-radius-sm);
+  background: var(--nvb-color-neutral-200);
+  color: var(--nvb-color-neutral-700);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 16px;
+  pointer-events: none;
+}

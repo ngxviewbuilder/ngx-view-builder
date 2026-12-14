@@ -1,0 +1,38 @@
+<div
+  class="nvb-empty-block"
+  [class.nvb-empty-block--editor]="isEditor()"
+  [class.nvb-empty-block--form]="isFormBlock()"
+  [class.nvb-empty-block--scrollable]="hasScrollableMaxHeight()"
+  [ngStyle]="blockStyle()"
+  (focus)="onFocus()"
+  [attr.tabindex]="isEditor() ? 0 : null"
+  [attr.data-testid]="tid('root')"
+>
+  @if (hasRows()) {
+    @if (rowsTemplate(); as templateRef) {
+      <ng-container
+        *ngTemplateOutlet="templateRef; context: buildRowsTemplateContext()"
+      ></ng-container>
+    } @else {
+      <ng-content></ng-content>
+    }
+  } @else if (isEditor()) {
+    <div
+      class="nvb-empty-block__placeholder"
+      [class.nvb-empty-block__placeholder--overlay]="hoveredElementName === model().name"
+      [attr.data-testid]="tid('placeholder')"
+    >
+      <span class="material-symbols-outlined">add_box</span>
+      <p>{{ 'emptyBlock.emptyBuilder' | uiT: 'Drop elements here to create a layout block' }}</p>
+
+      @if (dropOverlay()) {
+        <div
+          class="nvb-empty-block__drop-overlay"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+        ></div>
+      }
+    </div>
+  }
+</div>

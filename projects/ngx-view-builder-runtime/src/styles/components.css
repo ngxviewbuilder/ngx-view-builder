@@ -1,0 +1,493 @@
+.nvb-root,
+/* Tokens derived from the palette resolve where they are declared, so a dark page section,
+   or any element that carries its own palette (`.nvb-theme-scope`: the builder's canvas and
+   Preview draw a view in the view's theme), declares them again; otherwise it inherits the
+   values computed at the root from the root's palette. */
+.nvb-section-theme-dark,
+.nvb-theme-scope {
+  --nvb-button-height-lg: 40px;
+  --nvb-button-height-ms: 32px;
+  --nvb-button-height-sm: 32px;
+  --nvb-button-height-sx: 28px;
+  --nvb-button-padding-lg: 0 16px;
+  --nvb-button-padding-ms: 0 12px;
+  --nvb-button-padding-sm: 0 10px;
+  --nvb-button-padding-sx: 0 8px;
+  --nvb-button-font-size-lg: 14px;
+  --nvb-button-font-size-ms: 13px;
+  --nvb-button-font-size-sm: 13px;
+  --nvb-button-font-size-sx: 12px;
+  --nvb-button-radius: var(--nvb-radius-md);
+  --nvb-button-gap: 6px;
+  --nvb-button-border-color: var(--nvb-color-neutral-300);
+  --nvb-button-bg: var(--nvb-color-neutral-000);
+  --nvb-button-text-color: var(--nvb-color-neutral-800);
+  --nvb-button-hover-bg: var(--nvb-color-neutral-050);
+  --nvb-button-primary-bg: var(--nvb-color-primary-600);
+  --nvb-button-primary-hover-bg: var(--nvb-color-primary-700);
+  --nvb-button-danger-bg: var(--nvb-color-risk-050);
+  --nvb-button-danger-text-color: var(--nvb-color-risk-700);
+  --nvb-button-danger-border-color: var(--nvb-color-risk-300);
+  --nvb-surface-bg: var(--nvb-color-neutral-000);
+  --nvb-surface-muted-bg: color-mix(in oklab, var(--nvb-color-neutral-050) 84%, var(--nvb-color-neutral-000));
+  --nvb-stroke-subtle: var(--nvb-color-neutral-200);
+  --nvb-stroke-strong: var(--nvb-color-neutral-300);
+  --nvb-shadow-2: 0 1px 2px color-mix(in oklab, var(--nvb-color-neutral-950) 6%, transparent);
+  --nvb-shadow-8:
+    0 4px 8px color-mix(in oklab, var(--nvb-color-neutral-950) 10%, transparent),
+    0 12px 24px color-mix(in oklab, var(--nvb-color-neutral-950) 8%, transparent);
+  --nvb-shadow-16:
+    0 8px 16px color-mix(in oklab, var(--nvb-color-neutral-950) 12%, transparent),
+    0 24px 48px color-mix(in oklab, var(--nvb-color-neutral-950) 14%, transparent);
+  --nvb-dialog-radius: var(--nvb-radius-xl);
+  --nvb-menu-radius: var(--nvb-radius-lg);
+  --nvb-tablist-height: 40px;
+  --nvb-card-bg: var(--nvb-color-neutral-000);
+  --nvb-card-border-color: var(--nvb-color-neutral-200);
+  --nvb-card-radius: var(--nvb-radius-lg);
+  --nvb-card-shadow: var(--nvb-shadow-2);
+  --nvb-card-padding: 12px;
+
+  /* Navigation menu. Declared here like every other token, so a host value can only come
+     in through cssVariables / setCustomTheme and never leaks in by inheritance. */
+  --nvb-nav-menu-font-size: var(--nvb-text-sm);
+  --nvb-nav-menu-gap: 2px;
+  --nvb-nav-menu-item-height: 36px;
+  --nvb-nav-menu-item-radius: var(--nvb-radius-md);
+  --nvb-nav-menu-item-color: var(--nvb-color-neutral-700);
+  --nvb-nav-menu-item-hover-bg: var(--nvb-color-neutral-100);
+  --nvb-nav-menu-active-color: var(--nvb-color-primary-700);
+  --nvb-nav-menu-active-bg: color-mix(
+    in oklab,
+    var(--nvb-color-primary-500) 12%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  --nvb-nav-menu-badge-bg: var(--nvb-color-neutral-100);
+  --nvb-nav-menu-badge-color: var(--nvb-color-neutral-700);
+  --nvb-nav-menu-active-badge-bg: var(--nvb-color-primary-500);
+  --nvb-nav-menu-active-badge-color: var(--nvb-color-neutral-000);
+  --nvb-nav-menu-heading-size: 11px;
+  --nvb-nav-menu-heading-color: var(--nvb-color-neutral-500);
+  --nvb-nav-menu-divider-color: var(--nvb-color-neutral-200);
+  --nvb-nav-menu-chevron-color: var(--nvb-color-neutral-500);
+  --nvb-nav-menu-subitem-height: 32px;
+  --nvb-nav-menu-subitem-indent: 44px;
+  --nvb-nav-menu-subitem-indent-compact: 24px;
+  --nvb-nav-menu-subitem-font-size: 0.95em;
+  --nvb-nav-menu-dropdown-bg: var(--nvb-color-neutral-000);
+
+  /* Dynamic panel quick search and the stats card goal bar. The goal fill follows the
+     card's variant, so it has no value of its own: `initial` keeps it empty here (and
+     stops an inherited one) and each variant falls back to its colour. */
+  --nvb-dynamic-panel-search-width: 220px;
+  --nvb-stats-card-goal-height: 6px;
+  --nvb-stats-card-goal-track: var(--nvb-color-neutral-100);
+  --nvb-stats-card-goal-fill: initial;
+}
+
+.nvb-root .nvb-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.nvb-root .nvb-button,
+.nvb-root .nvb-control__add-row-button {
+  box-sizing: border-box;
+  min-height: var(--nvb-button-height-ms);
+  padding: var(--nvb-button-padding-ms);
+  border: 1px solid var(--nvb-button-border-color);
+  border-radius: var(--nvb-button-radius);
+  background: var(--nvb-button-bg);
+  color: var(--nvb-button-text-color);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nvb-button-gap);
+  font-family: var(--nvb-font-family);
+  font-size: var(--nvb-button-font-size-ms);
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: visible;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease,
+    box-shadow 0.2s ease;
+  box-shadow: none;
+}
+
+.nvb-root .nvb-button:focus-visible,
+.nvb-root .nvb-control__add-row-button:focus-visible,
+.nvb-root .nvb-icon-button:focus-visible {
+  outline: 0;
+  border-color: var(--nvb-input-focus-border-color, var(--nvb-color-primary-500));
+  box-shadow: var(--nvb-focus-ring);
+}
+
+.nvb-root .nvb-button:hover:not(:disabled),
+.nvb-root .nvb-control__add-row-button:hover:not(:disabled) {
+  background: var(--nvb-button-hover-bg);
+  border-color: var(--nvb-color-neutral-400);
+  color: var(--nvb-color-neutral-900);
+  box-shadow: none;
+}
+
+.nvb-root .nvb-button:disabled,
+.nvb-root .nvb-control__add-row-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.nvb-root .nvb-button--lg {
+  min-height: var(--nvb-button-height-lg);
+  padding: var(--nvb-button-padding-lg);
+  font-size: var(--nvb-button-font-size-lg);
+}
+
+.nvb-root .nvb-button--ms,
+.nvb-root .nvb-button--md {
+  min-height: var(--nvb-button-height-ms);
+  padding: var(--nvb-button-padding-ms);
+  font-size: var(--nvb-button-font-size-ms);
+}
+
+.nvb-root .nvb-button--sm {
+  min-height: var(--nvb-button-height-sm);
+  padding: var(--nvb-button-padding-sm);
+  font-size: var(--nvb-button-font-size-sm);
+}
+
+.nvb-root .nvb-button--sx,
+.nvb-root .nvb-button--xs {
+  min-height: var(--nvb-button-height-sx);
+  padding: var(--nvb-button-padding-sx);
+  font-size: var(--nvb-button-font-size-sx);
+}
+
+.nvb-root .nvb-button--left {
+  justify-content: flex-start;
+}
+
+.nvb-root .nvb-button--full {
+  width: 100%;
+}
+
+.nvb-root .nvb-button--subtle {
+  border-color: transparent;
+  background: transparent;
+  color: var(--nvb-color-neutral-700);
+}
+
+.nvb-root .nvb-button--subtle:hover:not(:disabled) {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--nvb-color-neutral-100) 72%, var(--nvb-color-neutral-000));
+  color: var(--nvb-color-neutral-900);
+}
+
+.nvb-root .nvb-button--neutral {
+  background: var(--nvb-color-neutral-000);
+}
+
+.nvb-root .nvb-button--primary,
+.nvb-root .nvb-button--active {
+  border-color: var(--nvb-color-primary-500);
+  background: var(--nvb-button-primary-bg);
+  color: var(--nvb-color-neutral-000);
+  box-shadow: none;
+}
+
+.nvb-root .nvb-button--primary-soft {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--nvb-color-primary-050) 76%, var(--nvb-color-neutral-000));
+  color: var(--nvb-color-primary-700);
+}
+
+.nvb-root .nvb-button--primary:hover:not(:disabled),
+.nvb-root .nvb-button--active:hover:not(:disabled) {
+  border-color: var(--nvb-color-primary-600);
+  background: var(--nvb-button-primary-hover-bg);
+  color: var(--nvb-color-neutral-000);
+}
+
+.nvb-root .nvb-button--primary-soft:hover:not(:disabled) {
+  border-color: var(--nvb-color-primary-500);
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-primary-050) 70%,
+    var(--nvb-color-primary-100, var(--nvb-color-primary-050))
+  );
+  color: var(--nvb-color-primary-800);
+}
+
+.nvb-root .nvb-button--danger {
+  border-color: var(--nvb-button-danger-border-color);
+  background: var(--nvb-button-danger-bg);
+  color: var(--nvb-button-danger-text-color);
+}
+
+.nvb-root .nvb-button--danger:hover:not(:disabled),
+.nvb-root .nvb-icon-button--danger:hover:not(:disabled) {
+  border-color: var(--nvb-color-risk-400);
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-risk-050) 70%,
+    var(--nvb-color-risk-100, var(--nvb-color-risk-050))
+  );
+  color: var(--nvb-color-risk-800, var(--nvb-color-risk-700));
+}
+
+/* Icon glyphs only. `.nvb-control__add-row-button` carries a label `<span>` as well,
+   and sizing that one here made every label bigger than the button it sits in. */
+.nvb-root .nvb-button__icon,
+.nvb-root .nvb-control__add-row-button > .material-symbols-outlined {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.nvb-root .nvb-control__add-row-button {
+  border-color: var(--nvb-control-button-border-color);
+  background: var(--nvb-control-button-bg);
+  color: var(--nvb-control-button-text-color);
+  font-size: var(--nvb-control-font-size);
+  height: var(--nvb-control-height);
+  min-height: var(--nvb-control-height);
+  padding: 0 var(--nvb-control-padding-x);
+}
+
+.nvb-root .nvb-control__add-row-button:hover:not(:disabled) {
+  border-color: var(--nvb-control-button-hover-border-color);
+  background: var(--nvb-control-button-hover-bg);
+  color: var(--nvb-control-button-hover-text-color);
+}
+
+.nvb-root .nvb-control__add-row-button--compact {
+  height: var(--nvb-control-height-sm);
+  min-height: var(--nvb-control-height-sm);
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.nvb-root .nvb-control__add-row-button--compact > .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.nvb-root .nvb-control__add-row-button--link {
+  min-height: 26px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--nvb-color-primary-600);
+  border-radius: var(--nvb-radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  justify-content: flex-start;
+}
+
+.nvb-root .nvb-control__add-row-button--link:hover:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--nvb-color-primary-700);
+}
+
+.nvb-root .nvb-control__add-row-button--link.nvb-control__add-row-button--compact {
+  padding: 0 2px;
+  font-size: 12px;
+}
+
+.nvb-root .nvb-control__add-row-button nvb-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+}
+
+.nvb-root .nvb-button__label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nvb-root .nvb-icon-button {
+  width: var(--nvb-button-height-ms);
+  min-width: var(--nvb-button-height-ms);
+  height: var(--nvb-button-height-ms);
+  min-height: var(--nvb-button-height-ms);
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-control-radius);
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-800);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    opacity 0.16s ease,
+    box-shadow 0.16s ease;
+  box-shadow: none;
+}
+
+.nvb-root .nvb-icon-button:hover:not(:disabled) {
+  background: var(--nvb-color-neutral-050);
+  border-color: var(--nvb-color-neutral-400);
+  color: var(--nvb-color-neutral-900);
+}
+
+.nvb-root .nvb-icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.nvb-root .nvb-icon-button--lg {
+  width: var(--nvb-button-height-lg);
+  min-width: var(--nvb-button-height-lg);
+  height: var(--nvb-button-height-lg);
+  min-height: var(--nvb-button-height-lg);
+}
+
+.nvb-root .nvb-icon-button--sm {
+  width: var(--nvb-button-height-sm);
+  min-width: var(--nvb-button-height-sm);
+  height: var(--nvb-button-height-sm);
+  min-height: var(--nvb-button-height-sm);
+}
+
+.nvb-root .nvb-icon-button--sx,
+.nvb-root .nvb-icon-button--xs {
+  width: var(--nvb-button-height-sx);
+  min-width: var(--nvb-button-height-sx);
+  height: var(--nvb-button-height-sx);
+  min-height: var(--nvb-button-height-sx);
+  border-radius: var(--nvb-radius-md);
+}
+
+.nvb-root .nvb-icon-button--danger {
+  border-color: var(--nvb-button-danger-border-color);
+  background: var(--nvb-button-danger-bg);
+  color: var(--nvb-button-danger-text-color);
+}
+
+.nvb-root .nvb-icon-button--ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.nvb-root .nvb-icon-button--ghost:hover:not(:disabled) {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--nvb-color-neutral-100) 72%, var(--nvb-color-neutral-000));
+  color: var(--nvb-color-neutral-800);
+}
+
+.nvb-root .nvb-icon-button--drag {
+  cursor: grab;
+}
+
+.nvb-root .nvb-icon-button--drag:active {
+  cursor: grabbing;
+  transform: scale(0.98);
+}
+
+.nvb-root .nvb-icon-button span,
+.nvb-root .nvb-icon-button nvb-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* An add-row button already sizes its icon box at 16px above; driving the glyph to 18px
+   here fought that rule and left an icon a third larger than the 13px label beside it. */
+.nvb-root .nvb-control__add-row-button nvb-icon,
+.nvb-root .nvb-control__add-row-button .nvb-icon-svg {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.nvb-root .nvb-icon-button--sx span,
+.nvb-root .nvb-icon-button--sx nvb-icon,
+.nvb-root .nvb-icon-button--xs span,
+.nvb-root .nvb-icon-button--xs nvb-icon {
+  font-size: 15px;
+}
+
+.nvb-root .nvb-search-field {
+  position: relative;
+}
+
+.nvb-root .nvb-search-field .nvb-search-field__icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  color: var(--nvb-color-neutral-500);
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.nvb-root .nvb-search-field .nvb-search-field__input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 32px 0 36px;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-input-radius, var(--nvb-radius-md));
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-800);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  box-shadow: none;
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.nvb-root .nvb-search-field.nvb-search-field--no-icon .nvb-search-field__input {
+  padding-left: 12px;
+}
+
+.nvb-root .nvb-search-field .nvb-search-field__input::placeholder {
+  color: var(--nvb-color-neutral-400);
+  font-weight: 400;
+}
+
+.nvb-root .nvb-search-field .nvb-search-field__input:focus,
+.nvb-root .nvb-search-field .nvb-search-field__input:focus-visible {
+  outline: none;
+  border-color: var(--nvb-color-primary-500);
+  box-shadow: var(--nvb-focus-ring);
+}
+
+.nvb-root .nvb-search-field .nvb-search-field__clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  color: var(--nvb-color-neutral-500);
+}

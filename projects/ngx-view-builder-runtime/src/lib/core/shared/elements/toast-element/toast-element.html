@@ -1,0 +1,51 @@
+<element-wrapper [model]="model()">
+  @if (visible()) {
+    <section class="nvb-toast-shell" [ngClass]="shellClass()" [attr.data-testid]="tid('root')">
+      <article [attr.data-testid]="tid('toast')"
+        class="nvb-toast"
+        [ngClass]="variantClass()"
+        [class.nvb-toast--no-icon]="!model().showIcon"
+        [attr.role]="toastRole()"
+        [attr.aria-live]="toastAriaLive()"
+        (click)="onToastClick($event)"
+        (mouseenter)="pauseAutoHide()"
+        (mouseleave)="resumeAutoHide()"
+        (focusin)="pauseAutoHide()"
+        (focusout)="resumeAutoHide()"
+      >
+        @if (model().showIcon) {
+          <span class="nvb-toast__media" aria-hidden="true">
+            <nvb-icon class="nvb-toast__icon" [name]="iconName()"></nvb-icon>
+          </span>
+        }
+
+        <div class="nvb-toast__content">
+          <h4 class="nvb-toast__title">{{ resolvedTitle() | dynamicText: model() }}</h4>
+
+          @if (resolvedDescription()) {
+            <p class="nvb-toast__description">
+              {{ resolvedDescription() | dynamicText: model() }}
+            </p>
+          }
+        </div>
+
+        @if (showActionButton()) {
+          <button [attr.data-testid]="tid('action')" type="button" class="nvb-toast__action" (click)="onActionClick($event)">
+            {{ model().actionText | dynamicText: model() }}
+          </button>
+        }
+
+        @if (model().dismissible) {
+          <button [attr.data-testid]="tid('dismiss')"
+            type="button"
+            class="nvb-toast__dismiss"
+            (click)="onDismissClick($event)"
+            [attr.aria-label]="dismissLabel()"
+          >
+            <nvb-icon name="close"></nvb-icon>
+          </button>
+        }
+      </article>
+    </section>
+  }
+</element-wrapper>

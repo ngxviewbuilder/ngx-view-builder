@@ -1,0 +1,296 @@
+<div class="nvb-translations" data-testid="translations-root">
+  <section class="nvb-translations__card">
+    <header class="nvb-translations__header">
+      <h3 class="nvb-translations__title">{{ 'translations.title' | uiT: 'Translations' }}</h3>
+      @if (entries().length > 0 && !isSourceLanguage()) {
+        <span class="nvb-translations__progress" data-testid="translations-progress">
+          {{ translatedCount() }}/{{ entries().length }}
+          {{ 'translations.translated' | uiT: 'translated' }}
+        </span>
+      }
+    </header>
+
+    <div class="nvb-translations__toolbar">
+      <div
+        class="nvb-translations__languages"
+        data-testid="translations-language-active"
+        [attr.aria-label]="'translations.activeLanguage' | uiT: 'Active language'"
+      >
+        @for (language of languages(); track language) {
+          <div
+            class="nvb-translations__lang"
+            [class.nvb-translations__lang--active]="language === selectedLanguage()"
+          >
+            <button
+              type="button"
+              class="nvb-translations__lang-select"
+              (click)="onLanguageChange(language)"
+              [attr.aria-pressed]="language === selectedLanguage()"
+              [attr.data-testid]="'translations-language-pill-' + language"
+            >
+              {{ languageName(language) }}
+              <span class="nvb-translations__lang-code">{{ language }}</span>
+              @if (language === defaultLanguage()) {
+                <span class="nvb-translations__lang-default">
+                  {{ 'translations.default' | uiT: 'default' }}
+                </span>
+              }
+            </button>
+            @if (language !== defaultLanguage() && languages().length > 1) {
+              <button
+                type="button"
+                class="nvb-translations__lang-remove"
+                (click)="removeLanguage(language)"
+                [attr.aria-label]="
+                  ('translations.removeLanguage' | uiT: 'Remove') + ' ' + languageName(language)
+                "
+                [title]="('translations.removeLanguage' | uiT: 'Remove') + ' ' + languageName(language)"
+                [attr.data-testid]="'translations-language-remove-' + language"
+              >
+                <span aria-hidden="true">&times;</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="nvb-translations__add-row">
+        <nvb-select
+          class="nvb-control__text-input nvb-translations__add-input"
+          [ngModel]="newLanguage"
+          (ngModelChange)="newLanguage = $event; addLanguage()"
+          filterable="true"
+          allowCustomValue="true"
+          [placeholder]="'translations.addPlaceholderName' | uiT: 'Add a language…'"
+          [attr.aria-label]="'translations.addLanguage' | uiT: 'Add language'"
+          #addLanguageSelect
+          data-testid="translations-language-new"
+        >
+          @for (option of languageSuggestions(); track option.code) {
+            <option [value]="option.code">{{ option.name }} · {{ option.code }}</option>
+          }
+        </nvb-select>
+      </div>
+    </div>
+
+    @if (isSourceLanguage() && entries().length > 0) {
+      <p class="nvb-translations__note" data-testid="translations-source-note">
+        @if (languages().length > 1) {
+          {{ languageName(selectedLanguage()) }}
+          {{
+            'translations.sourceNoteMany'
+              | uiT
+                : 'is the source language: its texts come straight from the elements. Pick another language above to translate, or fill a cell here only to override one text.'
+          }}
+        } @else {
+          {{ languageName(selectedLanguage()) }}
+          {{
+            'translations.sourceNoteOne'
+              | uiT
+                : 'is the source language: its texts come straight from the elements. Add a language above to start translating.'
+          }}
+        }
+      </p>
+    }
+
+    @if (entries().length > 0) {
+      <div class="nvb-translations__filters" role="search">
+        <label class="nvb-translations__search">
+          <nvb-icon name="search" class="nvb-translations__search-icon"></nvb-icon>
+          <input
+            type="search"
+            class="nvb-translations__search-input nvb-control__text-input"
+            [ngModel]="query()"
+            (ngModelChange)="onQueryChange($event)"
+            (keydown.escape)="onQueryChange('')"
+            [placeholder]="'translations.searchPlaceholder' | uiT: 'Search fields, texts or translations'"
+            [attr.aria-label]="'translations.search' | uiT: 'Search translations'"
+            data-testid="translations-search"
+          />
+          @if (query()) {
+            <button
+              type="button"
+              class="nvb-translations__search-clear nvb-icon-button"
+              (click)="onQueryChange('')"
+              [attr.aria-label]="'translations.clearSearch' | uiT: 'Clear search'"
+              data-testid="translations-search-clear"
+            >
+              <nvb-icon name="close"></nvb-icon>
+            </button>
+          }
+        </label>
+        @if (!isSourceLanguage()) {
+        <div
+          class="nvb-translations__status"
+          role="radiogroup"
+          [attr.aria-label]="'translations.status' | uiT: 'Show'"
+        >
+          <button
+            type="button"
+            role="radio"
+            class="nvb-translations__status-option"
+            [class.nvb-translations__status-option--active]="statusFilter() === 'all'"
+            [attr.aria-checked]="statusFilter() === 'all'"
+            (click)="setStatusFilter('all')"
+            data-testid="translations-filter-all"
+          >
+            {{ 'translations.filter.all' | uiT: 'All' }}
+            <span class="nvb-translations__count">{{ entries().length }}</span>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            class="nvb-translations__status-option"
+            [class.nvb-translations__status-option--active]="statusFilter() === 'missing'"
+            [attr.aria-checked]="statusFilter() === 'missing'"
+            (click)="setStatusFilter('missing')"
+            data-testid="translations-filter-missing"
+          >
+            {{ 'translations.filter.missing' | uiT: 'Missing' }}
+            <span class="nvb-translations__count">{{ missingCount() }}</span>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            class="nvb-translations__status-option"
+            [class.nvb-translations__status-option--active]="statusFilter() === 'done'"
+            [attr.aria-checked]="statusFilter() === 'done'"
+            (click)="setStatusFilter('done')"
+            data-testid="translations-filter-done"
+          >
+            {{ 'translations.filter.done' | uiT: 'Translated' }}
+            <span class="nvb-translations__count">{{ translatedCount() }}</span>
+          </button>
+        </div>
+        }
+        @if (hasActiveFilter()) {
+          <span class="nvb-translations__result" aria-live="polite" data-testid="translations-result">
+            {{ visibleEntries().length }} / {{ entries().length }}
+          </span>
+        }
+      </div>
+
+      @if (visibleEntries().length === 0) {
+        <div class="nvb-translations__empty" data-testid="translations-no-match">
+          <p>{{ 'translations.noMatch' | uiT: 'No texts match these filters.' }}</p>
+          <button
+            type="button"
+            class="nvb-button nvb-button--neutral"
+            (click)="clearFilters()"
+            data-testid="translations-clear-filters"
+          >
+            {{ 'translations.clearFilters' | uiT: 'Clear filters' }}
+          </button>
+        </div>
+      } @else {
+      <div class="nvb-translations__table-wrapper" data-testid="translations-table-wrapper">
+        <table
+          class="nvb-translations__table"
+          [attr.aria-label]="'translations.table' | uiT: 'Translations table'"
+          data-testid="translations-table"
+        >
+          <caption class="nvb-sr-only">
+            {{
+              'translations.table' | uiT: 'Translations table'
+            }}
+          </caption>
+          <colgroup>
+            <col class="nvb-translations__col nvb-translations__col--field" />
+            <col class="nvb-translations__col nvb-translations__col--value" />
+            <col class="nvb-translations__col nvb-translations__col--value" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>{{ 'translations.field' | uiT: 'Field' }}</th>
+              <th>{{ 'translations.sourceValue' | uiT: 'Source value' }}</th>
+              <th>
+                @if (isSourceLanguage()) {
+                  {{ 'translations.override' | uiT: 'Override' }}
+                } @else {
+                  {{ 'translations.translation' | uiT: 'Translation' }}
+                }
+                · {{ languageName(selectedLanguage()) }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of visibleEntries(); track entry.key) {
+              <tr>
+                <td class="nvb-translations__field">
+                  <span class="nvb-translations__field-name">{{ fieldName(entry.label) }}</span>
+                  @if (fieldProperty(entry.label)) {
+                    <span class="nvb-translations__field-property">
+                      {{ fieldProperty(entry.label) }}
+                    </span>
+                  }
+                </td>
+                <td>
+                  <div class="nvb-translations__source-cell">
+                    <span
+                      class="nvb-translations__source"
+                      [attr.data-testid]="'translations-source-' + entry.key"
+                      >{{ entry.sourceValue }}</span
+                    >
+                    <button
+                      type="button"
+                      class="nvb-translations__copy nvb-icon-button"
+                      (click)="copySourceToTranslation(entry)"
+                      [title]="'translations.copySource' | uiT: 'Copy source text (fills an empty translation)'"
+                      [attr.aria-label]="
+                        ('translations.copySource' | uiT: 'Copy source text (fills an empty translation)') +
+                        ': ' +
+                        entry.label
+                      "
+                      [attr.data-testid]="'translations-copy-' + entry.key"
+                    >
+                      <nvb-icon name="content_copy"></nvb-icon>
+                    </button>
+                  </div>
+                </td>
+                <td>
+                  @if (isLongText(entry)) {
+                    <textarea
+                      class="nvb-translations__cell-input nvb-translations__cell-input--long nvb-control__text-input"
+                      [placeholder]="
+                        isSourceLanguage()
+                          ? ''
+                          : ('translations.cellPlaceholder' | uiT: 'Type the translation')
+                      "
+                      [ngModel]="getTranslationValue(entry.key)"
+                      (ngModelChange)="onTranslationChange(entry.key, $event)"
+                      [attr.aria-label]="
+                        ('translations.translation' | uiT: 'Translation') + ': ' + entry.label
+                      "
+                      [attr.data-testid]="'translations-input-' + entry.key"
+                    ></textarea>
+                  } @else {
+                    <input
+                      type="text"
+                      class="nvb-translations__cell-input nvb-control__text-input"
+                      [placeholder]="
+                        isSourceLanguage()
+                          ? ''
+                          : ('translations.cellPlaceholder' | uiT: 'Type the translation')
+                      "
+                      [ngModel]="getTranslationValue(entry.key)"
+                      (ngModelChange)="onTranslationChange(entry.key, $event)"
+                      [attr.aria-label]="
+                        ('translations.translation' | uiT: 'Translation') + ': ' + entry.label
+                      "
+                      [attr.data-testid]="'translations-input-' + entry.key"
+                    />
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+    } @else {
+      <div class="nvb-translations__empty" data-testid="translations-empty">
+        {{ 'translations.empty' | uiT: 'No translatable texts found.' }}
+      </div>
+    }
+  </section>
+</div>

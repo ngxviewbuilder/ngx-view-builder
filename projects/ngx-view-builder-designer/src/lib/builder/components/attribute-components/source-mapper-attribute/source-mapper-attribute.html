@@ -1,0 +1,197 @@
+﻿<div class="nvb-source-mapper">
+  <div class="nvb-source-mapper__source">
+    <nvb-select [testId]="tid('selected-source-option')"
+      class="nvb-control__attribute-input"
+      [ngModel]="selectedSourceOption()"
+      (ngModelChange)="onSourceChange($event)"
+    >
+      <option value="">{{ 'sourceMapper.select' | uiT: 'Select...' }}</option>
+      @for (source of sources(); track source.name) {
+        @if (!isGeneratedVariableSource(source)) {
+          <option [value]="source.name">{{ source.title || source.name }}</option>
+        }
+      }
+      <!-- nvb-select flattens the native options, so the group is spelled out in the
+           label rather than carried by an optgroup that would not render. -->
+      @for (variableName of variableNames(); track variableName) {
+        <option [value]="variableOptionValue(variableName)">
+          {{ 'sourceMapper.variablePrefix' | uiT: 'Variable' }}: {{ variableName }}
+        </option>
+      }
+    </nvb-select>
+  </div>
+
+  @if (selectedDataSource(); as source) {
+    <attribute-input-wrapper
+      [label]="'sourceMapper.useFor' | uiT: 'Use as'"
+      [tooltip]="
+        'sourceMapper.useForHelp'
+          | uiT
+            : 'Option - when the source should load choices (select, radio, checkbox). Value - when the source should load the field value.'
+      "
+    >
+      <div class="nvb-radio-row">
+        <label class="nvb-radio-wrapper">
+          <input [attr.data-testid]="tid('radio-input')"
+            type="radio"
+            class="nvb-control__radio-input"
+            [name]="'source-use-for-' + source.name"
+            [ngModel]="$safeNavigationMigration(property()?.value?.useFor)"
+            value="option"
+            (ngModelChange)="onUseForChange($event)"
+          />
+          {{ 'sources.useFor.option' | uiT: 'Option' }}
+        </label>
+
+        <label class="nvb-radio-wrapper">
+          <input [attr.data-testid]="tid('radio-input-2')"
+            type="radio"
+            class="nvb-control__radio-input"
+            [name]="'source-use-for-' + source.name"
+            [ngModel]="$safeNavigationMigration(property()?.value?.useFor)"
+            value="value"
+            (ngModelChange)="onUseForChange($event)"
+          />
+          {{ 'sources.useFor.value' | uiT: 'Value' }}
+        </label>
+      </div>
+    </attribute-input-wrapper>
+
+    @if (showOptionMappingFields()) {
+      <div class="nvb-fields-grid">
+        <attribute-input-wrapper [label]="'sourceMapper.optionValue' | uiT: 'Option value key'">
+          <input [attr.data-testid]="tid('attribute-input')"
+            type="text"
+            class="nvb-control__attribute-input"
+            [ngModel]="$safeNavigationMigration(property()?.value?.optionValue)"
+            (ngModelChange)="onOptionFieldChange('optionValue', $event)"
+          />
+        </attribute-input-wrapper>
+
+        <attribute-input-wrapper [label]="'sourceMapper.optionLabel' | uiT: 'Option label key'">
+          <input [attr.data-testid]="tid('attribute-input-2')"
+            type="text"
+            class="nvb-control__attribute-input"
+            [ngModel]="$safeNavigationMigration(property()?.value?.optionLabel)"
+            (ngModelChange)="onOptionFieldChange('optionLabel', $event)"
+          />
+        </attribute-input-wrapper>
+      </div>
+    }
+
+    @if (showRefreshToggle(source)) {
+      <attribute-input-wrapper [label]="'sourceMapper.refreshLabel' | uiT: 'React to change'">
+        <label class="nvb-radio-wrapper">
+          <input [attr.data-testid]="tid('checkbox-input')"
+            type="checkbox"
+            class="nvb-control__checkbox-input"
+            [ngModel]="$safeNavigationMigration(property()?.value?.refreshOnChange)"
+            (ngModelChange)="onRefreshOnChangeChange($event)"
+          />
+          {{
+            'sourceMapper.refreshText' | uiT: 'Reload source when the linked field value changes'
+          }}
+        </label>
+      </attribute-input-wrapper>
+
+      <attribute-input-wrapper [label]="'sourceMapper.refreshPaths' | uiT: 'Listen fields'">
+        <div class="nvb-refresh-paths">
+          <div class="nvb-refresh-paths__add-row">
+            <nvb-select [testId]="tid('new-refresh-path')"
+              [allowCustomValue]="true"
+              class="nvb-control__attribute-input"
+              [(ngModel)]="newRefreshPath"
+              [placeholder]="
+                'sourceMapper.refreshPathsPlaceholder' | uiT: 'Example: el1 or panel.userId'
+              "
+            >
+              @for (element of allElements(); track element) {
+                <option [value]="element">{{ element }}</option>
+              }
+            </nvb-select>
+            <button [attr.data-testid]="tid('add-refresh-path')" type="button" class="nvb-mini-button" (click)="addRefreshPath()">
+              {{ 'sourceMapper.addPath' | uiT: 'Add' }}
+            </button>
+            <button [attr.data-testid]="tid('apply-auto-refresh-paths')"
+              type="button"
+              class="nvb-mini-button nvb-mini-button--ghost"
+              (click)="applyAutoRefreshPaths()"
+            >
+              {{ 'sourceMapper.autoPaths' | uiT: 'Auto from params' }}
+            </button>
+          </div>
+
+          @if (refreshPaths().length > 0) {
+            <ul class="nvb-refresh-paths__list">
+              @for (path of refreshPaths(); track path; let i = $index) {
+                <li class="nvb-refresh-paths__item">
+                  <nvb-select [testId]="tid('path', i)"
+                    [allowCustomValue]="true"
+                    class="nvb-control__attribute-input"
+                    [ngModel]="path"
+                    (ngModelChange)="onRefreshPathChange(i, $event)"
+                  >
+                    @for (element of allElements(); track element) {
+                      <option [value]="element">{{ element }}</option>
+                    }
+                  </nvb-select>
+                  <button [attr.data-testid]="tid('remove-refresh-path', i)"
+                    type="button"
+                    class="nvb-mini-button nvb-mini-button--danger"
+                    (click)="removeRefreshPath(i)"
+                  >
+                    {{ 'sourceMapper.removePath' | uiT: 'Remove' }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </attribute-input-wrapper>
+    }
+
+    @if (params().length > 0) {
+      <table class="nvb-params-table">
+        <tr>
+          <th>{{ 'sourceMapper.param' | uiT: 'Param' }}</th>
+          <th>{{ 'sourceMapper.plain' | uiT: 'Plain value' }}</th>
+          <th>{{ 'sourceMapper.value' | uiT: 'Value' }}</th>
+        </tr>
+        @for (param of params(); track param.name; let i = $index) {
+          <tr>
+            <td>{{ param.name }}</td>
+            <td>
+              <input [attr.data-testid]="tid('is-plain-value', i)"
+                type="checkbox"
+                class="nvb-control__checkbox-input"
+                [ngModel]="param.isPlainValue"
+                (ngModelChange)="onParamPlainValueChange(i, $event)"
+              />
+            </td>
+            <td>
+              @if (param.isPlainValue) {
+                <input [attr.data-testid]="tid('value', i)"
+                  type="text"
+                  class="nvb-control__attribute-input"
+                  [ngModel]="param.value"
+                  (ngModelChange)="onParamValueChange(i, $event)"
+                />
+              } @else {
+                <nvb-select [testId]="tid('value-2', i)"
+                  [allowCustomValue]="true"
+                  class="nvb-control__attribute-input"
+                  [ngModel]="param.value"
+                  (ngModelChange)="onParamValueChange(i, $event)"
+                >
+                  @for (element of allElements(); track element) {
+                    <option [value]="element">{{ element }}</option>
+                  }
+                </nvb-select>
+              }
+            </td>
+          </tr>
+        }
+      </table>
+    }
+  }
+</div>

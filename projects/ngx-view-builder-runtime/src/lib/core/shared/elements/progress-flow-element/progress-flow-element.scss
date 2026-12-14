@@ -1,0 +1,1017 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+/* ── SHELL ─────────────────────────────────────────────────────────── */
+
+.nvb-progress-shell {
+  width: 100%;
+  display: grid;
+  gap: 16px;
+  /* Without this the first marker, the connector and the element label all sit
+     on the frame edge, which is what made the label look glued to the outline. */
+  padding: 12px 16px;
+  box-sizing: border-box;
+}
+
+.nvb-progress-shell--loading {
+  cursor: wait;
+}
+
+/* The plain variant is meant to carry no chrome at all, padding included. */
+.nvb-progress-shell--plain {
+  gap: 0;
+  padding: 0;
+}
+
+/*
+ * The side rail keeps a width of its own: `auto` let the steps column collapse
+ * towards its narrowest possible line as soon as the content column asked for
+ * room, which squeezed the step labels into a sliver.
+ */
+.nvb-progress-shell--side {
+  grid-template-columns: clamp(200px, 28%, 320px) minmax(0, 1fr);
+  gap: 20px;
+  /* The rail carries the divider on its right edge, so it has to be as tall as
+     the content next to it - aligned to the start it stopped under the last
+     step and the line broke off mid-panel. */
+  align-items: stretch;
+}
+
+@media (max-width: 640px) {
+  .nvb-progress-shell--side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── BASE LIST RESET ────────────────────────────────────────────────── */
+
+.nvb-progress {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.nvb-progress__item {
+  position: relative;
+}
+
+/* ── STEPPER MODE  horizontal ──────────────────────────────────── */
+
+.nvb-progress--stepper {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: 0;
+  overflow-x: auto;
+}
+
+/* A scroll container on one axis clips the other too, so the 4px ring around the
+   active marker and the focus ring lost their top edge. The padding gives them room
+   inside the scroll box instead of under its edge. */
+.nvb-progress--stepper.nvb-progress--variant-default,
+.nvb-progress--horizontal.nvb-progress--variant-default {
+  padding-top: 6px;
+}
+
+.nvb-progress--stepper > .nvb-progress__item {
+  flex: 1 1 0;
+  min-width: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.nvb-progress--stepper .nvb-progress__trigger {
+  position: static;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: var(--nvb-radius-lg);
+  background: transparent;
+  padding: 0 8px 16px;
+  text-align: center;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  overflow: visible;
+}
+
+.nvb-progress--stepper .nvb-progress__trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.nvb-progress--stepper .nvb-progress__trigger:focus-visible {
+  outline: 0;
+  box-shadow: var(--nvb-focus-ring);
+  border-radius: var(--nvb-radius-lg);
+}
+
+.nvb-progress--stepper .nvb-progress__marker {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--nvb-radius-full);
+  border: 2px solid var(--nvb-color-neutral-300);
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-500);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.nvb-progress--stepper .nvb-progress__marker span.material-symbols-outlined {
+  font-size: 16px;
+}
+
+.nvb-progress--stepper .nvb-progress__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.nvb-progress--stepper .nvb-progress__label {
+  font-size: 13px;
+  color: var(--nvb-color-neutral-700);
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.nvb-progress--stepper .nvb-progress__value {
+  font-size: 12px;
+  color: var(--nvb-color-neutral-500);
+  text-align: center;
+  line-height: 1.4;
+}
+
+.nvb-progress--stepper .nvb-progress__connector {
+  position: absolute;
+  top: 15px; /* (32px marker / 2) - 1px half-connector */
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--nvb-color-neutral-300);
+  z-index: 0;
+  pointer-events: none;
+  right: auto;
+  border-radius: var(--nvb-radius-full);
+  transition: background-color 0.18s ease;
+}
+
+/* Stepper  active step */
+.nvb-progress--stepper .nvb-progress__item--active .nvb-progress__trigger {
+  background: transparent;
+}
+
+.nvb-progress--stepper .nvb-progress__item--active .nvb-progress__marker {
+  border: 2px solid var(--nvb-color-primary-500);
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-primary-700);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--nvb-color-primary-500) 14%, transparent);
+}
+
+.nvb-progress--stepper .nvb-progress__item--active .nvb-progress__label {
+  color: var(--nvb-color-primary-700);
+}
+
+/* Stepper  completed step */
+.nvb-progress--stepper .nvb-progress__item--completed .nvb-progress__trigger {
+  background: transparent;
+}
+
+.nvb-progress--stepper .nvb-progress__item--completed .nvb-progress__marker {
+  border-color: var(--nvb-color-primary-500);
+  background: var(--nvb-color-primary-500);
+  color: var(--nvb-color-neutral-000);
+}
+
+.nvb-progress--stepper .nvb-progress__item--completed .nvb-progress__connector {
+  background: var(--nvb-color-primary-500);
+}
+
+/* Stepper  disabled step */
+.nvb-progress--stepper .nvb-progress__item--disabled .nvb-progress__trigger {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── TIMELINE MODE  vertical dot connector ──────────────────────────── */
+
+.nvb-progress--timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: transparent;
+}
+
+.nvb-progress--timeline > .nvb-progress__item {
+  position: relative;
+}
+
+.nvb-progress--timeline .nvb-progress__trigger {
+  position: static;
+  border: 0;
+  border-radius: var(--nvb-radius-lg);
+  background: transparent;
+  /* grid: [16px dot] [gap] [content] */
+  padding: 2px 12px 28px 12px;
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 14px;
+  align-items: start;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  width: 100%;
+  overflow: visible;
+}
+
+.nvb-progress--timeline .nvb-progress__trigger:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--nvb-color-neutral-100) 55%, transparent);
+}
+
+.nvb-progress--timeline .nvb-progress__trigger:disabled {
+  cursor: not-allowed;
+}
+
+.nvb-progress--timeline .nvb-progress__marker {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--nvb-radius-full);
+  border: 2px solid var(--nvb-color-neutral-300);
+  background: var(--nvb-color-neutral-050, #f8fafc);
+  color: transparent;
+  font-size: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  margin-top: 1px;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease,
+    width 0.18s ease,
+    height 0.18s ease;
+}
+
+.nvb-progress--timeline .nvb-progress__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.nvb-progress--timeline .nvb-progress__label {
+  font-size: 14px;
+  color: var(--nvb-color-neutral-800);
+  font-weight: 600;
+  text-align: left;
+  line-height: 1.4;
+}
+
+.nvb-progress--timeline .nvb-progress__value {
+  font-size: 13px;
+  color: var(--nvb-color-neutral-500);
+  text-align: left;
+  line-height: 1.5;
+}
+
+/* Vertical connector  relative to <li> since trigger is static */
+/* left = trigger-left-padding(12) + half-marker(8) - half-line(1) = 19px */
+/* top  = trigger-top-padding(2) + marker-height(16) + gap(4) = 22px */
+.nvb-progress--timeline .nvb-progress__connector {
+  position: absolute;
+  left: 19px;
+  top: 22px;
+  bottom: 0;
+  width: 2px;
+  height: auto;
+  background: var(--nvb-color-neutral-200);
+  pointer-events: none;
+  z-index: 0;
+  right: auto;
+  border-radius: var(--nvb-radius-full);
+}
+
+/* Dashed connector for pending/future steps */
+.nvb-progress--timeline
+  .nvb-progress__item:not(.nvb-progress__item--completed):not(.nvb-progress__item--active)
+  .nvb-progress__connector {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--nvb-color-neutral-300) 0,
+    var(--nvb-color-neutral-300) 4px,
+    transparent 4px,
+    transparent 9px
+  );
+}
+
+/* Timeline  completed */
+.nvb-progress--timeline .nvb-progress__item--completed .nvb-progress__trigger {
+  background: transparent;
+}
+
+.nvb-progress--timeline .nvb-progress__item--completed .nvb-progress__marker {
+  border-color: var(--nvb-color-success-500);
+  background: var(--nvb-color-success-500);
+}
+
+.nvb-progress--timeline .nvb-progress__item--completed .nvb-progress__connector {
+  background: color-mix(in oklab, var(--nvb-color-success-500) 65%, var(--nvb-color-neutral-300));
+}
+
+/* Timeline  active */
+.nvb-progress--timeline .nvb-progress__item--active .nvb-progress__trigger {
+  background: transparent;
+}
+
+.nvb-progress--timeline .nvb-progress__item--active .nvb-progress__marker {
+  width: 18px;
+  height: 18px;
+  margin-top: 0;
+  border: 3px solid var(--nvb-color-primary-500);
+  background: var(--nvb-color-primary-500);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--nvb-color-primary-500) 14%, transparent);
+}
+
+/* Adjust connector start for the larger active marker */
+.nvb-progress--timeline .nvb-progress__item--active .nvb-progress__connector {
+  top: 24px;
+}
+
+/* Timeline  disabled */
+.nvb-progress--timeline .nvb-progress__item--disabled .nvb-progress__trigger {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── HORIZONTAL MODE  same as stepper ─────────────────────────────── */
+
+.nvb-progress--horizontal {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: 0;
+  overflow-x: auto;
+}
+
+.nvb-progress--horizontal > .nvb-progress__item {
+  flex: 1 1 0;
+  min-width: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.nvb-progress--horizontal .nvb-progress__trigger {
+  position: static;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: var(--nvb-radius-lg);
+  background: transparent;
+  padding: 0 8px 16px;
+  text-align: center;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  overflow: visible;
+}
+
+.nvb-progress--horizontal .nvb-progress__marker {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--nvb-radius-full);
+  border: 2px solid var(--nvb-color-neutral-300);
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-500);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.nvb-progress--horizontal .nvb-progress__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.nvb-progress--horizontal .nvb-progress__label {
+  font-size: 13px;
+  color: var(--nvb-color-neutral-700);
+  font-weight: 600;
+  text-align: center;
+}
+
+.nvb-progress--horizontal .nvb-progress__value {
+  font-size: 12px;
+  color: var(--nvb-color-neutral-500);
+  text-align: center;
+}
+
+.nvb-progress--horizontal .nvb-progress__connector {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--nvb-color-neutral-300);
+  z-index: 0;
+  pointer-events: none;
+  border-radius: var(--nvb-radius-full);
+}
+
+.nvb-progress--horizontal .nvb-progress__item--completed .nvb-progress__marker {
+  border-color: var(--nvb-color-primary-500);
+  background: var(--nvb-color-primary-500);
+  color: var(--nvb-color-neutral-000);
+}
+
+.nvb-progress--horizontal .nvb-progress__item--completed .nvb-progress__connector {
+  background: var(--nvb-color-primary-500);
+}
+
+.nvb-progress--horizontal .nvb-progress__item--active .nvb-progress__marker {
+  border: 2px solid var(--nvb-color-primary-500);
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-primary-700);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--nvb-color-primary-500) 14%, transparent);
+}
+
+.nvb-progress--horizontal .nvb-progress__item--disabled .nvb-progress__trigger {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── VARIANT: SOFT CARDS (override stepper to show card style) ───────── */
+
+.nvb-progress--stepper.nvb-progress--variant-soft {
+  flex-wrap: wrap;
+  gap: 8px;
+  overflow-x: visible;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-soft > .nvb-progress__item {
+  flex: 1 1 160px;
+  align-items: stretch;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-soft .nvb-progress__trigger {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 14px 16px;
+  gap: 12px;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: 14px;
+  background: var(--nvb-color-neutral-000);
+  min-height: 76px;
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--nvb-color-neutral-900) 6%, transparent);
+}
+
+.nvb-progress--stepper.nvb-progress--variant-soft .nvb-progress__marker {
+  width: 36px;
+  height: 36px;
+  box-shadow: none;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-soft .nvb-progress__body {
+  align-items: flex-start;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-soft .nvb-progress__label {
+  text-align: left;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-soft .nvb-progress__value {
+  font-size: 13px;
+  text-align: left;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-soft .nvb-progress__connector {
+  display: none;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-soft
+  .nvb-progress__item--active
+  .nvb-progress__trigger {
+  border-color: color-mix(
+    in oklab,
+    var(--nvb-color-primary-500) 34%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-primary-500) 6%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+}
+
+.nvb-progress--stepper.nvb-progress--variant-soft
+  .nvb-progress__item--active
+  .nvb-progress__marker {
+  box-shadow: none;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-soft
+  .nvb-progress__item--completed
+  .nvb-progress__trigger {
+  border-color: color-mix(
+    in oklab,
+    var(--nvb-color-success-500) 28%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-success-500) 6%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+}
+
+/* ── VARIANT: UNDERLINE (tab-style) ─────────────────────────────────── */
+
+.nvb-progress--stepper.nvb-progress--variant-underline {
+  flex-wrap: wrap;
+  border-bottom: 2px solid var(--nvb-color-neutral-200);
+  overflow-x: visible;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-underline > .nvb-progress__item {
+  flex: 1 1 100px;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-underline .nvb-progress__trigger {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px 14px;
+  border-radius: 0;
+  position: relative;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-underline .nvb-progress__trigger::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -2px;
+  height: 2px;
+  border-radius: var(--nvb-radius-full);
+  background: transparent;
+  transition: background-color 0.2s ease;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-underline .nvb-progress__connector {
+  display: none;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-underline .nvb-progress__marker {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-underline .nvb-progress__label {
+  font-size: 13px;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-underline
+  .nvb-progress__item--active
+  .nvb-progress__trigger::after {
+  background: var(--nvb-color-primary-500);
+}
+
+.nvb-progress--stepper.nvb-progress--variant-underline
+  .nvb-progress__item--active
+  .nvb-progress__marker {
+  box-shadow: none;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-underline
+  .nvb-progress__item--active
+  .nvb-progress__label {
+  color: var(--nvb-color-primary-700);
+}
+
+.nvb-progress--stepper.nvb-progress--variant-underline
+  .nvb-progress__item--completed
+  .nvb-progress__trigger::after {
+  background: color-mix(in oklab, var(--nvb-color-success-500) 70%, var(--nvb-color-neutral-300));
+}
+
+/* ── VARIANT: PLAIN ──────────────────────────────────────────────────── */
+
+.nvb-progress--stepper.nvb-progress--variant-plain {
+  gap: 0;
+  overflow-x: visible;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-plain .nvb-progress__trigger {
+  padding: 4px 8px;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-plain .nvb-progress__marker,
+.nvb-progress--stepper.nvb-progress--variant-plain .nvb-progress__connector {
+  display: none;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-plain .nvb-progress__body {
+  align-items: center;
+}
+
+.nvb-progress--timeline.nvb-progress--variant-plain .nvb-progress__marker,
+.nvb-progress--timeline.nvb-progress--variant-plain .nvb-progress__connector {
+  display: none;
+}
+
+.nvb-progress--timeline.nvb-progress--variant-plain .nvb-progress__trigger {
+  grid-template-columns: 1fr;
+  padding: 6px 12px 16px;
+}
+
+.nvb-progress-shell--plain .nvb-progress__content {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* ── VARIANT: ACCORDION (vertical expandable) ────────────────────────── */
+
+.nvb-progress--stepper.nvb-progress--variant-accordion {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  overflow-x: visible;
+  gap: 6px;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-accordion > .nvb-progress__item {
+  flex: 0 0 auto;
+  width: 100%;
+  align-items: stretch;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-radius-lg);
+  overflow: hidden;
+  background: var(--nvb-color-neutral-000);
+  transition: border-color 0.16s ease;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-accordion .nvb-progress__trigger {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 12px 16px;
+  gap: 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  transition: background-color 0.16s ease;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-accordion .nvb-progress__body {
+  align-items: flex-start;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-accordion .nvb-progress__label {
+  text-align: left;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-accordion .nvb-progress__value {
+  text-align: left;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-accordion .nvb-progress__connector {
+  display: none;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-accordion .nvb-progress__item--active {
+  border-color: color-mix(
+    in oklab,
+    var(--nvb-color-primary-500) 34%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+}
+
+.nvb-progress--stepper.nvb-progress--variant-accordion
+  .nvb-progress__item--active
+  .nvb-progress__trigger {
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-primary-500) 5%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--nvb-color-primary-500) 20%, var(--nvb-color-surface-mix-target, white));
+}
+
+.nvb-progress--stepper.nvb-progress--variant-accordion
+  .nvb-progress__item--active
+  .nvb-progress__marker {
+  box-shadow: none;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-accordion .nvb-progress__item--completed {
+  border-color: color-mix(
+    in oklab,
+    var(--nvb-color-success-500) 28%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+}
+
+.nvb-progress__item-content {
+  padding: 12px 16px;
+}
+
+/* Timeline inline content  aligned to body column (dot 16px + gap 14px + left-pad 12px = 42px) */
+.nvb-progress--timeline .nvb-progress__item-content {
+  padding: 4px 12px 24px 42px;
+}
+
+/* ── VARIANT: SIDE PANEL ──────────────────────────────────────────────── */
+
+.nvb-progress--stepper.nvb-progress--variant-side {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  /* Horizontal stepper centres its steps, but once the list turns into a rail
+     that same rule became the cross axis and shrank every step to the width of
+     its own text, so the active highlight only covered the label. */
+  align-items: stretch;
+  overflow-x: visible;
+  /* Steps sat edge to edge and read as one block; the connector below reaches
+     across this gap so the line still runs unbroken. */
+  --nvb-progress-side-gap: 6px;
+  gap: var(--nvb-progress-side-gap);
+  border-right: 1px solid var(--nvb-color-neutral-200);
+  padding-right: 16px;
+  min-width: 180px;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-side > .nvb-progress__item {
+  flex: 0 0 auto;
+  width: 100%;
+  align-items: flex-start;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-side .nvb-progress__trigger {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 8px 8px;
+  gap: 10px;
+  border: 0;
+  border-radius: var(--nvb-radius-md);
+  width: 100%;
+  transition: background-color 0.16s ease;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-side .nvb-progress__trigger:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--nvb-color-neutral-100) 80%, transparent);
+}
+
+.nvb-progress--stepper.nvb-progress--variant-side .nvb-progress__body {
+  align-items: flex-start;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-side .nvb-progress__label {
+  text-align: left;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-side .nvb-progress__value {
+  text-align: left;
+}
+
+/* Vertical connector for side variant */
+.nvb-progress--stepper.nvb-progress--variant-side .nvb-progress__connector {
+  /* Positioned relative to <li> since trigger is static */
+  /* left = trigger-pad(8) + half-marker(16) - half-line(1) = 23px */
+  /* top  = trigger-pad(8) + marker-height(32) + gap(4) = 44px */
+  position: absolute;
+  left: 23px;
+  top: 44px;
+  /* Reaches into the gap between steps, otherwise the line breaks at every
+     step boundary. */
+  bottom: calc(-1 * var(--nvb-progress-side-gap));
+  width: 2px;
+  height: auto;
+  background: var(--nvb-color-neutral-200);
+  pointer-events: none;
+  z-index: 0;
+  border-radius: var(--nvb-radius-full);
+}
+
+.nvb-progress--stepper.nvb-progress--variant-side
+  .nvb-progress__item--active
+  .nvb-progress__trigger {
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-primary-500) 8%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  border-radius: var(--nvb-radius-md);
+}
+
+.nvb-progress--stepper.nvb-progress--variant-side
+  .nvb-progress__item--active
+  .nvb-progress__marker {
+  box-shadow: none;
+}
+
+.nvb-progress--stepper.nvb-progress--variant-side
+  .nvb-progress__item--completed
+  .nvb-progress__connector {
+  background: color-mix(in oklab, var(--nvb-color-primary-500) 50%, var(--nvb-color-neutral-200));
+}
+
+.nvb-progress-shell--side .nvb-progress__content {
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-radius-lg);
+  background: var(--nvb-color-neutral-000);
+  align-self: stretch;
+}
+
+/* ── CONTENT AREA ─────────────────────────────────────────────────────── */
+
+/* Same inset as the tabs element's panel: without it the dropped rows sat on the
+   content border, which showed up in preview where the builder chrome is gone. */
+.nvb-progress__content {
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-radius-md);
+  background: var(--nvb-color-neutral-000);
+  padding: 10px 12px 12px;
+}
+
+/* The empty-state placeholder carries its own margin, so it needs no inset. */
+.nvb-progress__content--empty {
+  padding: 0;
+}
+
+/* ── SR-ONLY ──────────────────────────────────────────────────────────── */
+
+.nvb-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── LOADING / SKELETON ───────────────────────────────────────────────── */
+
+.nvb-progress__item--loading {
+  pointer-events: none;
+}
+
+.nvb-progress__trigger--loading {
+  cursor: wait;
+}
+
+.nvb-progress__marker--loading {
+  border-color: var(--nvb-color-neutral-200);
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--nvb-color-neutral-100) 86%, var(--nvb-color-neutral-000)) 25%,
+    var(--nvb-color-neutral-200) 50%,
+    color-mix(in oklab, var(--nvb-color-neutral-100) 86%, var(--nvb-color-neutral-000)) 75%
+  );
+  background-size: 200% 100%;
+  animation: nvb-progress-shimmer 1.35s ease-in-out infinite;
+}
+
+.nvb-progress__loading-line {
+  display: block;
+  width: min(140px, 100%);
+  height: 10px;
+  border-radius: var(--nvb-radius-full);
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--nvb-color-neutral-100) 86%, var(--nvb-color-neutral-000)) 25%,
+    var(--nvb-color-neutral-200) 50%,
+    color-mix(in oklab, var(--nvb-color-neutral-100) 86%, var(--nvb-color-neutral-000)) 75%
+  );
+  background-size: 200% 100%;
+  animation: nvb-progress-shimmer 1.35s ease-in-out infinite;
+}
+
+.nvb-progress__loading-line--label {
+  height: 12px;
+  width: min(100px, 80%);
+}
+
+.nvb-progress__loading-line--value {
+  width: min(70px, 60%);
+}
+
+.nvb-progress__loading-line--wide {
+  width: min(520px, 100%);
+}
+
+.nvb-progress__content-loading {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+
+@keyframes nvb-progress-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* ── BUILDER PLACEHOLDER ──────────────────────────────────────────────── */
+
+.nvb-progress__placeholder {
+  position: relative;
+  min-height: 120px;
+  border: 1px dashed var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-radius-lg);
+  margin: 10px;
+  background: var(--nvb-color-neutral-050);
+  color: var(--nvb-color-neutral-600);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.nvb-progress__placeholder span {
+  font-size: 30px;
+}
+
+.nvb-progress__placeholder p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.nvb-progress__placeholder--overlay {
+  background: var(--nvb-color-primary-050);
+}
+
+.nvb-progress__drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+
+/* ── DESCRIPTION (no content rows, no template, just text value) ─────── */
+
+.nvb-progress__description {
+  color: var(--nvb-color-neutral-600);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 12px;
+}
+
+/* ── EMPTY STATE ──────────────────────────────────────────────────────── */
+
+.nvb-progress__empty {
+  color: var(--nvb-color-neutral-500);
+  font-size: 12px;
+  padding: 12px;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-radius-lg);
+  background: var(--nvb-color-neutral-000);
+}

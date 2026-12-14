@@ -1,0 +1,17 @@
+const sa = window.__sa; await wait(1500);
+const shown = (n) => visible(q('nvb-element-' + n));
+const pick = async (v) => { await click(q('nvb-select-trigger-country')); await click(q('nvb-country-option-' + v)); await wait(900); };
+await t('standalone', 'renders controls with test ids', () => ok(q('nvb-select-trigger-country') && q('nvb-text-input-vat') && q('nvb-button-trigger-save')));
+await t('standalone', 'controls styled (40px height)', () => ok(Math.round(q('nvb-select-trigger-country').getBoundingClientRect().height) === 40, q('nvb-select-trigger-country').getBoundingClientRect().height));
+await t('standalone', 'visibleIf false at start (country empty) -> hidden', () => ok(!shown('vat') && !shown('vat2'), [shown('vat'), shown('vat2')]));
+await t('standalone', 'pick LT -> visibleIf true -> shown', async () => { await pick('LT'); return ok(shown('vat') && shown('vat2'), [shown('vat'), shown('vat2')]); });
+await t('standalone', '[(data)] updated, no internal keys', () => ok(sa.form().country === 'LT' && !Object.keys(sa.form()).some(k => k.startsWith('__')), sa.form()));
+await t('standalone', '(valueChange) name/value/previousValue', () => { const c = sa.changes.at(-1); return ok(c?.name === 'country' && c?.value === 'LT', S(c)); });
+await t('standalone', 'pick LV -> hidden again', async () => { await pick('LV'); return ok(!shown('vat') && !shown('vat2')); });
+await t('standalone', 'typing updates [(data)]', async () => { await click(q('nvb-text-input-nm')); await typeText('Ada'); await key('Tab', 9); await wait(400); return ok(sa.form().nm === 'Ada', sa.form()); });
+await t('standalone', 'form.set pushes into text', async () => { sa.form.set({ ...sa.form(), nm: 'Pushed' }); await wait(800); return ok(q('nvb-text-input-nm')?.value === 'Pushed', q('nvb-text-input-nm')?.value); });
+await t('standalone', 'form.set pushes into select + logic', async () => { sa.form.set({ ...sa.form(), country: 'LT' }); await wait(900); return ok(/Lithuania/.test(q('nvb-select-trigger-country')?.textContent) && shown('vat'), [q('nvb-select-trigger-country')?.textContent.trim(), shown('vat')]); });
+await t('standalone', 'provider expression function in scope', () => ok(Math.abs(Number(sa.form().gross ?? q('nvb-text-input-gross')?.value) - 121) < 0.01, [sa.form().gross, q('nvb-text-input-gross')?.value]));
+await t('standalone', '(action) with actionCode', async () => { await click(q('nvb-button-trigger-save')); await wait(400); const a = sa.actions.at(-1); return ok(a?.actionCode === 'saveInvoice' && a?.trigger === 'click', S(a && { actionCode: a.actionCode, trigger: a.trigger })); });
+await t('standalone', '<nvb-icon> renders provider icon', () => ok(!!document.querySelector('nvb-icon #acmeLogoCircle'), document.querySelector('nvb-icon')?.innerHTML.slice(0, 120)));
+return report();

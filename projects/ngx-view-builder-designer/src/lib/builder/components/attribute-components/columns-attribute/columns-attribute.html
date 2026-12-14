@@ -1,0 +1,70 @@
+<ul class="nvb-column-list" cdkDropList (cdkDropListDropped)="onDrop($event)">
+  @for (column of columns(); track column.name; let i = $index) {
+    <li class="nvb-column-list__item" cdkDrag>
+      <ng-template cdkDragPreview [matchSize]="true">
+        <div class="nvb-column-list__item nvb-column-list__item--preview">
+          <div class="nvb-column-list__item-drag-indikator nvb-icon-button nvb-icon-button--drag">
+            <nvb-icon name="drag_indicator"></nvb-icon>
+          </div>
+          <div class="nvb-column-list__preview-cell nvb-column-list__preview-cell--label">
+            {{ column.label || 'Column ' + (i + 1) }}
+          </div>
+          <div class="nvb-column-list__preview-cell nvb-column-list__preview-cell--type">
+            {{ column.type || 'text' }}
+          </div>
+          <div class="nvb-column-list__item-delete-button nvb-icon-button nvb-icon-button--danger">
+            <nvb-icon name="delete"></nvb-icon>
+          </div>
+        </div>
+      </ng-template>
+      <ng-template cdkDragPlaceholder>
+        <div class="nvb-column-list__drag-placeholder"></div>
+      </ng-template>
+
+      <button [attr.data-testid]="tid('move', i)"
+        type="button"
+        class="nvb-column-list__item-drag-indikator nvb-icon-button nvb-icon-button--drag"
+        cdkDragHandle
+        [attr.aria-label]="('dynamicTable.col.move' | uiT: 'Move column') + ' ' + (i + 1)"
+      >
+        <nvb-icon name="drag_indicator"></nvb-icon>
+      </button>
+
+      <input [attr.data-testid]="tid('col-label', i)"
+        type="text"
+        class="nvb-control__attribute-input nvb-column-list__item-label"
+        [(ngModel)]="column.label"
+        (ngModelChange)="onLabelChange(column)"
+        [spellcheck]="false"
+        [attr.aria-label]="('dynamicTable.col.label' | uiT: 'Column label') + ' ' + (i + 1)"
+      />
+
+      <nvb-select [testId]="tid('type', i)"
+        class="nvb-control__attribute-input nvb-column-list__item-types"
+        [(ngModel)]="column.type"
+        (ngModelChange)="onTypeChange(column)"
+        [attr.aria-label]="('dynamicTable.col.type' | uiT: 'Column type') + ' ' + (i + 1)"
+      >
+        @for (typeOption of availableColumnTypes; track typeOption.value) {
+          <option [value]="typeOption.value">
+            {{ typeOption.labelKey | uiT: typeOption.fallbackLabel }}
+          </option>
+        }
+      </nvb-select>
+
+      <button [attr.data-testid]="tid('remove', i)"
+        type="button"
+        class="nvb-column-list__item-delete-button nvb-icon-button nvb-icon-button--danger"
+        [attr.aria-label]="('dynamicTable.col.remove' | uiT: 'Remove column') + ' ' + (i + 1)"
+        (click)="remove(column)"
+      >
+        <nvb-icon name="delete"></nvb-icon>
+      </button>
+    </li>
+  }
+</ul>
+
+<button [attr.data-testid]="tid('add-row-button')" type="button" class="nvb-control__add-row-button" (click)="addColumn()">
+  <nvb-icon name="add_circle"></nvb-icon>
+  {{ 'dynamicTable.col.add' | uiT: 'Add' }}
+</button>

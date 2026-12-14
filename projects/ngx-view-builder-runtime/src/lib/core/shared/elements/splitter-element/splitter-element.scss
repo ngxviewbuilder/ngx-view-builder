@@ -1,0 +1,125 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.nvb-splitter {
+  width: 100%;
+  min-height: 180px;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-radius-md);
+  background: var(--nvb-color-neutral-000);
+  overflow: hidden;
+}
+
+.nvb-splitter--horizontal {
+  display: flex;
+  flex-direction: row;
+}
+
+.nvb-splitter--vertical {
+  display: flex;
+  flex-direction: column;
+  min-height: 260px;
+}
+
+.nvb-splitter__panel {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--nvb-color-neutral-000);
+  overflow: visible;
+}
+
+.nvb-splitter__panel-header {
+  border-bottom: 1px solid var(--nvb-color-neutral-200);
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nvb-color-neutral-600);
+  background: var(--nvb-color-neutral-050);
+}
+
+/* Same inset the tabs and stepper panels use: without it the dropped rows sit on
+   the panel border, which shows up in preview where the builder chrome is gone. */
+.nvb-splitter__panel-content {
+  flex: 1;
+  min-height: 0;
+  overflow: visible;
+  padding: 10px 12px 12px;
+}
+
+/* The empty-state placeholder carries its own margin, so it needs no inset. */
+.nvb-splitter__panel-content--empty {
+  padding: 0;
+}
+
+.nvb-splitter__placeholder {
+  position: relative;
+  min-height: 120px;
+  margin: 10px;
+  border: 1px dashed var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--nvb-color-neutral-600);
+  background: var(--nvb-color-neutral-050);
+}
+
+.nvb-splitter__placeholder span {
+  font-size: 30px;
+}
+
+.nvb-splitter__placeholder p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.nvb-splitter__placeholder--overlay {
+  background: var(--nvb-color-primary-050);
+}
+
+.nvb-splitter__drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+
+.nvb-splitter__handle {
+  flex: 0 0 auto;
+  position: relative;
+  background: var(--nvb-color-neutral-100);
+  transition: background-color 0.12s ease;
+}
+
+.nvb-splitter--horizontal .nvb-splitter__handle {
+  cursor: col-resize;
+  border-left: 1px solid var(--nvb-color-neutral-200);
+  border-right: 1px solid var(--nvb-color-neutral-200);
+}
+
+.nvb-splitter--vertical .nvb-splitter__handle {
+  cursor: row-resize;
+  border-top: 1px solid var(--nvb-color-neutral-200);
+  border-bottom: 1px solid var(--nvb-color-neutral-200);
+}
+
+.nvb-splitter__handle:hover {
+  background: var(--nvb-color-neutral-200);
+}
+
+.nvb-splitter__handle--disabled {
+  cursor: default !important;
+}
+
+.nvb-splitter__empty {
+  padding: 14px 12px;
+  font-size: 12px;
+  color: var(--nvb-color-neutral-500);
+}

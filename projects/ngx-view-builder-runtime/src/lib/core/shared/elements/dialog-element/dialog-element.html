@@ -1,0 +1,175 @@
+@if (!isEditor() && headerTemplateCss()) {
+  <nvb-style-outlet
+    [cssText]="headerTemplateCss()"
+    [renderInPlace]="true"
+    [styleKey]="styleOutletKey()"
+  ></nvb-style-outlet>
+}
+
+@if (isEditor()) {
+  <section class="nvb-dialog-editor" [attr.data-testid]="tid('editor-root')">
+    @if (shouldRenderTriggerButton()) {
+      <div [class]="triggerContainerClass()">
+        <button
+          type="button"
+          [class]="triggerButtonClass()"
+          [ngStyle]="triggerButtonStyle()"
+          (click)="onEditorTriggerPreviewClick($event)"
+          tabindex="-1"
+          [attr.data-testid]="tid('editor-trigger')"
+          [attr.aria-label]="triggerText() || ('dialog.trigger.open' | uiT: 'Open dialog')"
+          [attr.title]="triggerText() || ('dialog.trigger.open' | uiT: 'Open dialog')"
+        >
+          @if (hasTriggerIcon()) {
+            <span class="nvb-dialog-trigger__icon material-symbols-outlined">{{
+              triggerIcon()
+            }}</span>
+          }
+          @if (showTriggerText()) {
+            <span class="nvb-dialog-trigger__text">
+              @if (triggerText()) {
+                {{ triggerText() | dynamicText: model() }}
+              } @else {
+                {{ 'dialog.trigger.open' | uiT: 'Open dialog' }}
+              }
+            </span>
+          }
+        </button>
+      </div>
+    }
+
+    <panel-element class="nvb-dialog-editor__panel" [model]="$any(model())" [column]="column()">
+      @if (rowsTemplate(); as templateRef) {
+        <ng-container
+          *ngTemplateOutlet="templateRef; context: buildRowsTemplateContext()"
+        ></ng-container>
+      }
+    </panel-element>
+  </section>
+} @else {
+  @if (shouldRenderTriggerButton()) {
+    <div [class]="triggerContainerClass()">
+      <button
+        type="button"
+        [class]="triggerButtonClass()"
+        [disabled]="isInteractionLocked()"
+        [ngStyle]="triggerButtonStyle()"
+        (click)="onOpenClick($event)"
+        [attr.data-testid]="tid('trigger')"
+        [attr.aria-label]="triggerText() || ('dialog.trigger.open' | uiT: 'Open dialog')"
+        [attr.title]="triggerText() || ('dialog.trigger.open' | uiT: 'Open dialog')"
+      >
+        @if (hasTriggerIcon()) {
+          <span class="nvb-dialog-trigger__icon material-symbols-outlined">{{
+            triggerIcon()
+          }}</span>
+        }
+        @if (showTriggerText()) {
+          <span class="nvb-dialog-trigger__text">
+            @if (triggerText()) {
+              {{ triggerText() | dynamicText: model() }}
+            } @else {
+              {{ 'dialog.trigger.open' | uiT: 'Open dialog' }}
+            }
+          </span>
+        }
+      </button>
+    </div>
+  }
+
+  @if (shouldRenderRuntimeDialog()) {
+    <div class="nvb-dialog" [ngClass]="shellClass()" [attr.data-testid]="tid('root')">
+      <div
+        class="nvb-dialog__backdrop"
+        (click)="onBackdropClick()"
+        [attr.data-testid]="tid('backdrop')"
+      ></div>
+
+      <section
+        class="nvb-dialog__window"
+        [ngStyle]="dialogStyle()"
+        [attr.data-testid]="tid('window')"
+        role="dialog"
+        tabindex="-1"
+        [attr.aria-modal]="
+          currentMode() === 'modal' || currentMode() === 'fullscreen' ? 'true' : null
+        "
+        [attr.aria-labelledby]="dialogTitleId()"
+        [attr.aria-label]="dialogTitleId() ? null : dialogFallbackLabel()"
+        [attr.aria-describedby]="dialogDescriptionId()"
+      >
+        @if (hasHeaderContent()) {
+          <header class="nvb-dialog__header">
+            <div class="nvb-dialog__heading">
+              @if (model()?.label) {
+                <div class="nvb-dialog__title" [id]="dialogTitleDomId()">
+                  {{ $safeNavigationMigration(model()?.label) | dynamicText: model() }}
+                </div>
+              }
+              @if (model()?.description) {
+                <p [id]="dialogDescriptionDomId()">
+                  {{ $safeNavigationMigration(model()?.description) | dynamicText: model() }}
+                </p>
+              }
+              @if (headerTemplateHtml()) {
+                <div [attr.data-testid]="tid('header-template')"
+                  class="nvb-dialog__header-template"
+                  [attr.data-nvb-template-scope]="templateScopeId"
+                  [innerHTML]="headerTemplateHtml() | nvbTemplateHtml"
+                  (click)="onHeaderTemplateClick($event)"
+                ></div>
+              }
+            </div>
+
+            <div class="nvb-dialog__header-actions">
+              @if (model()?.allowFullscreenToggle) {
+                <button [attr.data-testid]="tid('exit-fullscreen')"
+                  type="button"
+                  class="nvb-dialog__close"
+                  (click)="onToggleFullscreenClick($event)"
+                  [title]="
+                    currentMode() === 'fullscreen'
+                      ? ('dialog.exitFullscreen' | uiT: 'Exit fullscreen')
+                      : ('dialog.enterFullscreen' | uiT: 'Open fullscreen')
+                  "
+                  [attr.aria-label]="
+                    currentMode() === 'fullscreen'
+                      ? ('dialog.exitFullscreen' | uiT: 'Exit fullscreen')
+                      : ('dialog.enterFullscreen' | uiT: 'Open fullscreen')
+                  "
+                >
+                  <span class="material-symbols-outlined">{{
+                    currentMode() === 'fullscreen' ? 'fullscreen_exit' : 'fullscreen'
+                  }}</span>
+                </button>
+              }
+
+              @if (model()?.showCloseButton) {
+                <button
+                  type="button"
+                  class="nvb-dialog__close"
+                  (click)="onCloseClick($event)"
+                  [attr.data-testid]="tid('close')"
+                  [title]="'dialog.close' | uiT: 'Close dialog'"
+                  [attr.aria-label]="'dialog.close' | uiT: 'Close dialog'"
+                >
+                  <span class="material-symbols-outlined">close</span>
+                </button>
+              }
+            </div>
+          </header>
+        }
+
+        <div class="nvb-dialog__body" [attr.data-testid]="tid('body')">
+          @if (hasContentRows()) {
+            @if (rowsTemplate(); as templateRef) {
+              <ng-container
+                *ngTemplateOutlet="templateRef; context: buildRowsTemplateContext()"
+              ></ng-container>
+            }
+          }
+        </div>
+      </section>
+    </div>
+  }
+}

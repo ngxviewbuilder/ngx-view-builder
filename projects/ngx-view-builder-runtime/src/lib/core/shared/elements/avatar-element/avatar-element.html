@@ -1,0 +1,28 @@
+<element-wrapper [model]="model()">
+  @let avatarSrc = model().src | dynamicText: model();
+  @let avatarName = model().nameText | dynamicText: model();
+
+  <div class="nvb-avatar-wrap" [attr.data-testid]="tid('root')">
+    <button [attr.data-testid]="tid('avatar')"
+      type="button"
+      class="nvb-avatar"
+      [ngStyle]="avatarStyle()"
+      (click)="onAvatarClick(avatarSrc, $event)"
+    >
+      @if (avatarSrc) {
+        <img [src]="avatarSrc" [alt]="avatarName" />
+      } @else {
+        <span>{{ initials() }}</span>
+      }
+    </button>
+  </div>
+
+  @if (previewOpen()) {
+    <div [attr.data-testid]="tid('close-preview')" class="nvb-avatar-preview" (click)="closePreview()">
+      <button [attr.data-testid]="tid('close')" type="button" class="nvb-avatar-preview__close" (click)="closePreview($event)">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+      <img [src]="previewSrc()" [alt]="avatarName" />
+    </div>
+  }
+</element-wrapper>

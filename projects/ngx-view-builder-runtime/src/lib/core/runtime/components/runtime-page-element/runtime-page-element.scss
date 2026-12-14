@@ -1,0 +1,68 @@
+.nvb-page {
+  /* The --nvb-page-* hooks let a render mode (canvas) drop the card without its own copy. */
+  padding: var(--nvb-page-padding, 10px);
+  margin-bottom: var(--nvb-page-margin-bottom, 25px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--nvb-page-gap, 5px);
+  border-radius: var(--nvb-page-radius, var(--nvb-radius-md));
+  position: relative;
+  border: 1px solid transparent;
+
+  &__header {
+    display: var(--nvb-page-header-display, block);
+  }
+
+  &__header-title {
+    color: var(--nvb-color-neutral-600);
+  }
+
+  &__header-description {
+    color: color-mix(
+      in oklab,
+      var(--nvb-color-neutral-600) 84%,
+      var(--nvb-color-surface-mix-target, white)
+    );
+    font-size: var(--nvb-text-md);
+  }
+
+  &__content {
+    display: flex;
+    flex-wrap: wrap;
+    z-index: 1;
+    padding: var(--nvb-page-content-padding, 3px);
+  }
+}
+
+.nvb-page-backgraund {
+  background-color: var(
+    --nvb-page-surface,
+    color-mix(in oklab, var(--nvb-color-neutral-000) 86%, var(--nvb-color-neutral-050))
+  );
+  border: 1px solid
+    var(
+      --nvb-page-border-color,
+      color-mix(in oklab, var(--nvb-color-neutral-300) 78%, var(--nvb-color-surface-mix-target, white))
+    );
+}
+
+.nvb-empty-page {
+  background-color: var(--nvb-color-neutral-050);
+  padding: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid var(--nvb-color-neutral-200);
+
+  &__icon {
+    font-size: 60px;
+    color: var(--nvb-color-neutral-600);
+  }
+
+  &__text {
+    color: var(--nvb-color-neutral-600);
+    font-size: var(--nvb-text-md);
+  }
+}

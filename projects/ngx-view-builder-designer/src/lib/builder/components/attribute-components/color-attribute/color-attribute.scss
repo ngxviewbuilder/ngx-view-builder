@@ -1,0 +1,14 @@
+.nvb-color-row {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  gap: 6px;
+}
+
+.nvb-color-picker {
+  width: 100%;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-radius-sm);
+  background: var(--nvb-color-neutral-000);
+}

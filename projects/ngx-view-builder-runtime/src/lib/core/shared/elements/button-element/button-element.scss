@@ -1,0 +1,306 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.nvb-button-shell {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+}
+
+.nvb-button-shell--compact {
+  width: auto;
+}
+
+.nvb-button {
+  /* The icon follows the button size unless iconSize sets one; the square of an icon-only
+     button grows with a larger icon so it never touches the edge. */
+  --nvb-button-icon-size-default: 18px;
+  --nvb-button-box: var(--nvb-control-height, 40px);
+  width: 100%;
+  min-height: var(--nvb-control-height, 40px);
+  border-radius: var(--nvb-input-radius, var(--nvb-radius-sm));
+  border: var(--nvb-input-border-width, 1px) solid transparent;
+  font-size: var(--nvb-control-font-size, 14px);
+  font-weight: 600;
+  padding: 0 var(--nvb-control-padding-x, 12px);
+  line-height: 20px;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: none;
+}
+
+.nvb-button:focus-visible {
+  outline: none;
+  box-shadow: var(
+    --nvb-focus-ring,
+    0 0 0 1px var(--nvb-color-neutral-000),
+    0 0 0 3px color-mix(in oklab, var(--nvb-color-primary-400) 55%, transparent)
+  );
+}
+
+.nvb-button--tone-primary {
+  --nvb-button-tone-color: var(--nvb-color-primary-600);
+  --nvb-button-tone-border: var(--nvb-color-primary-600);
+  --nvb-button-tone-text: var(--nvb-color-primary-700);
+  --nvb-button-tone-surface: var(--nvb-color-primary-050);
+  --nvb-button-tone-contrast: var(--nvb-color-neutral-000);
+}
+
+.nvb-button--tone-neutral {
+  --nvb-button-tone-color: var(--nvb-color-neutral-700);
+  --nvb-button-tone-border: var(--nvb-color-neutral-300);
+  --nvb-button-tone-text: var(--nvb-color-neutral-700);
+  --nvb-button-tone-surface: var(--nvb-color-neutral-100);
+  --nvb-button-tone-contrast: var(--nvb-color-neutral-000);
+}
+
+.nvb-button--tone-success {
+  --nvb-button-tone-color: var(--nvb-color-success-500);
+  --nvb-button-tone-border: var(--nvb-color-success-300);
+  --nvb-button-tone-text: var(--nvb-color-success-700);
+  --nvb-button-tone-surface: var(--nvb-color-success-050);
+  --nvb-button-tone-contrast: var(--nvb-color-neutral-000);
+}
+
+.nvb-button--tone-info {
+  --nvb-button-tone-color: var(--nvb-color-info-500);
+  --nvb-button-tone-border: var(--nvb-color-info-300);
+  --nvb-button-tone-text: var(--nvb-color-info-700);
+  --nvb-button-tone-surface: var(--nvb-color-info-050);
+  --nvb-button-tone-contrast: var(--nvb-color-neutral-000);
+}
+
+.nvb-button--tone-warning {
+  --nvb-button-tone-color: var(--nvb-color-warning-500);
+  --nvb-button-tone-border: var(--nvb-color-warning-300);
+  --nvb-button-tone-text: var(--nvb-color-warning-800);
+  --nvb-button-tone-surface: var(--nvb-color-warning-050);
+  --nvb-button-tone-contrast: var(--nvb-color-neutral-950);
+}
+
+.nvb-button--tone-risk {
+  --nvb-button-tone-color: var(--nvb-color-risk-500);
+  --nvb-button-tone-border: var(--nvb-color-risk-300);
+  --nvb-button-tone-text: var(--nvb-color-risk-700);
+  --nvb-button-tone-surface: var(--nvb-color-risk-050);
+  --nvb-button-tone-contrast: var(--nvb-color-neutral-000);
+}
+
+.nvb-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.nvb-button--solid {
+  background-color: var(--nvb-button-color, var(--nvb-button-tone-color, var(--nvb-color-primary-500)));
+  border-color: var(--nvb-button-color, var(--nvb-button-tone-color, var(--nvb-color-primary-500)));
+  // Not --nvb-button-text-color: components.css sets that on .nvb-root for the neutral
+  // toolbar buttons (dark text on white), and a solid fill inherited it, so a primary
+  // button came out dark on dark. A solid button reads its own textColor, then its tone.
+  color: var(--nvb-button-own-text-color, var(--nvb-button-tone-contrast, var(--nvb-color-neutral-000)));
+}
+
+.nvb-button--solid:hover:not(:disabled) {
+  background-color: color-mix(
+    in oklab,
+    var(--nvb-button-color, var(--nvb-button-tone-color, var(--nvb-color-primary-600))) 90%,
+    var(--nvb-color-neutral-950)
+  );
+  border-color: color-mix(
+    in oklab,
+    var(--nvb-button-color, var(--nvb-button-tone-color, var(--nvb-color-primary-600))) 90%,
+    var(--nvb-color-neutral-950)
+  );
+}
+
+.nvb-button--outline {
+  background-color: var(--nvb-color-neutral-000);
+  border-color: var(
+    --nvb-button-color,
+    var(--nvb-button-tone-border, var(--nvb-button-tone-color, var(--nvb-color-primary-500)))
+  );
+  color: var(
+    --nvb-button-text-color,
+    var(--nvb-button-color, var(--nvb-button-tone-text, var(--nvb-color-primary-700)))
+  );
+}
+
+.nvb-button--outline:hover:not(:disabled) {
+  background-color: color-mix(
+    in oklab,
+    var(--nvb-button-tone-surface) 70%,
+    var(--nvb-color-neutral-000)
+  );
+}
+
+.nvb-button--text {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(
+    --nvb-button-text-color,
+    var(--nvb-button-color, var(--nvb-button-tone-text, var(--nvb-color-primary-700)))
+  );
+}
+
+.nvb-button--text:hover:not(:disabled) {
+  background-color: color-mix(
+    in oklab,
+    var(--nvb-button-tone-surface) 68%,
+    var(--nvb-color-neutral-000)
+  );
+}
+
+.nvb-button__icon {
+  font-size: var(--nvb-button-icon-size, var(--nvb-button-icon-size-default));
+  line-height: 1;
+  flex: 0 0 auto;
+  color: var(--nvb-button-icon-color, currentColor);
+}
+
+.nvb-button__content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.nvb-button__text {
+  white-space: nowrap;
+}
+
+.nvb-button__badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--nvb-radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.nvb-button__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: nvb-button-spin 0.7s linear infinite;
+}
+
+.nvb-button--icon-right {
+  flex-direction: row-reverse;
+}
+
+.nvb-button--icon-top {
+  flex-direction: column;
+}
+
+.nvb-button--icon-bottom {
+  flex-direction: column-reverse;
+}
+
+.nvb-button--size-small {
+  --nvb-button-icon-size-default: 16px;
+  --nvb-button-box: var(--nvb-control-height-sm, 32px);
+  min-height: var(--nvb-control-height-sm, 32px);
+  padding: 0 max(calc(var(--nvb-control-padding-x, 12px) - 2px), 8px);
+  font-size: 13px;
+}
+
+
+.nvb-button--size-large {
+  --nvb-button-icon-size-default: 20px;
+  --nvb-button-box: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+
+.nvb-button--icon-only {
+  --nvb-button-square: max(
+    var(--nvb-button-box),
+    calc(var(--nvb-button-icon-size, var(--nvb-button-icon-size-default)) + 16px)
+  );
+  width: var(--nvb-button-square);
+  min-width: var(--nvb-button-square);
+  min-height: var(--nvb-button-square);
+  padding: 0;
+  justify-content: center;
+}
+
+.nvb-button-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--nvb-floating-overlay-z-index, 2147483000);
+  min-width: 180px;
+  padding: 6px;
+  border-radius: var(--nvb-menu-radius, var(--nvb-input-radius, var(--nvb-radius-md)));
+  border: 1px solid var(--nvb-color-neutral-200, #d6dbe1);
+  background: var(--nvb-color-neutral-000, #ffffff);
+  box-shadow: var(--nvb-shadow-8);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nvb-button-menu--top {
+  transform: translateY(calc(-100% - 6px));
+}
+
+.nvb-button-menu__item {
+  width: 100%;
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--nvb-radius-sm);
+  background: transparent;
+  color: var(--nvb-color-neutral-800, #1f2937);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nvb-button-menu__item:hover {
+  background: var(--nvb-color-neutral-100, #f3f4f6);
+}
+
+.nvb-button-menu__icon {
+  flex: 0 0 auto;
+}
+
+.nvb-button--solid .nvb-button__badge {
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-button-color, var(--nvb-button-tone-color, var(--nvb-color-primary-500)));
+}
+
+.nvb-button--outline .nvb-button__badge,
+.nvb-button--text .nvb-button__badge {
+  background: var(--nvb-button-color, var(--nvb-button-tone-color, var(--nvb-color-primary-500)));
+  color: var(--nvb-color-neutral-000);
+}
+
+@keyframes nvb-button-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}

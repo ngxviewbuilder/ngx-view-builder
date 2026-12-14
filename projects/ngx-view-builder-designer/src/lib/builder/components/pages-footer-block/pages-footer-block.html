@@ -1,0 +1,73 @@
+<div class="nvb-pages-strip" data-testid="pages-footer-root">
+  <ol
+    class="nvb-pages-strip__list"
+    data-testid="pages-footer-list"
+    [attr.aria-label]="'pages.list' | uiT: 'Pages'"
+    (dragover)="onListDragOver($event)"
+    (drop)="onListDrop($event)"
+  >
+    @for (page of pages(); track page.name; let i = $index) {
+      <li
+        class="nvb-page-card"
+        draggable="true"
+        (click)="onPageClick(page)"
+        (dragstart)="onPageDragStart(i, $event)"
+        (dragover)="onPageDragOver(i, $event)"
+        (dragleave)="onPageDragLeave(i, $event)"
+        (drop)="onPageDrop(i, $event)"
+        (dragend)="onPageDragEnd()"
+        [class.nvb-page-card--dragging]="dragPageIndex() === i"
+        [class.nvb-page-card--insert-before]="showInsertLine(i)"
+        [class.nvb-page-card--insert-after]="$last && showInsertLine(i + 1)"
+        [class.nvb-page-card--active]="isActivePage(page)"
+        [class.nvb-page-card--flash]="isFlashingPage(page)"
+        [attr.data-testid]="'pages-footer-row-' + i"
+      >
+        <!-- The card itself is a list item: the page opens from this button, which a click
+             anywhere on the card reaches too, and the copy and delete buttons sit beside it
+             instead of inside another control. -->
+        <button
+          type="button"
+          class="nvb-page-card__select"
+          [attr.aria-current]="isActivePage(page) ? 'page' : null"
+          [attr.data-testid]="'pages-footer-open-' + i"
+        >
+          <span class="nvb-page-card__index">{{ i + 1 }}</span>
+          <span class="nvb-page-card__text">
+            <span class="nvb-page-card__title" [title]="getPageLabel(page, i)">{{ getPageLabel(page, i) }}</span>
+            <span class="nvb-page-card__meta">
+              {{ elementCount(page) }}
+              {{ elementCount(page) === 1 ? ('pages.element' | uiT: 'element') : ('pages.elements' | uiT: 'elements') }}
+              <span class="nvb-page-card__code">{{ page.name }}</span>
+            </span>
+          </span>
+        </button>
+        <span class="nvb-page-card__actions">
+          <button
+            type="button"
+            class="nvb-page-card__button"
+            (click)="$event.stopPropagation(); duplicatePage(page.name)"
+            [attr.aria-label]="('builder.duplicatePage' | uiT: 'Duplicate page') + ' ' + getPageLabel(page, i)"
+            [title]="'builder.duplicatePage' | uiT: 'Duplicate page'"
+            [attr.data-testid]="'pages-footer-duplicate-' + i"
+          >
+            <nvb-icon name="content_copy"></nvb-icon>
+          </button>
+          <button
+            type="button"
+            class="nvb-page-card__button nvb-page-card__button--danger"
+            (click)="$event.stopPropagation(); deletePage(page.name)"
+            [attr.aria-label]="('builder.deletePage' | uiT: 'Delete page') + ' ' + getPageLabel(page, i)"
+            [title]="'builder.deletePage' | uiT: 'Delete page'"
+            [attr.data-testid]="'pages-footer-delete-' + i"
+          >
+            <nvb-icon name="delete"></nvb-icon>
+          </button>
+        </span>
+      </li>
+    }
+  </ol>
+  @if (pages().length === 0) {
+    <p class="nvb-pages-strip__empty">{{ 'pages.emptyHint' | uiT: 'No pages yet. Add one with New page above.' }}</p>
+  }
+</div>

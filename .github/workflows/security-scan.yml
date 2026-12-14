@@ -1,0 +1,46 @@
+name: Security scan
+
+# Known-vulnerable or malicious dependencies fail the build before they ship
+# (security review 2026-12-14). Runs on every push and pull request, and weekly.
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      # Production dependencies of what is published or deployed must be clean.
+      - name: npm audit (MCP server, production)
+        working-directory: projects/ngx-view-builder-mcp
+        run: npm audit --package-lock-only --omit=dev --audit-level=high
+
+      # The workspace's own dependencies are build tooling; High and above still block.
+      - name: npm audit (workspace)
+        run: npm audit --package-lock-only --audit-level=high
+
+      # OSV also reports MAL- advisories (known malicious packages), which npm audit does not.
+      - name: OSV-Scanner
+        run: |
+          curl -sSLf -o osv-scanner https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
+          chmod +x osv-scanner
+          ./osv-scanner scan source -r --all-packages --format table . || true
+          ./osv-scanner scan source -r --all-packages --format json --output osv.json . >/dev/null 2>&1 || true
+          node -e '
+            const r = require("./osv.json");
+            const mal = [];
+            for (const res of r.results || []) for (const p of res.packages || []) for (const v of p.vulnerabilities || [])
+              if ([v.id, ...(v.aliases || [])].some((id) => id.startsWith("MAL-"))) mal.push(`${p.package.name}@${p.package.version} ${v.id}`);
+            if (mal.length) { console.error("Malicious packages:\n" + mal.join("\n")); process.exit(1); }
+          '

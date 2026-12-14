@@ -1,0 +1,75 @@
+<div class="nvb-layers" (mouseleave)="hover(null)">
+  <div class="nvb-layers__search-panel">
+    <builder-search-input
+      [value]="query()"
+      [placeholder]="'layers.search' | uiT: 'Search elements on canvas'"
+      [ariaLabel]="'layers.search' | uiT: 'Search elements on canvas'"
+      [clearAriaLabel]="'common.clear' | uiT: 'Clear search'"
+      testId="layers-search"
+      (valueChanged)="query.set($event)"
+      (cleared)="query.set('')"
+    />
+  </div>
+  <div class="nvb-layers__body">
+  <div class="nvb-layers__summary">
+    @if (query().trim()) {
+      {{ matchCount() }} {{ 'layers.of' | uiT: 'of' }} {{ elementCount() }}
+      {{ 'layers.elements' | uiT: 'elements' }}
+    } @else {
+      {{ elementCount() }} {{ 'layers.elements' | uiT: 'elements' }}
+    }
+  </div>
+  @if (rows().length === 0) {
+    <p class="nvb-layers__empty">
+      @if (query().trim()) {
+        {{ 'layers.noMatch' | uiT: 'No element matches that name.' }}
+      } @else {
+        {{ 'layers.empty' | uiT: 'Nothing on the canvas yet.' }}
+      }
+    </p>
+  } @else {
+    <ul class="nvb-layers__list" role="tree" [attr.aria-label]="'layers.title' | uiT: 'Layers'">
+      @for (row of rows(); track row.node.key; let tidIndex1 = $index) {
+        @let node = row.node;
+        <li
+          class="nvb-layers__row"
+          role="treeitem"
+          [attr.aria-level]="node.depth + 1"
+          [attr.aria-expanded]="node.children.length ? row.expanded : null"
+          [attr.aria-selected]="isSelected(node)"
+          [class.nvb-layers__row--page]="node.depth === 0"
+          [class.nvb-layers__row--selected]="isSelected(node)"
+          [class.nvb-layers__row--dimmed]="query().trim() && node.depth > 0 && !isMatch(node)"
+          [style.--nvb-layer-depth]="node.depth"
+          [attr.data-testid]="'layers-row-' + node.key"
+          (mouseenter)="hover(node.depth === 0 ? null : node)"
+        >
+          @if (node.children.length) {
+            <button [attr.data-testid]="tid('collapse', tidIndex1)"
+              type="button"
+              class="nvb-layers__toggle"
+              (click)="toggle(node, $event)"
+              [attr.aria-label]="
+                (row.expanded ? ('layers.collapse' | uiT: 'Collapse') : ('layers.expand' | uiT: 'Expand')) +
+                ' ' +
+                node.label
+              "
+            >
+              <nvb-icon [name]="row.expanded ? 'expand_more' : 'chevron_right'"></nvb-icon>
+            </button>
+          } @else {
+            <span class="nvb-layers__toggle nvb-layers__toggle--empty" aria-hidden="true"></span>
+          }
+          <button [attr.data-testid]="tid('item', tidIndex1)" type="button" class="nvb-layers__item" (click)="select(node)" [title]="node.name">
+            <nvb-icon class="nvb-layers__icon" [name]="node.icon" [svg]="node.iconSvg || null"></nvb-icon>
+            <span class="nvb-layers__label">{{ node.label }}</span>
+            @if (node.depth > 0 && node.label !== node.name) {
+              <span class="nvb-layers__name">{{ node.name }}</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  </div>
+</div>

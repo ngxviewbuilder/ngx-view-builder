@@ -1,0 +1,310 @@
+@layer fpUtilities {
+  .nvb-root .nvb-hidden {
+    display: none !important;
+  }
+
+  .nvb-root .nvb-flex-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .nvb-root .nvb-flex-left {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+  }
+  .nvb-root .nvb-flex-right {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .nvb-root .nvb-bg-primary-50 {
+    background-color: var(--nvb-color-primary-050);
+  }
+  .nvb-root .nvb-bg-primary-100 {
+    background-color: var(--nvb-color-primary-100);
+  }
+  .nvb-root .nvb-bg-primary-200 {
+    background-color: var(--nvb-color-primary-200);
+  }
+  .nvb-root .nvb-bg-primary-300 {
+    background-color: var(--nvb-color-primary-300);
+  }
+  .nvb-root .nvb-bg-primary-400 {
+    background-color: var(--nvb-color-primary-400);
+  }
+  .nvb-root .nvb-bg-primary-500 {
+    background-color: var(--nvb-color-primary-500);
+  }
+  .nvb-root .nvb-bg-primary-600 {
+    background-color: var(--nvb-color-primary-600);
+  }
+  .nvb-root .nvb-bg-primary-700 {
+    background-color: var(--nvb-color-primary-700);
+  }
+  .nvb-root .nvb-bg-primary-800 {
+    background-color: var(--nvb-color-primary-800);
+  }
+  .nvb-root .nvb-bg-primary-900 {
+    background-color: var(--nvb-color-primary-900);
+  }
+  .nvb-root .nvb-bg-primary-950 {
+    background-color: var(--nvb-color-primary-950);
+  }
+
+  .nvb-root .nvb-bg-neutral-000 {
+    background-color: var(--nvb-color-neutral-000);
+  }
+  .nvb-root .nvb-bg-neutral-050 {
+    background-color: var(--nvb-color-neutral-050);
+  }
+  .nvb-root .nvb-bg-neutral-100 {
+    background-color: var(--nvb-color-neutral-100);
+  }
+  .nvb-root .nvb-bg-neutral-200 {
+    background-color: var(--nvb-color-neutral-200);
+  }
+  .nvb-root .nvb-bg-neutral-300 {
+    background-color: var(--nvb-color-neutral-300);
+  }
+  .nvb-root .nvb-bg-neutral-400 {
+    background-color: var(--nvb-color-neutral-400);
+  }
+  .nvb-root .nvb-bg-neutral-500 {
+    background-color: var(--nvb-color-neutral-500);
+  }
+  .nvb-root .nvb-bg-neutral-600 {
+    background-color: var(--nvb-color-neutral-600);
+  }
+  .nvb-root .nvb-bg-neutral-700 {
+    background-color: var(--nvb-color-neutral-700);
+  }
+  .nvb-root .nvb-bg-neutral-800 {
+    background-color: var(--nvb-color-neutral-800);
+  }
+  .nvb-root .nvb-bg-neutral-900 {
+    background-color: var(--nvb-color-neutral-900);
+  }
+  .nvb-root .nvb-bg-neutral-950 {
+    background-color: var(--nvb-color-neutral-950);
+  }
+
+  .nvb-root .nvb-bg-risk-50 {
+    background-color: var(--nvb-color-risk-050);
+  }
+  .nvb-root .nvb-bg-risk-100 {
+    background-color: var(--nvb-color-risk-100);
+  }
+  .nvb-root .nvb-bg-risk-200 {
+    background-color: var(--nvb-color-risk-200);
+  }
+  .nvb-root .nvb-bg-risk-300 {
+    background-color: var(--nvb-color-risk-300);
+  }
+  .nvb-root .nvb-bg-risk-400 {
+    background-color: var(--nvb-color-risk-400);
+  }
+  .nvb-root .nvb-bg-risk-500 {
+    background-color: var(--nvb-color-risk-500);
+  }
+  .nvb-root .nvb-bg-risk-600 {
+    background-color: var(--nvb-color-risk-600);
+  }
+  .nvb-root .nvb-bg-risk-700 {
+    background-color: var(--nvb-color-risk-700);
+  }
+  .nvb-root .nvb-bg-risk-800 {
+    background-color: var(--nvb-color-risk-800);
+  }
+  .nvb-root .nvb-bg-risk-900 {
+    background-color: var(--nvb-color-risk-900);
+  }
+  .nvb-root .nvb-bg-risk-950 {
+    background-color: var(--nvb-color-risk-950);
+  }
+
+  .nvb-root .nvb-bg-warning-50 {
+    background-color: var(--nvb-color-warning-050);
+  }
+  .nvb-root .nvb-bg-warning-100 {
+    background-color: var(--nvb-color-warning-100);
+  }
+  .nvb-root .nvb-bg-warning-200 {
+    background-color: var(--nvb-color-warning-200);
+  }
+  .nvb-root .nvb-bg-warning-300 {
+    background-color: var(--nvb-color-warning-300);
+  }
+  .nvb-root .nvb-bg-warning-400 {
+    background-color: var(--nvb-color-warning-400);
+  }
+  .nvb-root .nvb-bg-warning-500 {
+    background-color: var(--nvb-color-warning-500);
+  }
+  .nvb-root .nvb-bg-warning-600 {
+    background-color: var(--nvb-color-warning-600);
+  }
+  .nvb-root .nvb-bg-warning-700 {
+    background-color: var(--nvb-color-warning-700);
+  }
+  .nvb-root .nvb-bg-warning-800 {
+    background-color: var(--nvb-color-warning-800);
+  }
+  .nvb-root .nvb-bg-warning-900 {
+    background-color: var(--nvb-color-warning-900);
+  }
+  .nvb-root .nvb-bg-warning-950 {
+    background-color: var(--nvb-color-warning-950);
+  }
+
+  .nvb-root .nvb-bg-success-50 {
+    background-color: var(--nvb-color-success-050);
+  }
+  .nvb-root .nvb-bg-success-100 {
+    background-color: var(--nvb-color-success-100);
+  }
+  .nvb-root .nvb-bg-success-200 {
+    background-color: var(--nvb-color-success-200);
+  }
+  .nvb-root .nvb-bg-success-300 {
+    background-color: var(--nvb-color-success-300);
+  }
+  .nvb-root .nvb-bg-success-400 {
+    background-color: var(--nvb-color-success-400);
+  }
+  .nvb-root .nvb-bg-success-500 {
+    background-color: var(--nvb-color-success-500);
+  }
+  .nvb-root .nvb-bg-success-600 {
+    background-color: var(--nvb-color-success-600);
+  }
+  .nvb-root .nvb-bg-success-700 {
+    background-color: var(--nvb-color-success-700);
+  }
+  .nvb-root .nvb-bg-success-800 {
+    background-color: var(--nvb-color-success-800);
+  }
+  .nvb-root .nvb-bg-success-900 {
+    background-color: var(--nvb-color-success-900);
+  }
+  .nvb-root .nvb-bg-success-950 {
+    background-color: var(--nvb-color-success-950);
+  }
+
+  .nvb-root .nvb-bg-info-50 {
+    background-color: var(--nvb-color-info-050);
+  }
+  .nvb-root .nvb-bg-info-100 {
+    background-color: var(--nvb-color-info-100);
+  }
+  .nvb-root .nvb-bg-info-200 {
+    background-color: var(--nvb-color-info-200);
+  }
+  .nvb-root .nvb-bg-info-300 {
+    background-color: var(--nvb-color-info-300);
+  }
+  .nvb-root .nvb-bg-info-400 {
+    background-color: var(--nvb-color-info-400);
+  }
+  .nvb-root .nvb-bg-info-500 {
+    background-color: var(--nvb-color-info-500);
+  }
+  .nvb-root .nvb-bg-info-600 {
+    background-color: var(--nvb-color-info-600);
+  }
+  .nvb-root .nvb-bg-info-700 {
+    background-color: var(--nvb-color-info-700);
+  }
+  .nvb-root .nvb-bg-info-800 {
+    background-color: var(--nvb-color-info-800);
+  }
+  .nvb-root .nvb-bg-info-900 {
+    background-color: var(--nvb-color-info-900);
+  }
+  .nvb-root .nvb-bg-info-950 {
+    background-color: var(--nvb-color-info-950);
+  }
+
+  .nvb-root .nvb-bg-text-000 {
+    background-color: var(--nvb-color-text-000);
+  }
+  .nvb-root .nvb-bg-text-050 {
+    background-color: var(--nvb-color-text-050);
+  }
+  .nvb-root .nvb-bg-text-100 {
+    background-color: var(--nvb-color-text-100);
+  }
+  .nvb-root .nvb-bg-text-200 {
+    background-color: var(--nvb-color-text-200);
+  }
+  .nvb-root .nvb-bg-text-300 {
+    background-color: var(--nvb-color-text-300);
+  }
+  .nvb-root .nvb-bg-text-400 {
+    background-color: var(--nvb-color-text-400);
+  }
+  .nvb-root .nvb-bg-text-500 {
+    background-color: var(--nvb-color-text-500);
+  }
+  .nvb-root .nvb-bg-text-600 {
+    background-color: var(--nvb-color-text-600);
+  }
+  .nvb-root .nvb-bg-text-700 {
+    background-color: var(--nvb-color-text-700);
+  }
+  .nvb-root .nvb-bg-text-800 {
+    background-color: var(--nvb-color-text-800);
+  }
+  .nvb-root .nvb-bg-text-900 {
+    background-color: var(--nvb-color-text-900);
+  }
+  .nvb-root .nvb-bg-text-950 {
+    background-color: var(--nvb-color-text-950);
+  }
+
+  .nvb-root .nvb-text-neutral-0 {
+    color: var(--nvb-color-neutral-000);
+  }
+
+  .nvb-root .nvb-text-neutral-50 {
+    color: var(--nvb-color-neutral-050);
+  }
+  .nvb-root .nvb-text-neutral-100 {
+    color: var(--nvb-color-neutral-100);
+  }
+  .nvb-root .nvb-text-neutral-200 {
+    color: var(--nvb-color-neutral-200);
+  }
+  .nvb-root .nvb-text-neutral-300 {
+    color: var(--nvb-color-neutral-300);
+  }
+  .nvb-root .nvb-text-neutral-400 {
+    color: var(--nvb-color-neutral-400);
+  }
+  .nvb-root .nvb-text-neutral-500 {
+    color: var(--nvb-color-neutral-500);
+  }
+  .nvb-root .nvb-text-neutral-600 {
+    color: var(--nvb-color-neutral-600);
+  }
+  .nvb-root .nvb-text-neutral-700 {
+    color: var(--nvb-color-neutral-700);
+  }
+  .nvb-root .nvb-text-neutral-800 {
+    color: var(--nvb-color-neutral-800);
+  }
+  .nvb-root .nvb-text-neutral-900 {
+    color: var(--nvb-color-neutral-900);
+  }
+  .nvb-root .nvb-text-neutral-950 {
+    color: var(--nvb-color-neutral-950);
+  }
+
+  .nvb-root .nvb-p-2 {
+    padding: var(--nvb-space-2);
+  }
+  .nvb-root .nvb-p-3 {
+    padding: var(--nvb-space-3);
+  }
+}

@@ -1,0 +1,72 @@
+<div class="nvb-splitter" [ngClass]="orientationClass()" #container [attr.data-testid]="tid('root')">
+  @for (
+    panel of visiblePanels();
+    track resolvePanelIdentity(panel, $index);
+    let panelIndex = $index
+  ) {
+    <section
+      class="nvb-splitter__panel"
+      [ngStyle]="panelStyle(panel, panelIndex)"
+      [attr.data-testid]="tid('panel', resolvePanelIdentity(panel, panelIndex))"
+    >
+      @if (model().showPanelHeaders) {
+        <header
+          class="nvb-splitter__panel-header"
+          [attr.data-testid]="tid('panel-header', resolvePanelIdentity(panel, panelIndex))"
+        >
+          {{ resolvePanelLabel(panel, panelIndex) | dynamicText: model() }}
+        </header>
+      }
+
+      <div
+        class="nvb-splitter__panel-content"
+        [class.nvb-splitter__panel-content--empty]="!hasPanelRows(panel, panelIndex)"
+        [attr.data-testid]="tid('panel-content', resolvePanelIdentity(panel, panelIndex))"
+      >
+        @if (hasPanelRows(panel, panelIndex)) {
+          @if (rowsTemplate(); as templateRef) {
+            <ng-container
+              *ngTemplateOutlet="templateRef; context: buildRowsTemplateContext(panel, panelIndex)"
+            ></ng-container>
+          }
+        } @else if (isEditor()) {
+          <div
+            class="nvb-splitter__placeholder"
+            [class.nvb-splitter__placeholder--overlay]="
+              hoveredPanelKey() === resolvePanelIdentity(panel, panelIndex)
+            "
+            [attr.data-testid]="tid('empty-builder', resolvePanelIdentity(panel, panelIndex))"
+          >
+            <span class="material-symbols-outlined">note_stack_add</span>
+            <p>{{ 'splitter.emptyBuilder' | uiT: 'Drop content into splitter panel' }}</p>
+
+            @if (dropOverlay()) {
+              <div
+                class="nvb-splitter__drop-overlay"
+                (dragover)="onPanelDragOver(panel, panelIndex, $event)"
+                (dragleave)="onPanelDragLeave(panel, panelIndex, $event)"
+                (drop)="onPanelDrop(panel, panelIndex, $event)"
+              ></div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    @if (panelIndex < visiblePanels().length - 1) {
+      <div
+        class="nvb-splitter__handle"
+        [ngStyle]="handleStyle()"
+        [class.nvb-splitter__handle--disabled]="
+          isEditor() ? false : model().allowResize === false || model().disabled || model().readOnly
+        "
+        (mousedown)="startResize(panelIndex, $event)"
+        [attr.data-testid]="tid('handle', panelIndex)"
+      ></div>
+    }
+  } @empty {
+    <div class="nvb-splitter__empty">
+      {{ 'splitter.noPanels' | uiT: 'No panels configured' }}
+    </div>
+  }
+</div>

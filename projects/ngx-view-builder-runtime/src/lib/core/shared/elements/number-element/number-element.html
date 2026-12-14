@@ -1,0 +1,29 @@
+<element-wrapper [model]="model()" #fieldWrapper="elementWrapper">
+  <div class="nvb-number-input">
+    <input
+      [id]="fieldWrapper.controlId()"
+      [type]="getInputType()"
+      [attr.inputmode]="getInputMode()"
+      [attr.min]="getInputType() === 'number' ? (model()['min'] ?? null) : null"
+      [attr.max]="getInputType() === 'number' ? (model()['max'] ?? null) : null"
+      [attr.step]="getInputType() === 'number' ? (model()['step'] ?? null) : null"
+      [placeholder]="model().placeholder ? (model().placeholder | dynamicText: model()) : ''"
+      [disabled]="model().disabled"
+      [readOnly]="model().readOnly"
+      [ngClass]="useCompactStyle() ? 'nvb-control__column-input' : 'nvb-control__text-input'"
+      [style.text-align]="resolveInputTextAlign()"
+      [attr.aria-describedby]="fieldWrapper.describedByIds()"
+      [attr.aria-errormessage]="fieldWrapper.isInvalid() ? fieldWrapper.errorId() : null"
+      [attr.aria-invalid]="fieldWrapper.isInvalid() ? 'true' : null"
+      [attr.aria-required]="model().required ? 'true' : null"
+      [attr.data-testid]="tid('input')"
+      (keydown)="onKeyDown($event)"
+      (paste)="onPaste($event)"
+      (input)="onInput($event)"
+      (change)="onChange($event)"
+      (blur)="onBlur($event)"
+      (focus)="onFocus($event)"
+      [value]="getInputValue()"
+    />
+  </div>
+</element-wrapper>

@@ -1,0 +1,26 @@
+<section class="nvb-rich-text-host" dir="ltr" [attr.data-nvb-rich-text-scope]="richTextScopeId">
+  @if (renderedCss()) {
+    <nvb-style-outlet
+      [cssText]="renderedCss()"
+      [renderInPlace]="true"
+      [styleKey]="styleOutletKey()"
+    ></nvb-style-outlet>
+  }
+
+  <nvb-rich-text-editor-core
+    [html]="displayHtml()"
+    [htmlCss]="effectiveCss()"
+    [readOnly]="readOnly()"
+    [showToolbar]="showToolbar()"
+    [emitOnInput]="emitOnInput()"
+    [placeholder]="placeholder()"
+    [minimalViewer]="minimalViewer()"
+    [showWordCount]="showWordCount()"
+    [enabledTools]="enabledTools()"
+    [testId]="testId()"
+    (htmlChange)="onCoreHtmlChange($event)"
+    (htmlCssChange)="onCoreHtmlCssChange($event)"
+    (editorFocus)="editorFocus.emit()"
+    (editorBlur)="onCoreBlur($event)"
+  ></nvb-rich-text-editor-core>
+</section>

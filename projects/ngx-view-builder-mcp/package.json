@@ -1,0 +1,51 @@
+{
+  "name": "ngx-view-builder-mcp",
+  "version": "0.9.0",
+  "description": "MCP server that lets an AI client drive a live NGX View Builder session",
+  "keywords": [
+    "mcp",
+    "ngx-view-builder",
+    "angular",
+    "form-builder",
+    "ai"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "ngx-view-builder-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "smoke": "node scripts/smoke.mjs",
+    "smoke:docs": "node scripts/docs-smoke.mjs",
+    "smoke:conversation": "node scripts/conversation-smoke.mjs",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "smoke:demo": "node scripts/demo-budget-smoke.mjs",
+    "smoke:assist": "node scripts/assist-smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.20.2",
+    "express": "^5.1.0",
+    "ws": "^8.18.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.15.3",
+    "@types/ws": "^8.18.1",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3"
+  }
+}

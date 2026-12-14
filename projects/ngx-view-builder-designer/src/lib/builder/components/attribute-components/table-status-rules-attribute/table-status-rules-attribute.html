@@ -1,0 +1,86 @@
+﻿<div class="nvb-status-rule-list">
+  @for (rule of rules(); track rule.id; let i = $index) {
+    <article class="nvb-status-rule-item">
+      <header class="nvb-status-rule-item__header">
+        <strong>#{{ i + 1 }}</strong>
+        <button [attr.data-testid]="tid('remove-rule', i)"
+          type="button"
+          class="nvb-status-rule-item__remove nvb-icon-button nvb-icon-button--danger"
+          [attr.aria-label]="('table.status.removeRule' | uiT: 'Remove rule') + ' ' + (i + 1)"
+          (click)="removeRule(i)"
+        >
+          <nvb-icon name="delete"></nvb-icon>
+        </button>
+      </header>
+
+      <div class="nvb-status-rule-item__grid">
+        <label>
+          {{ 'table.status.condition' | uiT: 'Condition' }}
+          <input [attr.data-testid]="tid('condition', i)"
+            type="text"
+            class="nvb-control__attribute-input"
+            [(ngModel)]="rule.condition"
+            [spellcheck]="false"
+            placeholder="{row.status} == 'Y'"
+            (ngModelChange)="onRuleChanged()"
+          />
+        </label>
+
+        <label>
+          {{ 'table.status.label' | uiT: 'Label' }}
+          <input [attr.data-testid]="tid('attribute-input', i)"
+            type="text"
+            class="nvb-control__attribute-input"
+            [(ngModel)]="rule.label"
+            [spellcheck]="false"
+            [placeholder]="'statusRules.labelPlaceholder' | uiT: 'Active'"
+            (ngModelChange)="onRuleChanged()"
+          />
+        </label>
+
+        <label class="nvb-status-rule-item__full">
+          {{ 'table.status.tone' | uiT: 'Tone' }}
+          <nvb-select [testId]="tid('tone', i)"
+            class="nvb-control__attribute-input"
+            [(ngModel)]="rule.tone"
+            (ngModelChange)="onRuleChanged()"
+          >
+            <option value="neutral">{{ 'table.status.tone.neutral' | uiT: 'Neutral' }}</option>
+            <option value="info">{{ 'table.status.tone.info' | uiT: 'Info' }}</option>
+            <option value="success">{{ 'table.status.tone.success' | uiT: 'Success' }}</option>
+            <option value="warning">{{ 'table.status.tone.warning' | uiT: 'Warning' }}</option>
+            <option value="risk">{{ 'table.status.tone.risk' | uiT: 'Risk' }}</option>
+            <option value="primary">{{ 'table.status.tone.primary' | uiT: 'Primary' }}</option>
+          </nvb-select>
+        </label>
+
+        <label>
+          {{ 'table.status.icon' | uiT: 'Icon (optional)' }}
+          <input [attr.data-testid]="tid('icon', i)"
+            type="text"
+            class="nvb-control__attribute-input"
+            [(ngModel)]="rule.icon"
+            [spellcheck]="false"
+            placeholder="check_circle"
+            (ngModelChange)="onRuleChanged()"
+          />
+        </label>
+
+        <label class="nvb-status-rule-item__full nvb-status-rule-item__check">
+          <input [attr.data-testid]="tid('rounded', i)"
+            type="checkbox"
+            class="nvb-control__checkbox-input"
+            [(ngModel)]="rule.rounded"
+            (ngModelChange)="onRuleChanged()"
+          />
+          {{ 'table.status.rounded' | uiT: 'Rounded badge' }}
+        </label>
+      </div>
+    </article>
+  }
+</div>
+
+<button [attr.data-testid]="tid('add-row-button')" type="button" class="nvb-control__add-row-button" (click)="addRule()">
+  <nvb-icon name="add_circle"></nvb-icon>
+  {{ 'table.status.addRule' | uiT: 'Add rule' }}
+</button>

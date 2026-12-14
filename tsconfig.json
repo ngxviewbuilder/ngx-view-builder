@@ -1,0 +1,50 @@
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "ignoreDeprecations": "6.0",
+    "baseUrl": ".",
+    "paths": {
+      "@ngxviewbuilder/runtime": ["./dist/ngxviewbuilder/runtime"],
+      "@ngxviewbuilder/designer": ["./dist/ngxviewbuilder/designer"],
+      "@ngxviewbuilder/plugin-templates": ["./dist/ngxviewbuilder/plugin-templates"],
+      "@ngxviewbuilder/plugin-logic-map": ["./dist/ngxviewbuilder/plugin-logic-map"],
+      "@ngxviewbuilder/plugin-openapi": ["./dist/ngxviewbuilder/plugin-openapi"],
+      "@ngxviewbuilder/plugin-docs": ["./dist/ngxviewbuilder/plugin-docs"],
+      "@ngxviewbuilder/plugin-shared": ["./dist/ngxviewbuilder/plugin-shared"],
+      "@ngxviewbuilder/runtime/*": ["./dist/ngxviewbuilder/runtime/*"],
+      "@ngxviewbuilder/designer/*": ["./dist/ngxviewbuilder/designer/*"],
+      "@ngxviewbuilder/plugin-templates/*": ["./dist/ngxviewbuilder/plugin-templates/*"]
+    },
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve"
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "typeCheckHostBindings": true,
+    "strictTemplates": true
+  },
+  "files": [],
+  "references": [
+    { "path": "./projects/dev-app/tsconfig.app.json" },
+    { "path": "./projects/ngx-view-builder-runtime/tsconfig.lib.json" },
+    { "path": "./projects/ngx-view-builder-designer/tsconfig.lib.json" },
+    { "path": "./projects/ngx-view-builder-plugin-templates/tsconfig.lib.json" },
+    { "path": "./projects/ngx-view-builder-plugin-logic-map/tsconfig.lib.json" },
+    { "path": "./projects/ngx-view-builder-plugin-openapi/tsconfig.lib.json" },
+    { "path": "./projects/ngx-view-builder-plugin-docs/tsconfig.lib.json" },
+    { "path": "./projects/ngx-view-builder-plugin-shared/tsconfig.lib.json" }
+  ]
+}

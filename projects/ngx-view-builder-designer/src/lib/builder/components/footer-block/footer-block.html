@@ -1,0 +1,132 @@
+<div class="nvb-footer-container" data-testid="footer-container">
+  <div class="nvb-tabs-bar" data-testid="footer-tabs">
+    <div class="nvb-tabs-bar__actions">
+      @if (showContextAction()) {
+        <builder-action-button
+          class="nvb-footer-action"
+          [className]="'footer-action'"
+          icon="add_circle"
+          tone="subtle"
+          size="sm"
+          [label]="getContextActionLabel() | uiT: getContextActionFallback()"
+          [ariaLabel]="getContextActionLabel() | uiT: getContextActionFallback()"
+          testId="footer-context-action"
+          (clicked)="runContextAction()"
+        />
+      }
+      @if (showVariablesRefreshAction()) {
+        <builder-action-button
+          class="nvb-footer-action"
+          [className]="'footer-action'"
+          icon="sync"
+          tone="subtle"
+          size="sm"
+          [label]="'variables.refresh' | uiT: 'Refresh'"
+          [ariaLabel]="'variables.refresh' | uiT: 'Refresh'"
+          testId="footer-variables-refresh"
+          (clicked)="refreshVariables()"
+        />
+      }
+    </div>
+
+    <div
+      class="nvb-tabs-bar__tabs"
+      role="tablist"
+      [attr.aria-label]="'footer.tabs' | uiT: 'Footer tabs'"
+    >
+      @if (showPagesTab()) {
+        <button
+          class="nvb-tab"
+          [class.nvb-active]="activeTab === 'pages'"
+          role="tab"
+          [attr.id]="resolveTabId('pages')"
+          [attr.aria-selected]="activeTab === 'pages'"
+          [attr.aria-current]="activeTab === 'pages' ? 'page' : null"
+          [attr.aria-controls]="resolvePanelId('pages')"
+          (click)="setTab('pages')"
+          data-testid="footer-tab-pages"
+        >
+          <span>{{ 'footer.pages' | uiT: 'Pages' }}</span>
+          @if (pagesCount() > 0) {
+            <span class="nvb-tab__badge">{{ pagesCount() }}</span>
+          }
+        </button>
+      }
+      @if (showDataSourcesTab()) {
+        <button
+          class="nvb-tab"
+          [class.nvb-active]="activeTab === 'datasources'"
+          role="tab"
+          [attr.id]="resolveTabId('datasources')"
+          [attr.aria-selected]="activeTab === 'datasources'"
+          [attr.aria-current]="activeTab === 'datasources' ? 'page' : null"
+          [attr.aria-controls]="resolvePanelId('datasources')"
+          (click)="setTab('datasources')"
+          data-testid="footer-tab-datasources"
+        >
+          <span>{{ 'footer.dataSources' | uiT: 'Data sources' }}</span>
+          @if (dataSourcesCount() > 0) {
+            <span class="nvb-tab__badge">{{ dataSourcesCount() }}</span>
+          }
+        </button>
+      }
+      <button
+        class="nvb-tab"
+        [class.nvb-active]="activeTab === 'variables'"
+        role="tab"
+        [attr.id]="resolveTabId('variables')"
+        [attr.aria-selected]="activeTab === 'variables'"
+        [attr.aria-current]="activeTab === 'variables' ? 'page' : null"
+        [attr.aria-controls]="resolvePanelId('variables')"
+        (click)="setTab('variables')"
+        data-testid="footer-tab-variables"
+      >
+        <span>{{ 'tab.variables' | uiT: 'Variables' }}</span>
+        @if (variablesCount() > 0) {
+          <span class="nvb-tab__badge">{{ variablesCount() }}</span>
+        }
+      </button>
+    </div>
+
+    <!-- builder-icon-button's host is display:contents, so it cannot be aligned
+         itself - this wrapper is the flex item that centres the real button. -->
+    <div class="nvb-tabs-bar__collapse">
+      <builder-icon-button
+        [icon]="collapsed() ? 'keyboard_arrow_up' : 'keyboard_arrow_down'"
+        iconSet="nvb"
+        size="sm"
+        [ariaLabel]="
+          collapsed() ? ('footer.expand' | uiT: 'Expand panel') : ('footer.collapse' | uiT: 'Collapse panel')
+        "
+        [title]="
+          collapsed() ? ('footer.expand' | uiT: 'Expand panel') : ('footer.collapse' | uiT: 'Collapse panel')
+        "
+        testId="footer-collapse-toggle"
+        (clicked)="toggleCollapsed()"
+      />
+    </div>
+  </div>
+
+  <!-- Kept in the DOM while collapsed (display:none) so the tab bodies stay
+       addressable through viewChild for the footer header actions. -->
+  <div
+    class="nvb-content-area"
+    [class.nvb-content-area--collapsed]="collapsed()"
+    role="tabpanel"
+    [attr.id]="resolveActivePanelId()"
+    [attr.aria-labelledby]="resolveActiveTabId()"
+    data-testid="footer-content"
+  >
+    @switch (activeTab) {
+      @case ('pages') {
+        <pages-footer-block />
+      }
+      @case ('datasources') {
+        <data-source />
+      }
+      @case ('variables') {
+        <variables-editor />
+      }
+    }
+  </div>
+</div>

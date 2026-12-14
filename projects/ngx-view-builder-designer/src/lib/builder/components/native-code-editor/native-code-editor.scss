@@ -1,0 +1,163 @@
+:host {
+  display: block;
+  height: 100%;
+  --nvb-editor-bg: var(--nvb-color-neutral-000);
+  --nvb-editor-text: var(--nvb-color-neutral-700);
+  --nvb-editor-border: var(--nvb-color-neutral-300);
+  --nvb-editor-gutter-bg: color-mix(
+    in oklab,
+    var(--nvb-color-neutral-100) 82%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  --nvb-editor-gutter-border: var(--nvb-color-neutral-200);
+  --nvb-editor-gutter-text: var(--nvb-color-neutral-600);
+  --nvb-editor-active-line: color-mix(
+    in oklab,
+    var(--nvb-color-primary-500) 14%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  --nvb-editor-caret: var(--nvb-color-neutral-700);
+
+  --nvb-code-token-keyword: var(--nvb-color-primary-600);
+  --nvb-code-token-string: var(--nvb-color-success-700);
+  --nvb-code-token-number: color-mix(
+    in oklab,
+    var(--nvb-color-primary-500) 70%,
+    var(--nvb-color-warning-500)
+  );
+  --nvb-code-token-comment: var(--nvb-color-neutral-600);
+  --nvb-code-token-property: var(--nvb-color-primary-700);
+  --nvb-code-token-variable: var(--nvb-color-neutral-700);
+  --nvb-code-token-tag: var(--nvb-color-risk-700);
+  --nvb-code-token-attribute: var(--nvb-color-primary-600);
+  --nvb-code-token-attribute-value: var(--nvb-color-success-700);
+  --nvb-code-token-class: var(--nvb-color-primary-600);
+}
+
+:host([data-theme='dark']) {
+  --nvb-editor-bg: var(--nvb-color-neutral-000);
+  --nvb-editor-border: color-mix(in oklab, var(--nvb-color-neutral-300) 80%, transparent);
+  --nvb-editor-gutter-border: color-mix(in oklab, var(--nvb-color-neutral-300) 76%, transparent);
+  --nvb-editor-gutter-text: #858585;
+  --nvb-editor-active-line: color-mix(
+    in oklab,
+    var(--nvb-color-neutral-100) 88%,
+    var(--nvb-color-primary-500) 12%
+  );
+  --nvb-editor-gutter-bg: color-mix(in oklab, var(--nvb-color-neutral-100) 90%, black);
+  --nvb-code-token-keyword: #569cd6;
+  --nvb-code-token-string: #ce9178;
+  --nvb-code-token-number: #b5cea8;
+  --nvb-code-token-comment: #6a9955;
+  --nvb-code-token-property: #9cdcfe;
+  --nvb-code-token-variable: #d4d4d4;
+  --nvb-code-token-tag: #569cd6;
+  --nvb-code-token-attribute: #9cdcfe;
+  --nvb-code-token-attribute-value: #ce9178;
+  --nvb-code-token-class: #4ec9b0;
+}
+
+.nvb-editor-host {
+  height: 100%;
+}
+
+:host ::ng-deep .cm-editor {
+  height: 100%;
+  background: var(--nvb-editor-bg);
+  color: var(--nvb-editor-text);
+  border: 1px solid var(--nvb-editor-border);
+  border-radius: var(--nvb-radius-md);
+}
+
+:host ::ng-deep .cm-scroller {
+  font-family: 'Consolas', 'Courier New', monospace;
+  line-height: 1.45;
+}
+
+:host ::ng-deep .cm-gutters {
+  background: var(--nvb-editor-gutter-bg) !important;
+  border-right: 1px solid var(--nvb-editor-gutter-border) !important;
+  color: var(--nvb-editor-gutter-text) !important;
+}
+
+:host ::ng-deep .cm-lineNumbers {
+  background: var(--nvb-editor-gutter-bg) !important;
+}
+
+:host ::ng-deep .cm-lineNumbers .cm-gutterElement {
+  background: var(--nvb-editor-gutter-bg) !important;
+  color: var(--nvb-editor-gutter-text) !important;
+}
+
+:host ::ng-deep .cm-gutterElement {
+  color: var(--nvb-editor-gutter-text) !important;
+}
+
+:host ::ng-deep .cm-activeLine {
+  background: var(--nvb-editor-active-line);
+}
+
+:host ::ng-deep .cm-activeLineGutter {
+  background: var(--nvb-editor-active-line) !important;
+  color: var(--nvb-editor-text) !important;
+}
+
+:host ::ng-deep .cm-content {
+  caret-color: var(--nvb-editor-caret);
+}
+
+/* Unified diff (mergeOriginal set): removed lines in red above the green lines that
+   replaced them. The merge package ships faint defaults tuned for its own light/dark
+   facet, which this editor does not use, so the colors come from the theme tokens. */
+:host {
+  --nvb-diff-added-line: color-mix(in oklab, var(--nvb-color-success-500) 13%, transparent);
+  --nvb-diff-added-text: color-mix(in oklab, var(--nvb-color-success-500) 32%, transparent);
+  --nvb-diff-removed-line: color-mix(in oklab, var(--nvb-color-risk-500) 11%, transparent);
+  --nvb-diff-removed-text: color-mix(in oklab, var(--nvb-color-risk-500) 30%, transparent);
+  --nvb-diff-added-marker: var(--nvb-color-success-500);
+  --nvb-diff-removed-marker: var(--nvb-color-risk-500);
+}
+
+:host ::ng-deep .cm-editor.cm-merge-b .cm-changedLine {
+  background: var(--nvb-diff-added-line);
+}
+
+:host ::ng-deep .cm-editor.cm-merge-b .cm-changedText {
+  background: var(--nvb-diff-added-text);
+  border-radius: 2px;
+}
+
+:host ::ng-deep .cm-editor .cm-deletedChunk {
+  background: var(--nvb-diff-removed-line);
+}
+
+:host ::ng-deep .cm-editor .cm-deletedChunk .cm-deletedText {
+  background: var(--nvb-diff-removed-text);
+  border-radius: 2px;
+}
+
+:host ::ng-deep .cm-editor .cm-changedLineGutter {
+  background: var(--nvb-diff-added-marker);
+}
+
+:host ::ng-deep .cm-editor .cm-deletedLineGutter {
+  background: var(--nvb-diff-removed-marker);
+}
+
+:host ::ng-deep .cm-editor .cm-changeGutter {
+  width: 3px;
+  padding-left: 0;
+}
+
+:host ::ng-deep .cm-editor .cm-collapsedLines {
+  padding: 4px 10px;
+  border-block: 1px solid var(--nvb-editor-gutter-border);
+  background: var(--nvb-editor-gutter-bg);
+  color: var(--nvb-editor-gutter-text);
+  font-family: var(--nvb-font-family-base, inherit);
+  font-size: 12px;
+}
+
+:host ::ng-deep .cm-editor .cm-collapsedLines:hover {
+  color: var(--nvb-color-primary-600);
+}

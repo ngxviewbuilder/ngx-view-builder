@@ -1,0 +1,32 @@
+<div class="nvb-field">
+  <div class="nvb-field__header">
+    <label for="" class="nvb-field__label">
+      <span>{{ label() }}</span>
+      @if (tooltip()) {
+        <button [attr.data-testid]="tid('tooltip')"
+          type="button"
+          class="nvb-field__tooltip"
+          [attr.aria-label]="tooltip()"
+          [attr.aria-expanded]="tooltipVisible()"
+          (mouseenter)="setTooltipVisible(true, $event)"
+          (mouseleave)="setTooltipVisible(false)"
+          (focus)="setTooltipVisible(true, $event)"
+          (blur)="setTooltipVisible(false)"
+        >
+          <span class="nvb-field__tooltip-mark" aria-hidden="true">?</span>
+          @if (tooltipVisible()) {
+            <app-tooltip [text]="tooltip()" [top]="tooltipTop()" [left]="tooltipLeft()" />
+          }
+        </button>
+      }
+    </label>
+
+    <div class="nvb-field__actions">
+      <ng-content select="[fieldHeaderActions]"></ng-content>
+    </div>
+  </div>
+
+  <div class="nvb-field__content">
+    <ng-content></ng-content>
+  </div>
+</div>

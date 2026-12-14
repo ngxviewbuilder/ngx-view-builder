@@ -1,0 +1,236 @@
+<div class="nvb-logic-list">
+  @for (key of activeKeys(); track key; let i = $index) {
+    <article
+      class="nvb-logic-item"
+      [class.nvb-logic-item--active]="hasValue(key)"
+      [attr.data-testid]="'logic-item-' + key"
+    >
+      <header class="nvb-logic-item__header">
+        <div class="nvb-logic-item__title-wrap">
+          <button
+            type="button"
+            class="nvb-logic-item__edit nvb-icon-button"
+            (click)="openExpressionEditor(key)"
+            [attr.data-testid]="'logic-edit-' + key"
+            [attr.aria-label]="'logic.edit' | uiT: 'Edit expression'"
+          >
+            <nvb-icon name="edit"></nvb-icon>
+          </button>
+          <strong>#{{ i + 1 }}</strong>
+          <span class="nvb-logic-item__title">{{ resolveLogicLabel(key) }}</span>
+        </div>
+
+        <button
+          type="button"
+          class="nvb-logic-item__remove nvb-icon-button nvb-icon-button--danger"
+          (click)="removeExpression(key)"
+          [attr.data-testid]="'logic-remove-' + key"
+          [attr.aria-label]="'logic.remove' | uiT: 'Remove expression'"
+        >
+          <nvb-icon name="delete"></nvb-icon>
+        </button>
+      </header>
+
+      <div class="nvb-logic-item__summary">
+        {{ resolveLogicSummary(key) }}
+      </div>
+      @if (resolveSyntaxError(key); as savedError) {
+        <div class="nvb-logic-item__error" role="alert" [attr.data-testid]="'logic-syntax-error-' + key">
+          {{ 'code.syntaxError' | uiT: 'This expression has a syntax error and will not run:' }}
+          {{ savedError }}
+        </div>
+      }
+    </article>
+  } @empty {
+    <small class="nvb-logic-list__empty">
+      {{ 'logic.empty' | uiT: 'No logic expressions.' }}
+    </small>
+  }
+</div>
+
+<button
+  type="button"
+  class="nvb-control__add-row-button"
+  [disabled]="!canAddExpression()"
+  (click)="addExpression()"
+  [attr.aria-label]="'logic.add' | uiT: 'Add expression'"
+  data-testid="logic-add"
+>
+  <nvb-icon name="add_circle"></nvb-icon>
+  {{ 'logic.add' | uiT: 'Add expression' }}
+</button>
+
+@if (editingOriginalKey()) {
+  <div
+    class="nvb-logic-dialog__backdrop"
+    nvbFloatingDialog="code-editor"
+    data-testid="logic-dialog-backdrop"
+  >
+    <div
+      class="nvb-logic-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="logic-dialog-title"
+      aria-describedby="logic-dialog-description"
+      [attr.aria-label]="'logic.edit' | uiT: 'Edit expression'"
+      data-testid="logic-dialog"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="nvb-logic-dialog__header">
+        <div class="nvb-logic-dialog__title-wrap">
+          <span id="logic-dialog-title" class="nvb-sr-only">{{
+            'logic.edit' | uiT: 'Edit expression'
+          }}</span>
+          <span id="logic-dialog-description" class="nvb-sr-only">{{ getEditorTitle() }}</span>
+          <strong>{{ 'logic.edit' | uiT: 'Edit expression' }}</strong>
+          <span>{{ getEditorTitle() }}</span>
+        </div>
+        @if (canAskAi()) {
+          <button
+            type="button"
+            class="nvb-logic-dialog__ai nvb-button nvb-button--neutral nvb-button--sm"
+            [class.nvb-logic-dialog__ai--active]="aiOpen()"
+            [attr.aria-pressed]="aiOpen()"
+            [attr.title]="'code.ai.buttonTitle' | uiT: 'Describe in your own words what this should do, and the AI writes the expression'"
+            (click)="toggleAi()"
+            data-testid="logic-dialog-ai-toggle"
+          >
+            <nvb-icon name="wand_stars"></nvb-icon>
+            {{ 'code.ai.button' | uiT: 'Ask AI' }}
+          </button>
+        }
+        <button
+          type="button"
+          class="nvb-logic-dialog__close nvb-icon-button nvb-icon-button--sx"
+          (click)="closeExpressionEditor()"
+          data-testid="logic-dialog-close"
+          [attr.aria-label]="'common.close' | uiT: 'Close'"
+        >
+          <nvb-icon name="close"></nvb-icon>
+        </button>
+      </div>
+
+      <div class="nvb-logic-dialog__body" [class.nvb-logic-dialog__body--ai]="aiOpen() && canAskAi()">
+        @if (aiOpen() && canAskAi()) {
+          <nvb-expression-ai-panel
+            class="nvb-logic-dialog__ai-panel"
+            [propertyKey]="editingSelectedKey()"
+            [propertyLabel]="getEditorTitle()"
+            [resultKind]="getBuilderResultKind()"
+            [draft]="editorDraft()"
+            [completions]="getCompletions()"
+            (useExpression)="useAiExpression($event)"
+          />
+        }
+
+        <label class="nvb-logic-dialog__label">
+          {{ 'logic.type' | uiT: 'Logic type' }}
+          <nvb-select
+            class="nvb-control__attribute-input"
+            [ngModel]="editingSelectedKey()"
+            (ngModelChange)="onEditorLogicTypeChange($event)"
+            data-testid="logic-dialog-type"
+          >
+            @for (option of getAvailableOptions(); track option.key) {
+              <option [value]="option.key">{{ option.label }}</option>
+            }
+          </nvb-select>
+        </label>
+
+        <div class="nvb-logic-dialog__label nvb-logic-dialog__label--editor">
+          {{ 'logic.expression' | uiT: 'Expression' }}
+          @if (canUseBuilderForSelectedKey()) {
+            <div
+              class="nvb-logic-dialog__mode-tabs"
+              role="tablist"
+              [attr.aria-label]="'logic.expression' | uiT: 'Expression'"
+            >
+              <button
+                type="button"
+                class="nvb-logic-dialog__mode-tab"
+                role="tab"
+                [class.nvb-logic-dialog__mode-tab--active]="activeEditorMode() === 'code'"
+                [attr.aria-selected]="activeEditorMode() === 'code'"
+                (click)="setEditorMode('code')"
+                data-testid="logic-dialog-code-tab"
+              >
+                {{ 'code.mode.code' | uiT: 'Code' }}
+              </button>
+              <button
+                type="button"
+                class="nvb-logic-dialog__mode-tab"
+                role="tab"
+                [class.nvb-logic-dialog__mode-tab--active]="activeEditorMode() === 'builder'"
+                [attr.aria-selected]="activeEditorMode() === 'builder'"
+                (click)="setEditorMode('builder')"
+                data-testid="logic-dialog-builder-tab"
+              >
+                {{ 'code.mode.visualBuilder' | uiT: 'Visual builder' }}
+              </button>
+            </div>
+          }
+
+          @if (activeEditorMode() === 'builder' && canUseBuilderForSelectedKey()) {
+            <div class="nvb-logic-dialog__builder" data-testid="logic-dialog-builder">
+              <nvb-expression-builder
+                [expression]="editorDraft()"
+                [resultKind]="getBuilderResultKind()"
+                [extraPaths]="getVariablePaths()"
+                [contextLabel]="getEditorTitle()"
+                (expressionChange)="onEditorValueChange($event)"
+              />
+            </div>
+          } @else {
+            <div class="nvb-logic-dialog__editor">
+              <native-code-editor
+                language="expression"
+                [value]="editorDraft()"
+                [completions]="getCompletions()"
+                (valueChange)="onEditorValueChange($event)"
+                (editorBlur)="onEditorValueChange($event)"
+                data-testid="logic-dialog-editor"
+              />
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (editorSyntaxError(); as draftError) {
+        <div class="nvb-logic-dialog__error" role="alert" data-testid="logic-dialog-syntax-error">
+          {{ 'code.syntaxError' | uiT: 'This expression has a syntax error and will not run:' }}
+          {{ draftError }}
+          @if (draftIsSentence()) {
+            <button
+              type="button"
+              class="nvb-logic-dialog__from-sentence"
+              data-testid="logic-dialog-ai-from-sentence"
+              (click)="toggleAi()"
+            >
+              <nvb-icon name="wand_stars"></nvb-icon>
+              {{ 'code.ai.fromSentence' | uiT: 'This looks like a sentence. Turn it into an expression with AI' }}
+            </button>
+          }
+        </div>
+      }
+
+      <div class="nvb-logic-dialog__footer">
+        <button
+          type="button"
+          class="nvb-button nvb-button--neutral nvb-button--sm"
+          (click)="closeExpressionEditor()"
+          data-testid="logic-dialog-cancel"
+        >
+          {{ 'common.cancel' | uiT: 'Cancel' }}
+        </button>
+        <button
+          type="button"
+          class="nvb-button nvb-button--primary nvb-button--sm"
+          (click)="saveExpressionEditor()"
+          data-testid="logic-dialog-save"
+        >
+          {{ 'common.save' | uiT: 'Save' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

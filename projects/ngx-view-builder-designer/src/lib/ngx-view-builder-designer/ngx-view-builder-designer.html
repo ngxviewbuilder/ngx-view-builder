@@ -1,0 +1,95 @@
+<div class="nvb-layout nvb-root" data-testid="builder-layout">
+  @if (!hideHeaderTabs()) {
+    <header class="nvb-layout__header" data-testid="builder-header">
+      <header-tabs
+        (tabSelected)="selectTab($event)"
+        (undoRequested)="onUndoRequested()"
+        (redoRequested)="onRedoRequested()"
+        (saveRequested)="onSaveRequested()"
+        (schemaUpgradeRequested)="onSchemaUpgradeRequested()"
+        (customActionRequested)="onCustomHeaderActionSelected($event)"
+        [tabs]="visibleHeaderTabs()"
+        [activeTab]="selectedTab()"
+        [canUndo]="historyService.canUndo()"
+        [canRedo]="historyService.canRedo()"
+        [hideSaveAction]="hideSaveAction()"
+        [structureSchemaVersion]="structureSchemaVersion()"
+        [runtimeSchemaVersion]="runtimeSchemaVersion"
+        [customActions]="headerActions()"
+      />
+    </header>
+  }
+  <main
+    class="nvb-layout__body"
+    role="tabpanel"
+    [attr.id]="resolveHeaderPanelId(selectedTab())"
+    [attr.aria-labelledby]="resolveHeaderTabId(selectedTab())"
+    data-testid="builder-body"
+    [attr.aria-busy]="previewPreparing() !== null || null"
+  >
+    @if (previewPreparing() !== null) {
+      <div class="nvb-layout__preparing" role="status" aria-live="polite" data-testid="builder-preview-preparing">
+        <span class="nvb-layout__spinner" aria-hidden="true"></span>
+        <span class="nvb-layout__preparing-title">{{ 'preview.preparing' | uiT: 'Preparing the preview' }}</span>
+        <span class="nvb-layout__preparing-meta">
+          {{ previewPreparingMeta() }}
+        </span>
+      </div>
+    }
+    @if (isLoaded()) {
+      @if (activePluginTabDefinition(); as pluginTab) {
+        @if (activeBuilderPluginTabDefinition(); as builderPluginTab) {
+          <section
+            class="nvb-layout__plugin-builder"
+            [attr.aria-label]="'builder.pluginLayout' | uiT: 'Plugin builder'"
+            data-testid="plugin-builder-layout"
+          >
+            @if (builderPluginTab.component) {
+              <div class="nvb-layout__plugin-builder-header">
+                <ng-container *ngComponentOutlet="builderPluginTab.component" />
+              </div>
+            }
+            <div class="nvb-layout__plugin-builder-body">
+              <creator [jsonStructure]="model().getJson()" />
+            </div>
+          </section>
+        } @else {
+          <section
+            class="nvb-layout__plugin-tab-shell"
+            [attr.aria-label]="pluginTab.label || 'Plugin tab'"
+            data-testid="plugin-tab-layout"
+          >
+            <ng-container *ngComponentOutlet="pluginTab.component" />
+          </section>
+        }
+      } @else {
+        @switch (selectedTab()) {
+          @case (headerTabEnum.EDITOR) {
+            <creator [jsonStructure]="model().getJson()" />
+          }
+
+          @case (headerTabEnum.PREVIEW) {
+            <preview
+              [viewportSettings]="resolvedViewportSettings()"
+              [runtimePreviewSettings]="resolvedPreviewSettings()"
+            />
+          }
+
+          @case (headerTabEnum.JSON_EDITOR) {
+            <json-editor [theme]="activeTheme()" />
+          }
+
+          @case (headerTabEnum.FORM_SETTINGS) {
+            <form-settings />
+          }
+
+          @case (headerTabEnum.TRANSLATIONS) {
+            <translations-editor />
+          }
+        }
+      }
+    }
+  </main>
+</div>
+
+<confirm-dialog />

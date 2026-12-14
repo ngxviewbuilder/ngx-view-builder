@@ -1,0 +1,52 @@
+<div class="nvb-json-editor" data-testid="json-editor-root">
+  <section class="nvb-json-editor__card">
+    <header class="nvb-json-editor__header">
+      <h3 class="nvb-json-editor__title">{{ 'json.title' | uiT: 'JSON structure' }}</h3>
+      <div class="nvb-json-editor__actions">
+        <button [attr.data-testid]="tid('format-json')"
+          type="button"
+          class="nvb-json-editor__button nvb-button nvb-button--neutral"
+          (click)="formatJson()"
+        >
+          {{ 'json.format' | uiT: 'Format' }}
+        </button>
+        <button [attr.data-testid]="tid('compare-json')"
+          type="button"
+          class="nvb-json-editor__button nvb-button nvb-button--neutral"
+          (click)="diffOpen.set(true)"
+        >
+          {{ 'json.diff.open' | uiT: 'Compare' }}
+        </button>
+        <button [attr.data-testid]="tid('apply-json')"
+          type="button"
+          class="nvb-json-editor__button nvb-button nvb-button--primary-soft"
+          (click)="applyJson()"
+        >
+          {{ 'json.apply' | uiT: 'Apply' }}
+        </button>
+      </div>
+    </header>
+
+    <div class="nvb-json-editor__content">
+      <native-code-editor
+        language="json"
+        [ariaLabel]="'json.editorLabel' | uiT: 'View JSON'"
+        [theme]="theme()"
+        [value]="json()"
+        (valueChange)="onEditorValueChange($event)"
+        (editorBlur)="onEditorValueChange($event)"
+      />
+    </div>
+
+    @if (parseError()) {
+      <p class="nvb-json-editor__error" role="alert">{{ parseError() | uiT: parseError() }}</p>
+    }
+  </section>
+
+  <nvb-json-diff-dialog
+    [open]="diffOpen()"
+    [currentJson]="json()"
+    [theme]="theme()"
+    (closed)="diffOpen.set(false)"
+  />
+</div>

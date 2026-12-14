@@ -1,0 +1,38 @@
+<element-wrapper [model]="model()" #fieldWrapper="elementWrapper">
+  <div class="nvb-text-input">
+    <input
+      [id]="fieldWrapper.controlId()"
+      type="text"
+      [placeholder]="model().placeholder ? (model().placeholder | dynamicText: model()) : ''"
+      [disabled]="model().disabled"
+      [readOnly]="model().readOnly"
+      [attr.autocomplete]="model()['autocomplete'] ?? null"
+      [attr.inputmode]="model()['inputMode'] ?? null"
+      [attr.spellcheck]="model()['spellcheck'] ?? null"
+      [attr.minlength]="model()['minlength'] ?? null"
+      [attr.maxlength]="model()['maxlength'] ?? null"
+      [attr.pattern]="model()['pattern'] ?? null"
+      [attr.aria-describedby]="
+        fieldWrapper.describedByIds(showMaxLengthCounter() ? fieldWrapper.partId('counter') : null)
+      "
+      [attr.aria-errormessage]="fieldWrapper.isInvalid() ? fieldWrapper.errorId() : null"
+      [attr.aria-invalid]="fieldWrapper.isInvalid() ? 'true' : null"
+      [attr.aria-required]="model().required ? 'true' : null"
+      [attr.data-testid]="tid('input')"
+      [class.nvb-control__text-input]="!this.useCompactStyle()"
+      [class.nvb-control__column-input]="this.useCompactStyle()"
+      [class.nvb-text-input__field--with-counter]="showMaxLengthCounter()"
+      (input)="onInput($event)"
+      (change)="onChange($event)"
+      (blur)="onBlur($event)"
+      (focus)="onFocus($event)"
+      [value]="displayValue()"
+    />
+
+    @if (showMaxLengthCounter()) {
+      <span [id]="fieldWrapper.partId('counter')" class="nvb-text-input__counter">
+        {{ currentLength() }}/{{ maxLength() }}
+      </span>
+    }
+  </div>
+</element-wrapper>

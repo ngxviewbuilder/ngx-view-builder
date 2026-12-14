@@ -1,0 +1,31 @@
+<element-wrapper [model]="model()" #fieldWrapper="elementWrapper">
+  <label
+    class="nvb-toggle-switch"
+    [class.nvb-toggle-switch--disabled]="model().disabled"
+    [class.nvb-toggle-switch--square]="model().shape === 'square'"
+  >
+    <input
+      [id]="fieldWrapper.controlId()"
+      class="nvb-toggle-switch__input"
+      type="checkbox"
+      [checked]="checked()"
+      [disabled]="model().disabled"
+      role="switch"
+      [attr.aria-describedby]="fieldWrapper.describedByIds()"
+      [attr.aria-errormessage]="fieldWrapper.isInvalid() ? fieldWrapper.errorId() : null"
+      [attr.aria-invalid]="fieldWrapper.isInvalid() ? 'true' : null"
+      [attr.aria-required]="model().required ? 'true' : null"
+      [attr.aria-checked]="checked()"
+      [attr.data-testid]="tid('root')"
+      (change)="onToggle($event)"
+      (focus)="onFocus()"
+      (blur)="onBlur()"
+    />
+    <span class="nvb-toggle-switch__track">
+      <span class="nvb-toggle-switch__thumb"></span>
+    </span>
+    @if (!this.model()?.hideLabel) {
+      <span class="nvb-toggle-switch__label">{{ currentLabel() }}</span>
+    }
+  </label>
+</element-wrapper>

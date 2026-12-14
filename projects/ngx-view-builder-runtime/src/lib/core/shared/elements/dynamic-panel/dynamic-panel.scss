@@ -1,0 +1,368 @@
+.nvb-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--nvb-card-border-color);
+  border-style: solid;
+  border-radius: var(--nvb-card-radius);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--nvb-card-bg);
+  color: var(--nvb-color-neutral-800);
+  box-shadow: var(--nvb-card-shadow);
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--nvb-color-neutral-200);
+    min-width: 0;
+    background: var(--nvb-color-neutral-000);
+  }
+
+  &__header--templated {
+    padding: 0;
+  }
+
+  &__header-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  /* Title on the left, a compact search on the right; the search drops under the title
+     when the panel is too narrow for both. */
+  &__header--with-search {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  &__header-heading {
+    margin: 0;
+    font-size: var(--nvb-text-subtitle2);
+    line-height: 22px;
+    color: var(--nvb-color-neutral-900);
+  }
+
+  &__header-description {
+    margin: 0;
+    color: color-mix(
+      in oklab,
+      var(--nvb-color-neutral-600) 86%,
+      var(--nvb-color-surface-mix-target, white)
+    );
+    font-size: var(--nvb-text-body1);
+    line-height: 20px;
+  }
+
+  &__header-template {
+    width: 100%;
+    min-width: 0;
+  }
+
+  &--focused {
+    outline: 0;
+    border-color: color-mix(in oklab, var(--nvb-color-primary-500) 54%, var(--nvb-color-neutral-300));
+    box-shadow: var(--nvb-focus-ring);
+  }
+
+  &__content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    z-index: 1;
+    padding: 0;
+    overflow: visible;
+  }
+
+  // In the builder the template rows sit right on the card, which clips with overflow
+  // hidden: the drop line for a new last row was cut in half. The inset matches a
+  // runtime item (12px 14px minus a column's 6px) and a plain panel's 10px at the bottom.
+  &__content--builder {
+    padding: 6px 8px 10px;
+  }
+
+  &__delete {
+    position: absolute;
+    right: -2px;
+    bottom: -20px;
+    background-color: var(--nvb-color-primary-500);
+    border-bottom-right-radius: var(--nvb-radius-sm);
+    border-bottom-left-radius: var(--nvb-radius-sm);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    // No padding of its own: an item's divider has to run the full width of the
+    // card, the way the header's bottom border does. The inset lives on the
+    // children that still want one.
+    padding: 0;
+  }
+}
+
+.nvb-empty-panel {
+  // Its own inset, now that the body no longer pads its children. The width takes
+  // the inset off: a full width plus side margins ran past the card's right edge,
+  // where the card's overflow cut the border off.
+  --nvb-empty-panel-inset-x: 12px;
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--nvb-empty-panel-inset-x));
+  max-width: calc(100% - 2 * var(--nvb-empty-panel-inset-x));
+  min-width: 0;
+  background-color: color-mix(in oklab, var(--nvb-color-neutral-050) 78%, var(--nvb-color-neutral-000));
+  padding: clamp(16px, 5vw, 40px);
+  display: flex;
+  position: relative;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: var(--nvb-control-radius);
+  border: 1px solid var(--nvb-color-neutral-200);
+  text-align: center;
+  margin: 10px var(--nvb-empty-panel-inset-x);
+
+  &__icon {
+    font-size: clamp(40px, 10vw, 60px);
+    color: var(--nvb-color-neutral-600);
+  }
+
+  &__text {
+    color: var(--nvb-color-neutral-600);
+    font-size: var(--nvb-text-body1);
+    line-height: 20px;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &--overlay {
+    border-color: var(--nvb-color-primary-500);
+    background-color: color-mix(in oklab, var(--nvb-color-primary-050) 68%, var(--nvb-color-neutral-000));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--nvb-color-primary-500) 42%, transparent);
+  }
+}
+
+.nvb-drop-overlay {
+  position: absolute;
+  z-index: var(--nvb-builder-z-inner-drop-overlay, 50);
+  width: 100%;
+  height: 90%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.nvb-preview {
+  width: 100%;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  min-width: 0;
+
+  &__header {
+    padding: 10px;
+    border-bottom: 1px solid var(--nvb-color-neutral-600);
+  }
+
+  &__body {
+    height: 100%;
+    display: flex;
+    justify-content: start;
+    min-height: 0;
+    overflow: auto;
+    padding-bottom: 20px;
+  }
+}
+
+:host {
+  width: 100%;
+}
+
+.nvb-view {
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.nvb-row {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  align-items: start;
+  gap: 12px;
+}
+
+.nvb-column {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 6px;
+  position: relative;
+  gap: 12px;
+
+  &--hidden {
+    display: none;
+  }
+}
+
+.nvb-control__add-row-button {
+  justify-content: start;
+}
+
+.nvb-panel-item {
+  border-bottom: 1px solid var(--nvb-color-neutral-200);
+  padding: 12px 14px;
+  // The card already draws the bottom edge - a divider under the last item
+  // would sit right on top of it.
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.nvb-panel-item:last-of-type {
+  border-bottom: 0;
+}
+
+.nvb-remove-button {
+  display: flex;
+
+  gap: 2px;
+  font-size: 14px;
+
+  color: var(--nvb-color-risk-600);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--nvb-color-risk-700);
+  }
+
+  .nvb-icon-svg {
+    font-size: 18px;
+  }
+}
+
+.nvb-delete-warapper {
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  padding-right: 5px;
+}
+
+.nvb-add-warapper {
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  // Flush with the element's left edge and spaced off the card, exactly the way
+  // the dynamic table's add button sits under its grid.
+  padding: 0;
+  margin-top: 8px;
+}
+
+.nvb-dynamic-panel-skeleton {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  padding: 14px 14px 4px;
+}
+
+.nvb-dynamic-panel-skeleton__row {
+  height: 78px;
+  border-radius: var(--nvb-control-radius);
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--nvb-color-neutral-100) 88%, var(--nvb-color-surface-mix-target, white)) 0%,
+    color-mix(in oklab, var(--nvb-color-neutral-200) 90%, var(--nvb-color-surface-mix-target, white)) 50%,
+    color-mix(in oklab, var(--nvb-color-neutral-100) 88%, var(--nvb-color-surface-mix-target, white)) 100%
+  );
+  background-size: 210% 100%;
+  animation: dynamic-panel-loading-shimmer 1.05s ease-in-out infinite;
+}
+
+@keyframes dynamic-panel-loading-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+// A row added with the Add button fades in where it lands, so it is clear what appeared.
+// Rows already there, and rows loaded with the data, do not animate.
+.nvb-row-added {
+  animation: nvb-row-added-in var(--nvb-motion-duration, 180ms) var(--nvb-motion-easing, ease-out) backwards;
+}
+
+@keyframes nvb-row-added-in {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+/* Quick search in the panel header (`showQuickSearch`). Built from the input tokens so it
+   matches the view's own text fields, a size smaller. */
+.nvb-dynamic-panel-search {
+  position: relative;
+  display: flex;
+  flex: 0 1 var(--nvb-dynamic-panel-search-width, 220px);
+  align-items: center;
+  min-width: 140px;
+  margin-left: auto;
+}
+
+.nvb-dynamic-panel-search__icon {
+  position: absolute;
+  left: 10px;
+  color: var(--nvb-input-placeholder-color, var(--nvb-color-neutral-500));
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.nvb-dynamic-panel-search__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--nvb-control-height-sm, 32px);
+  padding: 0 10px 0 32px;
+  font: inherit;
+  font-size: var(--nvb-text-sm, 13px);
+  color: var(--nvb-input-text-color, var(--nvb-color-text-900));
+  background: var(--nvb-input-bg, var(--nvb-color-neutral-000));
+  border: 1px solid var(--nvb-input-border-color, var(--nvb-color-neutral-300));
+  border-radius: var(--nvb-input-radius, var(--nvb-radius-md));
+  outline: none;
+}
+
+.nvb-dynamic-panel-search__input:focus {
+  border-color: var(--nvb-input-focus-border-color, var(--nvb-color-primary-500));
+}
+
+/* On a phone the search sits under the title anyway; there it takes the whole width. */
+@media (max-width: 480px) {
+  .nvb-dynamic-panel-search {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}

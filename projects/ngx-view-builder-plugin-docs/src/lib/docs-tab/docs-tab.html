@@ -1,0 +1,374 @@
+@let doc = model();
+<div class="dt" data-testid="docs-tab-root">
+  <!-- ── Toolbar ───────────────────────────────────────────────────────── -->
+  <header class="dt-bar">
+    <div class="dt-bar__top">
+      <div class="dt-bar__info">
+        <h2 class="dt-bar__title">{{ 'docs.title' | nvbT }}</h2>
+        <div class="dt-bar__meta">
+          <span class="dt-progress">
+            <span class="dt-progress__track" aria-hidden="true">
+              <span class="dt-progress__fill" [style.width.%]="progress()"></span>
+            </span>
+            <span data-testid="docs-progress">
+              {{ 'docs.progress' | nvbT: { documented: doc.documentedCount, total: doc.totalCount } }}
+            </span>
+          </span>
+          <span class="dt-bar__dot" aria-hidden="true">·</span>
+          <docs-save-status />
+          @if (doc.viewCode) {
+            <span class="dt-bar__dot" aria-hidden="true">·</span>
+            <span class="dt-code" [title]="'docs.viewCode.hint' | nvbT">
+              {{ 'docs.viewCode' | nvbT }} <code>{{ doc.viewCode }}</code>
+            </span>
+          }
+        </div>
+      </div>
+
+      <div class="dt-bar__actions">
+        @if (feedback(); as message) {
+          <span class="dt-feedback" [attr.data-kind]="message.kind" role="status" data-testid="docs-feedback">
+            <nvb-icon [name]="message.kind === 'ok' ? 'check' : 'error'" />
+            {{ message.text }}
+          </span>
+        }
+        <button
+          type="button"
+          class="nvb-button nvb-button--primary nvb-button--sm dt-icon-button"
+          (click)="copyForConfluence()"
+          [disabled]="doc.documentedCount === 0"
+          data-testid="docs-copy-confluence"
+        >
+          <nvb-icon name="content_copy" />
+          {{ 'docs.copyConfluence' | nvbT }}
+        </button>
+        <button type="button" class="nvb-button nvb-button--neutral nvb-button--sm" (click)="copyMarkdown()" [disabled]="doc.documentedCount === 0" data-testid="docs-copy-markdown">
+          {{ 'docs.copyMarkdown' | nvbT }}
+        </button>
+        <span class="dt-bar__divider" aria-hidden="true"></span>
+        <builder-icon-button icon="download" size="sm" [ghost]="true" [ariaLabel]="'docs.downloadHtml' | nvbT" [title]="'docs.downloadHtml' | nvbT" (clicked)="downloadHtml()" testId="docs-download-html" />
+        <builder-icon-button icon="data_object" size="sm" [ghost]="true" [ariaLabel]="'docs.downloadJson' | nvbT" [title]="'docs.downloadJson' | nvbT" (clicked)="downloadJson()" testId="docs-download-json" />
+      </div>
+    </div>
+
+    <div class="dt-bar__filters">
+      <div class="dt-search">
+        <builder-search-input
+          [value]="search()"
+          [placeholder]="'docs.search' | nvbT"
+          [ariaLabel]="'docs.search' | nvbT"
+          [clearAriaLabel]="'docs.clearSearch' | nvbT"
+          testId="docs-search"
+          (valueChanged)="search.set($event)"
+          (cleared)="search.set('')"
+        />
+      </div>
+
+      <!-- Document an element: the undocumented ones, searchable -->
+      <div class="dt-menu-anchor">
+        <button
+          type="button"
+          class="nvb-button nvb-button--neutral nvb-button--sm dt-icon-button"
+          [attr.aria-expanded]="menu() === 'add'"
+          aria-haspopup="listbox"
+          (click)="toggleMenu('add')"
+          data-testid="docs-add-element"
+        >
+          <nvb-icon name="add" />
+          {{ 'docs.addElement' | nvbT }}
+          <span class="dt-count">{{ doc.undocumented.length }}</span>
+        </button>
+        @if (menu() === 'add') {
+          <div class="dt-menu dt-menu--add" role="dialog" [attr.aria-label]="'docs.addElement' | nvbT">
+            <builder-search-input
+              class="dt-menu__search"
+              [value]="addSearch()"
+              [placeholder]="'docs.addElement.search' | nvbT"
+              [ariaLabel]="'docs.addElement.search' | nvbT"
+              [clearAriaLabel]="'docs.clearSearch' | nvbT"
+              testId="docs-add-search"
+              (valueChanged)="addSearch.set($event)"
+              (cleared)="addSearch.set('')"
+            />
+            @if (addCandidates().length === 0) {
+              <p class="dt-menu__empty">
+                @if (doc.undocumented.length === 0) {
+                  {{ 'docs.addElement.allDone' | nvbT }}
+                } @else {
+                  {{ 'docs.addElement.none' | nvbT }}
+                }
+              </p>
+            } @else {
+              <ul class="dt-menu__list" role="listbox">
+                @for (entry of addCandidates(); track entry.key) {
+                  <li role="option" aria-selected="false">
+                    <button type="button" class="dt-menu__item" (click)="addElement(entry)" [attr.data-testid]="'docs-add-option-' + entry.key">
+                      <span class="dt-menu__label">{{ entry.node.label }}</span>
+                      <span class="dt-menu__meta">
+                        <code>{{ entry.node.name }}</code> · @if (entry.node.context) {{{ entry.node.context }} · }{{ entry.node.typeLabel }}@if (entry.node.pageLabel) { · {{ entry.node.pageLabel }}}
+                      </span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </div>
+
+      <label class="dt-check dt-check--inline">
+        <input type="checkbox" [checked]="options().groupByPage" (change)="updateOptions({ groupByPage: $any($event.target).checked })" data-testid="docs-group-by-page" />
+        <span>{{ 'docs.groupByPage' | nvbT }}</span>
+      </label>
+
+      @if (docs.browserOnly) {
+        <span class="dt-local-note" [title]="'docs.browserOnly.text' | nvbT">
+          <nvb-icon [svg]="icons.cloud_off" />
+          {{ 'docs.browserOnly.title' | nvbT }}
+        </span>
+      }
+    </div>
+  </header>
+
+  <!-- ── The document ─────────────────────────────────────────────────── -->
+  <main class="dt-sheet-wrap">
+    <article class="dt-sheet" data-testid="docs-sheet">
+      <input
+        class="dt-sheet__title"
+        [value]="doc.title"
+        (change)="onTitleChange($any($event.target).value)"
+        [placeholder]="docs.viewTitle()"
+        [attr.aria-label]="'docs.titleField' | nvbT"
+        data-testid="docs-title"
+      />
+
+      <section class="dt-summary">
+        @if (editingSummary()) {
+          <nvb-rich-text-editor
+            [html]="doc.summary"
+            [enabledTools]="tools"
+            [placeholder]="'docs.summary.placeholder' | nvbT"
+            (htmlChange)="onSummaryChange($event)"
+            testId="docs-summary-editor"
+          />
+          <div class="dt-edit-actions">
+            <button type="button" class="nvb-button nvb-button--neutral nvb-button--sm" (click)="editingSummary.set(false)">
+              {{ 'docs.done' | nvbT }}
+            </button>
+          </div>
+        } @else if (doc.summary) {
+          <button type="button" class="dt-rich dt-rich--button" (click)="editingSummary.set(true)" [attr.aria-label]="'docs.summary.edit' | nvbT">
+            <div [innerHTML]="doc.summary"></div>
+          </button>
+        } @else {
+          <button type="button" class="dt-add" (click)="editingSummary.set(true)" data-testid="docs-summary-add">
+            <nvb-icon name="add" />
+            {{ 'docs.summary.add' | nvbT }}
+          </button>
+        }
+      </section>
+
+      @if (doc.sections.length === 0) {
+        <div class="dt-empty" data-testid="docs-empty">
+          <nvb-icon name="description" class="dt-empty__icon" />
+          <h3>{{ 'docs.empty.title' | nvbT }}</h3>
+          <p>
+            {{
+              'docs.empty.text' | nvbT
+            }}
+          </p>
+          @if (doc.undocumented.length > 0) {
+            <button type="button" class="nvb-button nvb-button--primary nvb-button--sm dt-icon-button dt-menu-anchor" (click)="toggleMenu('add')">
+              <nvb-icon name="add" />
+              {{ 'docs.addElement' | nvbT }}
+            </button>
+          }
+        </div>
+      } @else if (visibleSections().length === 0) {
+        <div class="dt-empty">
+          <h3>{{ 'docs.noMatch.title' | nvbT }}</h3>
+          <p>{{ 'docs.noMatch.text' | nvbT }}</p>
+          <button type="button" class="nvb-button nvb-button--neutral nvb-button--sm" (click)="search.set('')">
+            {{ 'docs.noMatch.clear' | nvbT }}
+          </button>
+        </div>
+      }
+
+      @for (section of visibleSections(); track section.name) {
+        <section class="dt-section">
+          @if (section.label) {
+            <h2 class="dt-section__title">
+              {{ section.label }}
+              <span class="dt-count">{{ section.entries.length }}</span>
+            </h2>
+          }
+
+          @for (entry of section.entries; track entry.key) {
+            <table class="dt-card" [attr.data-key]="entry.key" [attr.data-testid]="'docs-card-' + entry.key" [class.dt-card--editing]="editing() === entry.key">
+              <thead>
+                <tr>
+                  <th colspan="2" scope="colgroup">
+                    <div class="dt-card__head">
+                      <button type="button" class="dt-card__title" (click)="openInBuilder(entry)" [title]="'docs.openInBuilder' | nvbT">
+                        {{ entry.node.label }}
+                      </button>
+                      <code class="dt-card__name">{{ entry.node.name }}</code>
+                      <span class="dt-card__type">
+                        @if (entry.node.context) {
+                          <span class="dt-card__context">{{ entry.node.context }}</span> ·
+                        }
+                        {{ entry.node.typeLabel }}
+                      </span>
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="dt-card__description">
+                  <td colspan="2">
+                    @if (editing() === entry.key) {
+                      <nvb-rich-text-editor
+                        [html]="entry.description"
+                        [enabledTools]="tools"
+                        [placeholder]="'docs.panel.placeholder' | nvbT"
+                        (htmlChange)="onDescriptionChange(entry, $event)"
+                        [testId]="'docs-editor-' + entry.key"
+                      />
+                      <div class="dt-edit-actions">
+                        <span class="dt-edit-actions__hint">{{ 'docs.emptyRemoves' | nvbT }}</span>
+                        <button type="button" class="nvb-button nvb-button--neutral nvb-button--sm" (click)="finishEditing()" [attr.data-testid]="'docs-done-' + entry.key">
+                          {{ 'docs.done' | nvbT }}
+                        </button>
+                      </div>
+                    } @else {
+                      <button type="button" class="dt-rich dt-rich--button" (click)="edit(entry)" [attr.data-testid]="'docs-edit-' + entry.key" [attr.aria-label]="'docs.edit' | nvbT: { name: entry.node.label }">
+                        <div [innerHTML]="entry.description"></div>
+                      </button>
+                    }
+                  </td>
+                </tr>
+                @for (row of entry.rows; track row.id) {
+                  <tr class="dt-card__row" [attr.data-row]="row.id">
+                    <th scope="row">{{ row.label }}</th>
+                    <td>
+                      <div class="dt-card__value">
+                        <div class="dt-card__value-text">
+                          @if (row.empty) {
+                            <span class="dt-none" [title]="'docs.row.emptyHint' | nvbT">{{ 'docs.row.empty' | nvbT }}</span>
+                          } @else if (row.text !== undefined) {
+                            {{ row.text }}
+                          } @else {
+                            <ul class="dt-rules">
+                              @for (cell of row.cells; track $index) {
+                                <li [title]="cell.expression ?? ''">
+                                  @for (segment of cell.segments; track $index) {
+                                    @if (isRef(segment)) {<strong>{{ segment.label }}</strong>} @else {{{ segment.text }}}
+                                  }
+                                </li>
+                              }
+                            </ul>
+                          }
+                        </div>
+                        <builder-icon-button
+                          class="dt-card__remove"
+                          icon="close"
+                          size="sm"
+                          [ghost]="true"
+                          [ariaLabel]="'docs.row.removeNamed' | nvbT: { name: row.label }"
+                          [title]="'docs.row.remove' | nvbT"
+                          (clicked)="removeRow(entry, row.id)"
+                          [testId]="'docs-row-remove-' + entry.key + '-' + row.id"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                }
+                @if (entry.description) {
+                  <tr class="dt-card__add">
+                    <td colspan="2">
+                      <div class="dt-menu-anchor">
+                        <button
+                          type="button"
+                          class="dt-card__add-button"
+                          [attr.aria-expanded]="menu() === 'row' && rowMenuKey() === entry.key"
+                          aria-haspopup="listbox"
+                          (click)="toggleRowMenu(entry)"
+                          [disabled]="entry.options.length === 0"
+                          [title]="entry.options.length === 0 ? ('docs.row.nothingLeft' | nvbT) : ''"
+                          [attr.data-testid]="'docs-row-add-' + entry.key"
+                        >
+                          <nvb-icon name="add" />
+                          {{ 'docs.row.add' | nvbT }}
+                        </button>
+                        @if (menu() === 'row' && rowMenuKey() === entry.key) {
+                          <div class="dt-menu dt-menu--row" role="dialog" [attr.aria-label]="'docs.row.add' | nvbT">
+                            <builder-search-input
+                              class="dt-menu__search"
+                              [value]="rowSearch()"
+                              [placeholder]="'docs.row.search' | nvbT"
+                              [ariaLabel]="'docs.row.search' | nvbT"
+                              [clearAriaLabel]="'docs.clearSearch' | nvbT"
+                              [testId]="'docs-row-search-' + entry.key"
+                              (valueChanged)="rowSearch.set($event)"
+                              (cleared)="rowSearch.set('')"
+                            />
+                            <div class="dt-menu__list">
+                              @let fromLogic = rowOptions(entry, 'logic');
+                              @let fromProperties = rowOptions(entry, 'property');
+                              @if (fromLogic.length > 0) {
+                                <p class="dt-menu__title">{{ 'docs.row.fromLogic' | nvbT }}</p>
+                                @for (option of fromLogic; track option.id) {
+                                  <button type="button" class="dt-menu__item" (click)="addRow(entry, option)" [attr.data-testid]="'docs-row-option-' + entry.key + '-' + option.id">
+                                    <span class="dt-menu__label">{{ option.label }}</span>
+                                    <span class="dt-menu__meta">{{ option.preview }}</span>
+                                  </button>
+                                }
+                              }
+                              @if (fromProperties.length > 0) {
+                                <p class="dt-menu__title">{{ 'docs.row.fromProperties' | nvbT }}</p>
+                                @for (option of fromProperties; track option.id) {
+                                  <button type="button" class="dt-menu__item" (click)="addRow(entry, option)" [attr.data-testid]="'docs-row-option-' + entry.key + '-' + option.id">
+                                    <span class="dt-menu__label">{{ option.label }}</span>
+                                    <span class="dt-menu__meta">{{ option.preview }}</span>
+                                  </button>
+                                }
+                              }
+                              @if (fromLogic.length === 0 && fromProperties.length === 0) {
+                                <p class="dt-menu__empty">{{ 'docs.row.noMatch' | nvbT }}</p>
+                              }
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </section>
+      }
+
+      @if (doc.orphans.length > 0) {
+        <section class="dt-section dt-orphans" data-testid="docs-orphans">
+          <h2 class="dt-section__title">
+            {{ 'docs.orphans' | nvbT }}
+            <span class="dt-count">{{ doc.orphans.length }}</span>
+          </h2>
+          <p class="dt-note">
+            {{ 'docs.orphans.text' | nvbT }}
+          </p>
+          <ul class="dt-orphan-list">
+            @for (orphan of doc.orphans; track orphan.key) {
+              <li>
+                <code>{{ orphan.key }}</code>
+                <div class="dt-rich" [innerHTML]="orphan.description"></div>
+                <builder-icon-button icon="delete" tone="danger" size="sm" [ghost]="true" [ariaLabel]="'docs.orphans.remove' | nvbT" [title]="'docs.orphans.remove' | nvbT" (clicked)="removeOrphan(orphan.key)" [testId]="'docs-orphan-remove-' + orphan.key" />
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </article>
+  </main>
+</div>

@@ -1,0 +1,141 @@
+<div
+  class="nvb-field"
+  [class.nvb-field--has-errors]="shouldShowErrors()"
+  [class.nvb-field--disabled]="model()?.disabled"
+  [class.nvb-field--fit-content]="model()?.fitContent && !isRowColumn()"
+  [class.nvb-field--row-column]="isRowColumn()"
+  [attr.role]="groupRole()"
+  [attr.aria-labelledby]="groupRole() ? labelId() : null"
+  [attr.aria-describedby]="groupRole() ? describedByIds() : null"
+  [attr.data-nvb-element-name]="model()?.name || null"
+  [attr.data-nvb-data-path]="model()?.dataPath || null"
+  [attr.data-nvb-element-type]="model()?.type || null"
+  [attr.data-testid]="testId() ? 'nvb-element-' + testId() : null"
+  [attr.aria-disabled]="model()?.disabled ? 'true' : null"
+  [attr.aria-readonly]="model()?.readOnly && readonlyRoles.has(groupRole() ?? '') ? 'true' : null"
+  [attr.title]="elementHoverTitle()"
+>
+  @if (showTextWrapper()) {
+    <div class="nvb-field__text-warpper">
+      @if (showLabelRow()) {
+        <label
+          [id]="labelId()"
+          [for]="labelFor()"
+          class="nvb-field__label"
+          [attr.data-testid]="testId() ? 'nvb-label-' + testId() : null"
+        >
+          @if (hasLabelText()) {
+            <span class="nvb-field__label-text">{{
+              $safeNavigationMigration(model()?.label) | dynamicText: model()
+            }}</span>
+          }
+          @if (hasLabelTooltip()) {
+            <button
+              type="button"
+              class="nvb-field__label-tooltip-trigger"
+              [attr.data-testid]="
+                testId() ? 'nvb-label-tooltip-trigger-' + testId() : null
+              "
+              [attr.aria-label]="
+                model()?.name
+                  ? ('preview.fieldHelp' | uiT: 'Field help') + ': ' + model()?.name
+                  : ('preview.fieldHelp' | uiT: 'Field help')
+              "
+              [attr.aria-expanded]="labelTooltipVisible()"
+              (mouseenter)="setLabelTooltipVisible(true, $event)"
+              (mouseleave)="setLabelTooltipVisible(false)"
+              (focus)="setLabelTooltipVisible(true, $event)"
+              (blur)="setLabelTooltipVisible(false)"
+            >
+              <span class="nvb-field__label-tooltip-mark" aria-hidden="true">?</span>
+              @if (labelTooltipVisible() && hasLabelTooltip()) {
+                <app-tooltip
+                  [text]="
+                    $safeNavigationMigration(model()?.['labelTooltip']) | dynamicText: model()
+                  "
+                  [top]="labelTooltipTop()"
+                  [left]="labelTooltipLeft()"
+                />
+              }
+            </button>
+          }
+          @if (model()?.required) {
+            <span class="nvb-field__required">*</span>
+          }
+        </label>
+      }
+      @if (hasDescription()) {
+        <span
+          [id]="descriptionId()"
+          class="nvb-field__description"
+          [attr.data-testid]="testId() ? 'nvb-description-' + testId() : null"
+        >
+          {{ $safeNavigationMigration(model()?.description) | dynamicText: model() }}
+        </span>
+      }
+    </div>
+  }
+
+  @if (isReady()) {
+    <div
+      class="nvb-field__content"
+      [class.nvb-field__content--disabled]="model()?.disabled"
+      [attr.data-testid]="testId() ? 'nvb-content-' + testId() : null"
+    >
+      <ng-content></ng-content>
+
+      @if (shouldShowErrors()) {
+        @if (isRowColumn()) {
+          <div
+            #errorTrigger
+            [id]="errorId()"
+            class="nvb-field__column-error"
+            tabindex="0"
+            [attr.data-testid]="testId() ? 'nvb-errors-' + testId() : null"
+            aria-live="polite"
+            [attr.aria-label]="model()?.name ? 'Errors for ' + model()?.name : 'Errors'"
+            (mouseenter)="setColumnErrorVisible(true, $event)"
+            (mouseleave)="setColumnErrorVisible(false)"
+            (focus)="setColumnErrorVisible(true, $event)"
+            (blur)="setColumnErrorVisible(false)"
+          >
+            <span class="material-symbols-outlined nvb-field__column-error-icon">error</span>
+          </div>
+
+          <!--
+            A sibling of the icon, not a child of it: the icon is stacked above
+            the input with `z-index` and centred with a transform, and both of
+            those make it a stacking context that would cap the bubble's own
+            z-index and pin its fixed position to the icon's 20px box.
+          -->
+          <div
+            class="nvb-field__column-error-dialog"
+            [class.nvb-field__column-error-dialog--visible]="columnErrorVisible()"
+            [class.nvb-field__column-error-dialog--above]="columnErrorPlacement() === 'above'"
+            [style.top.px]="columnErrorTop()"
+            [style.left.px]="columnErrorLeft()"
+          >
+            <ul>
+              @for (error of model()?.errors; track $index) {
+                <li>&bull; {{ error }}</li>
+              }
+            </ul>
+          </div>
+        } @else {
+          <div
+            [id]="errorId()"
+            class="nvb-field__errors"
+            [attr.data-testid]="testId() ? 'nvb-errors-' + testId() : null"
+            aria-live="polite"
+          >
+            @for (error of model()?.errors; track $index) {
+              <small class="nvb-field__error-item">{{ error }}</small>
+            }
+          </div>
+        }
+      }
+    </div>
+  } @else {
+    <div class="nvb-field__content nvb-field__content--loading"></div>
+  }
+</div>

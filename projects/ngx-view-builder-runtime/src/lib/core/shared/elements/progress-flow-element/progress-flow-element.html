@@ -1,0 +1,184 @@
+<element-wrapper [model]="model()">
+  @if (stepTemplateCss()) {
+    <nvb-style-outlet
+      [cssText]="stepTemplateCss()"
+      [renderInPlace]="true"
+      [styleKey]="stepTemplateStyleKey()"
+    ></nvb-style-outlet>
+  }
+
+  <div
+    class="nvb-progress-shell"
+    [ngClass]="shellClass()"
+    [class.nvb-progress-shell--loading]="dataSourceLoading()"
+  >
+    <ol
+      class="nvb-progress"
+      [ngClass]="modeClass()"
+      [attr.aria-label]="(model().label | dynamicText: model()) || model().name"
+      [attr.aria-busy]="dataSourceLoading() ? 'true' : null"
+      [attr.data-testid]="tid('root')"
+    >
+      @if (dataSourceLoading()) {
+        @for (placeholder of loadingPlaceholderItems; track placeholder; let isLast = $last) {
+          <li class="nvb-progress__item nvb-progress__item--loading" aria-hidden="true">
+            <span class="nvb-progress__trigger nvb-progress__trigger--loading">
+              <span class="nvb-progress__marker nvb-progress__marker--loading"></span>
+              <span class="nvb-progress__body">
+                <span class="nvb-progress__loading-line nvb-progress__loading-line--label"></span>
+                <span class="nvb-progress__loading-line nvb-progress__loading-line--value"></span>
+              </span>
+              @if (model().showConnector && !isLast) {
+                <span class="nvb-progress__connector"></span>
+              }
+            </span>
+          </li>
+        }
+        <li class="nvb-sr-only" role="status" aria-live="polite">{{ 'a11y.loadingSteps' | uiT: 'Loading steps...' }}</li>
+      } @else {
+        @for (
+          item of visibleItems();
+          track resolveItemIdentity(item, $index);
+          let itemIndex = $index;
+          let isLast = $last
+        ) {
+          <li class="nvb-progress__item" [ngClass]="itemClass(item, itemIndex)">
+            <button
+              type="button"
+              class="nvb-progress__trigger"
+              [disabled]="isStepDisabled(item)"
+              [attr.aria-current]="isStepActive(item, itemIndex) ? 'step' : null"
+              [attr.aria-expanded]="isInlineContentMode() ? (isStepActive(item, itemIndex) ? 'true' : 'false') : null"
+              [attr.aria-label]="resolveItemLabel(item, itemIndex) | dynamicText: model()"
+              [attr.data-testid]="tid('step', resolveItemIdentity(item, itemIndex))"
+              (click)="onItemClick(item, itemIndex, $event)"
+            >
+              <span class="nvb-progress__marker">
+                @if (model().showNumbers) {
+                  <span>{{ itemIndex + 1 }}</span>
+                } @else {
+                  <span class="material-symbols-outlined">fiber_manual_record</span>
+                }
+              </span>
+
+              <span class="nvb-progress__body">
+                @if (hasStepTemplate()) {
+                  <span
+                    class="nvb-progress__template"
+                    [attr.data-nvb-template-scope]="stepTemplateScopeId"
+                    [innerHTML]="renderStepTemplate(item, itemIndex) | nvbTemplateHtml"
+                  ></span>
+                } @else {
+                  <span class="nvb-progress__label">{{
+                    resolveItemLabel(item, itemIndex) | dynamicText: model()
+                  }}</span>
+                  @if (item.value) {
+                    <span class="nvb-progress__value">{{ item.value | dynamicText: model() }}</span>
+                  }
+                }
+              </span>
+
+              @if (model().showConnector && !isLast) {
+                <span class="nvb-progress__connector"></span>
+              }
+            </button>
+
+            @if (isInlineContentMode() && isStepActive(item, itemIndex) && shouldRenderContent()) {
+              <div class="nvb-progress__item-content">
+                @if (dataSourceLoading()) {
+                  <div class="nvb-progress__content-loading" role="status" aria-live="polite">
+                    <span class="nvb-progress__loading-line nvb-progress__loading-line--wide" aria-hidden="true"></span>
+                    <span class="nvb-progress__loading-line" aria-hidden="true"></span>
+                  </div>
+                } @else if (hasContentRows()) {
+                  @if (rowsTemplate(); as templateRef) {
+                    <ng-container
+                      *ngTemplateOutlet="templateRef; context: buildRowsTemplateContext()"
+                    ></ng-container>
+                  } @else {
+                    <ng-content></ng-content>
+                  }
+                } @else if (isEditor()) {
+                  <div
+                    class="nvb-progress__placeholder"
+                    role="status"
+                    aria-live="polite"
+                    [attr.data-testid]="tid('empty-builder')"
+                    [class.nvb-progress__placeholder--overlay]="hoveredElementName === model().name"
+                  >
+                    <span class="material-symbols-outlined">note_stack_add</span>
+                    <p>{{ 'tabs.emptyBuilder' | uiT: 'Drop content into step section' }}</p>
+
+                    @if (dropOverlay()) {
+                      <div
+                        class="nvb-progress__drop-overlay"
+                        (dragover)="onDragOver($event)"
+                        (dragleave)="onDragLeave($event)"
+                        (drop)="onDrop($event)"
+                      ></div>
+                    }
+                  </div>
+                } @else if (activeStepDescription(); as description) {
+                  <div class="nvb-progress__description">{{ description | dynamicText: model() }}</div>
+                }
+              </div>
+            }
+          </li>
+        } @empty {
+          <li class="nvb-progress__empty">
+            {{ 'accordion.noItems' | uiT: 'No steps configured' }}
+          </li>
+        }
+      }
+    </ol>
+
+    @if (shouldRenderContent() && !isInlineContentMode()) {
+      <section
+        class="nvb-progress__content"
+        [class.nvb-progress__content--empty]="!hasContentRows()"
+        [class.nvb-progress__content--timeline]="isTimelineMode()"
+        role="region"
+        [attr.aria-label]="(model().label | dynamicText: model()) || model().name"
+        [attr.data-testid]="tid('content')"
+      >
+        @if (dataSourceLoading()) {
+          <div class="nvb-progress__content-loading" role="status" aria-live="polite">
+            <span class="nvb-progress__loading-line nvb-progress__loading-line--wide" aria-hidden="true"></span>
+            <span class="nvb-progress__loading-line" aria-hidden="true"></span>
+            <span class="nvb-sr-only">{{ 'a11y.loadingStepContent' | uiT: 'Loading step content...' }}</span>
+          </div>
+        } @else if (hasContentRows()) {
+          @if (rowsTemplate(); as templateRef) {
+            <ng-container
+              *ngTemplateOutlet="templateRef; context: buildRowsTemplateContext()"
+            ></ng-container>
+          } @else {
+            <ng-content></ng-content>
+          }
+        } @else if (isEditor()) {
+          <div
+            class="nvb-progress__placeholder"
+            role="status"
+            aria-live="polite"
+            [attr.data-testid]="tid('empty-builder')"
+            [class.nvb-progress__placeholder--overlay]="hoveredElementName === model().name"
+          >
+            <span class="material-symbols-outlined">note_stack_add</span>
+            <p>{{ 'tabs.emptyBuilder' | uiT: 'Drop content into step section' }}</p>
+
+            @if (dropOverlay()) {
+              <div
+                class="nvb-progress__drop-overlay"
+                (dragover)="onDragOver($event)"
+                (dragleave)="onDragLeave($event)"
+                (drop)="onDrop($event)"
+              ></div>
+            }
+          </div>
+        } @else if (activeStepDescription(); as description) {
+          <div class="nvb-progress__description">{{ description | dynamicText: model() }}</div>
+        }
+      </section>
+    }
+  </div>
+</element-wrapper>

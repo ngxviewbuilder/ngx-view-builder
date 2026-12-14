@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.nvb-template-field-map {
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-card-radius);
+  background: var(--nvb-color-neutral-050);
+  display: grid;
+  gap: 8px;
+}
+
+.nvb-template-field-map__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nvb-color-neutral-700);
+}
+
+.nvb-template-field-map__row {
+  display: grid;
+  gap: 5px;
+}
+
+.nvb-template-field-map__row span {
+  font-size: 11px;
+  color: var(--nvb-color-neutral-600);
+}

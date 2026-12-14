@@ -1,0 +1,191 @@
+@let elementFocused = focusedElementName() === resolveFocusKey(model());
+@let elementHovered = hoveredElementKey() === resolveFocusKey(model());
+@if (showColumnDropOverlay()) {
+  <div
+    class="nvb-column-drop-overlay"
+    [attr.data-testid]="'builder-column-overlay-' + (model()?.name || index())"
+    [class.nvb-column-drop-overlay--debug]="dragDebugEnabled"
+    [class.nvb-column-drop-overlay--edge-only]="isSideDropEdgeOnly()"
+    [class.nvb-column-drop-overlay--left]="hoveredLeftElementName() === model().uuid"
+    [class.nvb-column-drop-overlay--right]="hoveredRightElementName() === model().uuid"
+    (dragover)="onOverlayDragOver($event)"
+    (dragleave)="onOverlayDragLeave($event)"
+    (drop)="onOverlayDrop($event)"
+  >
+    <div class="nvb-column-drop-overlay__surface nvb-column-drop-overlay__surface--left"></div>
+    <div class="nvb-column-drop-overlay__surface nvb-column-drop-overlay__surface--right"></div>
+  </div>
+}
+
+<div
+  (focus)="onFocus(model())"
+  (focusin)="onBoxFocusIn($event)"
+  (mousedown)="onBoxMouseDown($event)"
+  (mouseover)="onBoxMouseOver($event)"
+  (mouseleave)="onBoxMouseLeave($event)"
+  (dragover)="onBoxDragOver($event)"
+  (dragleave)="onBoxDragLeave($event)"
+  (drop)="onBoxDrop($event)"
+  (contextmenu)="onContextMenu($event)"
+  class="nvb-box"
+  [attr.data-testid]="'builder-column-' + (model()?.name || index())"
+  [class.nvb-box--is-element]="!removeBoxStyles()"
+  [class.nvb-box--builder-interactive]="allowsBuilderInteractions()"
+  [class.nvb-box--drag-debug]="dragDebugEnabled"
+  [class.nvb-box--fit-content]="isFitContentBox()"
+  [class.nvb-box--interaction-overlay]="setOverlay()"
+  tabindex="0"
+  [class.nvb-box--drop-target]="isDropTarget()"
+  [class.nvb-box--hidden]="model()?.hidden && isBuilderCanvas()"
+  [ngClass]="{
+    'nvb-box--focused': elementFocused && !dropOverlay && !effectElement,
+    'nvb-box--hovered': elementHovered && !elementFocused && !dropOverlay && !effectElement,
+    'nvb-box--effect-element': effectElement,
+  }"
+  [draggable]="!allowsBuilderInteractions()"
+  (dragstart)="onElementDragStart($event)"
+  (dragend)="onElementDragEnd($event)"
+>
+  <ng-content></ng-content>
+  @if (model()?.hidden && isBuilderCanvas()) {
+    <span class="nvb-box-hidden-badge" [attr.data-testid]="'builder-column-hidden-' + model()?.name">
+      {{ 'property.hidden' | uiT: 'Hidden' }}
+    </span>
+  }
+  @if ((elementFocused || elementHovered) && !dropOverlay && !effectElement && isBuilderCanvas()) {
+    <div
+      class="nvb-box-chrome"
+      [class.nvb-box-chrome--selected]="elementFocused"
+      draggable="false"
+      (mousedown)="onChromeMouseDown($event)"
+      (dragstart)="$event.preventDefault(); $event.stopPropagation()"
+      [attr.data-testid]="'builder-element-chrome-' + (model()?.name || index())"
+    >
+      @if (elementFocused) {
+        <span class="nvb-box-chrome__tag">
+          <span class="nvb-box-chrome__type">{{ elementTypeLabel() }}</span>
+          <span class="nvb-box-chrome__name">{{ model()?.name }}</span>
+        </span>
+      }
+      <span class="nvb-box-chrome__actions">
+        @if (elementFocused && selectableParent(); as parent) {
+          <button
+            type="button"
+            class="nvb-box-chrome__button"
+            (click)="onChromeSelectParent($event)"
+            [attr.aria-label]="('builder.selectParent' | uiT: 'Select parent') + ': ' + (parent.label || parent.name)"
+            [title]="('builder.selectParent' | uiT: 'Select parent') + ': ' + (parent.label || parent.name)"
+            [attr.data-testid]="'builder-element-select-parent-' + model()?.name"
+          >
+            <nvb-icon name="arrow_upward"></nvb-icon>
+          </button>
+        }
+        <button
+          type="button"
+          class="nvb-box-chrome__button"
+          (click)="onChromeDuplicate($event)"
+          [attr.aria-label]="'builder.duplicate' | uiT: 'Duplicate'"
+          [title]="'builder.duplicateHint' | uiT: 'Duplicate (Ctrl+D)'"
+          [attr.data-testid]="'builder-element-duplicate-' + model()?.name"
+        >
+          <nvb-icon name="content_copy"></nvb-icon>
+        </button>
+        <button
+          type="button"
+          class="nvb-box-chrome__button nvb-box-chrome__button--danger"
+          (click)="onChromeDelete($event)"
+          [attr.aria-label]="'common.delete' | uiT: 'Delete'"
+          [title]="'builder.deleteHint' | uiT: 'Delete (Del)'"
+          [attr.data-testid]="'builder-element-delete-' + model()?.name"
+        >
+          <nvb-icon name="delete"></nvb-icon>
+        </button>
+      </span>
+    </div>
+  }
+  @if (setOverlay()) {
+    <div
+      class="nvb-box__interaction-surface"
+      aria-hidden="true"
+      draggable="true"
+      (mousedown)="onOverlayMouseDown($event)"
+      (dragstart)="onElementDragStart($event)"
+      (dragend)="onElementDragEnd($event)"
+    ></div>
+  }
+</div>
+
+@if (contextMenuVisible()) {
+  <div
+    class="nvb-box-context-menu"
+    [attr.data-testid]="'builder-column-context-menu-' + (model()?.name || index())"
+    [style.left.px]="contextMenuPosition().x"
+    [style.top.px]="contextMenuPosition().y"
+    (mousedown)="$event.stopPropagation()"
+    (click)="$event.stopPropagation()"
+    (contextmenu)="$event.preventDefault()"
+  >
+    <button type="button" class="nvb-box-context-menu__item" (click)="onContextMenuAction('required')" [attr.data-testid]="'builder-column-menu-required-' + model()?.name">
+      <span>{{ 'property.required' | uiT: 'Required' }}</span>
+      <span
+        class="nvb-box-context-menu__switch"
+        aria-hidden="true"
+        [attr.aria-checked]="isContextMenuStateActive('required')"
+        [class.nvb-box-context-menu__switch--active]="isContextMenuStateActive('required')"
+      >
+        <span class="nvb-box-context-menu__switch-thumb"></span>
+      </span>
+    </button>
+    <button type="button" class="nvb-box-context-menu__item" (click)="onContextMenuAction('disabled')" [attr.data-testid]="'builder-column-menu-disabled-' + model()?.name">
+      <span>{{ 'property.disabled' | uiT: 'Disabled' }}</span>
+      <span
+        class="nvb-box-context-menu__switch"
+        aria-hidden="true"
+        [attr.aria-checked]="isContextMenuStateActive('disabled')"
+        [class.nvb-box-context-menu__switch--active]="isContextMenuStateActive('disabled')"
+      >
+        <span class="nvb-box-context-menu__switch-thumb"></span>
+      </span>
+    </button>
+    <button type="button" class="nvb-box-context-menu__item" (click)="onContextMenuAction('readOnly')" [attr.data-testid]="'builder-column-menu-readonly-' + model()?.name">
+      <span>{{ 'property.readOnly' | uiT: 'Read only' }}</span>
+      <span
+        class="nvb-box-context-menu__switch"
+        aria-hidden="true"
+        [attr.aria-checked]="isContextMenuStateActive('readOnly')"
+        [class.nvb-box-context-menu__switch--active]="isContextMenuStateActive('readOnly')"
+      >
+        <span class="nvb-box-context-menu__switch-thumb"></span>
+      </span>
+    </button>
+    <button type="button" class="nvb-box-context-menu__item" (click)="onContextMenuAction('hidden')" [attr.data-testid]="'builder-column-menu-hidden-' + model()?.name">
+      <span>{{ 'property.hidden' | uiT: 'Hidden' }}</span>
+      <span
+        class="nvb-box-context-menu__switch"
+        aria-hidden="true"
+        [attr.aria-checked]="isContextMenuStateActive('hidden')"
+        [class.nvb-box-context-menu__switch--active]="isContextMenuStateActive('hidden')"
+      >
+        <span class="nvb-box-context-menu__switch-thumb"></span>
+      </span>
+    </button>
+    <div class="nvb-box-context-menu__divider"></div>
+    <button type="button" class="nvb-box-context-menu__item" (click)="onContextMenuAction('duplicate')" [attr.data-testid]="'builder-column-menu-duplicate-' + model()?.name">
+      <span>{{ 'builder.duplicate' | uiT: 'Duplicate' }}</span>
+      <kbd class="nvb-box-context-menu__shortcut">Ctrl+D</kbd>
+    </button>
+    <button type="button" class="nvb-box-context-menu__item" (click)="onContextMenuAction('copy')" [attr.data-testid]="'builder-column-menu-copy-' + model()?.name">
+      <span>{{ 'builder.copyToLibrary' | uiT: 'Copy to library' }}</span>
+    </button>
+    <div class="nvb-box-context-menu__divider"></div>
+    <button
+      type="button"
+      class="nvb-box-context-menu__item nvb-box-context-menu__item--danger"
+      (click)="onContextMenuAction('delete')"
+      [attr.data-testid]="'builder-column-menu-delete-' + model()?.name"
+    >
+      <span>{{ 'common.delete' | uiT: resolveDeleteActionLabel() }}</span>
+      <kbd class="nvb-box-context-menu__shortcut">Del</kbd>
+    </button>
+  </div>
+}

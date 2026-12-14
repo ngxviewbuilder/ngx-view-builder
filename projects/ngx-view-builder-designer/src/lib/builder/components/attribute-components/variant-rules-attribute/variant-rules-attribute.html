@@ -1,0 +1,22 @@
+<div class="nvb-variant-rules">
+  @for (rule of rules(); track rule.variant; let tidIndex1 = $index) {
+    <attribute-input-wrapper
+      [label]="rule.label"
+    >
+      <input [attr.data-testid]="tid('attribute-input', tidIndex1)"
+        type="text"
+        class="nvb-control__attribute-input"
+        [ngModel]="getCondition(rule.variant)"
+        (ngModelChange)="onConditionChange(rule.variant, $event)"
+        [placeholder]="'variantRules.conditionPlaceholder' | uiT: 'Example: status == approved'"
+      />
+    </attribute-input-wrapper>
+  }
+
+  <small class="nvb-variant-rules__hint">
+    {{
+      'variantRules.firstMatchWins'
+        | uiT: 'The first variant with a matching condition will be applied.'
+    }}
+  </small>
+</div>

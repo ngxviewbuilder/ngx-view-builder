@@ -1,0 +1,48 @@
+:host {
+  position: fixed;
+  transform: translate(-50%, calc(-100% - 8px));
+  z-index: 2147483647;
+  pointer-events: none;
+  width: max-content;
+  min-width: min(240px, calc(100vw - 24px));
+  max-width: min(420px, calc(100vw - 24px));
+}
+
+:host.nvb-tooltip--interactive {
+  pointer-events: auto;
+}
+
+.nvb-tooltip__content {
+  padding: 8px 10px;
+  border-radius: var(--nvb-radius-md);
+  border: 1px solid var(--nvb-color-neutral-700);
+  background: var(--nvb-color-neutral-800);
+  color: var(--nvb-color-neutral-050);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  user-select: text;
+  cursor: text;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.35);
+}
+
+.nvb-tooltip__meta {
+  margin-top: 6px;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--nvb-color-neutral-300);
+}
+
+.nvb-tooltip__arrow {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  left: 50%;
+  bottom: -5px;
+  transform: translateX(-50%) rotate(45deg);
+  border-right: 1px solid var(--nvb-color-neutral-700);
+  border-bottom: 1px solid var(--nvb-color-neutral-700);
+  background: var(--nvb-color-neutral-800);
+}

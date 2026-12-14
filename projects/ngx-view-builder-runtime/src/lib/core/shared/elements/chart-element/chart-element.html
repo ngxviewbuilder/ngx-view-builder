@@ -1,0 +1,350 @@
+<element-wrapper [model]="model()">
+  <section
+    class="nvb-chart"
+    [class.nvb-chart--clickable]="isClickable()"
+    [attr.data-testid]="tid('root')"
+    #chartRoot
+  >
+    @if (model().title) {
+      <h4 class="nvb-chart__title">{{ model().title | dynamicText: model() }}</h4>
+    }
+
+    @if (model().dataSource && !dataSourceLoaded()) {
+      <div class="nvb-chart__state" [style.height.px]="height()">
+        {{ 'chart.loading' | uiT: 'Loading chart data...' }}
+      </div>
+    } @else if (!points().length) {
+      <div class="nvb-chart__state" [style.height.px]="height()">
+        {{ 'chart.empty' | uiT: 'No data to show yet.' }}
+      </div>
+    } @else if (isCircular()) {
+      <div
+        class="nvb-chart__circular"
+        [class.nvb-chart__circular--beside]="legendBeside()"
+      >
+        <svg
+          class="nvb-chart__svg nvb-chart__svg--circular"
+          [attr.width]="pieGeometry().size"
+          [attr.height]="pieGeometry().size"
+          [attr.viewBox]="'0 0 ' + pieGeometry().size + ' ' + pieGeometry().size"
+          role="img"
+          tabindex="0"
+          [attr.aria-label]="ariaSummaryFor(model().title | dynamicText: model())"
+          (keydown)="onPlotKeydown($event)"
+          (blur)="setActive(null)"
+          (pointerleave)="setActive(null)"
+          [attr.data-testid]="tid('plot')"
+        >
+          @for (slice of slices(); track slice.index; let tidIndex1 = $index) {
+            <path [attr.data-testid]="tid('slice', tidIndex1)"
+              class="nvb-chart__slice"
+              [class.nvb-chart__slice--dim]="activeIndex() !== null && activeIndex() !== slice.index"
+              [attr.d]="slice.path"
+              [attr.fill]="slice.color"
+              (pointerenter)="setActive(slice.index)"
+              (click)="onPointClick(slice.index, $event)"
+            ></path>
+          }
+          @if (chartType() === 'donut') {
+            <text
+              [attr.x]="pieGeometry().cx"
+              [attr.y]="pieGeometry().cy - 2"
+              text-anchor="middle"
+              class="nvb-chart__center-value"
+            >
+              {{ formatValue(activeSlice()?.value ?? pieTotal()) }}
+            </text>
+            <text
+              [attr.x]="pieGeometry().cx"
+              [attr.y]="pieGeometry().cy + 16"
+              text-anchor="middle"
+              class="nvb-chart__center-label"
+            >
+              @if (activeSlice(); as slice) {
+                {{ formatShare(slice.share) }} ·
+                {{ slice.index === -1 ? ('chart.other' | uiT: 'Other') : slice.label }}
+              } @else {
+                {{ 'chart.total' | uiT: 'Total' }}
+              }
+            </text>
+            @if (activeSlice() && isClickable() && activeSlice()!.index >= 0) {
+              <text
+                [attr.x]="pieGeometry().cx"
+                [attr.y]="pieGeometry().cy + 32"
+                text-anchor="middle"
+                class="nvb-chart__center-hint"
+              >
+                {{ 'chart.clickHint' | uiT: 'Click to select' }}
+              </text>
+            }
+          }
+        </svg>
+
+        @if (showLegend()) {
+          <ul
+            class="nvb-chart__legend"
+            [class.nvb-chart__legend--inline]="legendLayout() === 'horizontal'"
+            [attr.data-testid]="tid('legend')"
+          >
+            @for (slice of slices(); track slice.index; let tidIndex2 = $index) {
+              <li [attr.data-testid]="tid('legend-item', tidIndex2)"
+                class="nvb-chart__legend-item"
+                [class.nvb-chart__legend-item--active]="activeIndex() === slice.index"
+                [class.nvb-chart__legend-item--dim]="activeIndex() !== null && activeIndex() !== slice.index"
+                (pointerenter)="setActive(slice.index)"
+                (pointerleave)="setActive(null)"
+                (click)="onPointClick(slice.index, $event)"
+              >
+                <span class="nvb-chart__swatch" [style.background]="slice.color"></span>
+                <span class="nvb-chart__legend-label" [attr.title]="slice.label">{{
+                  slice.index === -1 ? ('chart.other' | uiT: 'Other') : slice.label
+                }}</span>
+                <span class="nvb-chart__legend-value">{{ formatValue(slice.value) }}</span>
+                <span class="nvb-chart__legend-share">{{ formatShare(slice.share) }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    } @else {
+      <div class="nvb-chart__plot">
+        @switch (chartType()) {
+          @case ('horizontalBar') {
+            <svg
+              class="nvb-chart__svg"
+              [attr.width]="width()"
+              [attr.height]="rowsHeight()"
+              role="img"
+              tabindex="0"
+              [attr.aria-label]="ariaSummaryFor(model().title | dynamicText: model())"
+              (keydown)="onPlotKeydown($event)"
+              (blur)="setActive(null)"
+              (pointerleave)="setActive(null)"
+              [attr.data-testid]="tid('plot')"
+            >
+              @for (row of rows(); track row.index; let tidIndex3 = $index) {
+                <g [attr.data-testid]="tid('mark', tidIndex3)"
+                  class="nvb-chart__mark"
+                  [class.nvb-chart__mark--active]="activeIndex() === row.index"
+                  (pointerenter)="setActive(row.index)"
+                  (click)="onPointClick(row.index, $event)"
+                >
+                  <rect
+                    class="nvb-chart__band"
+                    x="0"
+                    [attr.y]="row.rowY"
+                    [attr.width]="width()"
+                    [attr.height]="row.rowHeight"
+                  ></rect>
+                  <text
+                    x="0"
+                    [attr.y]="row.rowY + row.rowHeight / 2"
+                    dominant-baseline="central"
+                    class="nvb-chart__category"
+                  >
+                    {{ row.label }}
+                  </text>
+                  <path class="nvb-chart__fill" [attr.d]="row.path"></path>
+                  <text
+                    [attr.x]="row.valueX"
+                    [attr.y]="row.rowY + row.rowHeight / 2"
+                    dominant-baseline="central"
+                    class="nvb-chart__value"
+                  >
+                    {{ row.valueLabel }}
+                  </text>
+                </g>
+              }
+            </svg>
+          }
+
+          @case ('bar') {
+            <svg
+              class="nvb-chart__svg"
+              [attr.width]="width()"
+              [attr.height]="height()"
+              role="img"
+              tabindex="0"
+              [attr.aria-label]="ariaSummaryFor(model().title | dynamicText: model())"
+              (keydown)="onPlotKeydown($event)"
+              (blur)="setActive(null)"
+              (pointerleave)="setActive(null)"
+              [attr.data-testid]="tid('plot')"
+            >
+              <ng-container *ngTemplateOutlet="yAxis"></ng-container>
+              @for (column of columns(); track column.index; let tidIndex4 = $index) {
+                <g [attr.data-testid]="tid('mark', tidIndex4)"
+                  class="nvb-chart__mark"
+                  [class.nvb-chart__mark--active]="activeIndex() === column.index"
+                  (pointerenter)="setActive(column.index)"
+                  (click)="onPointClick(column.index, $event)"
+                >
+                  <rect
+                    class="nvb-chart__band"
+                    [attr.x]="column.bandX"
+                    [attr.y]="plot().top"
+                    [attr.width]="column.bandWidth"
+                    [attr.height]="plot().bottom - plot().top"
+                  ></rect>
+                  <path class="nvb-chart__fill" [attr.d]="column.path"></path>
+                  @if (column.showValue && activeIndex() !== column.index) {
+                    <text
+                      [attr.x]="column.x + column.width / 2"
+                      [attr.y]="column.valueY"
+                      text-anchor="middle"
+                      class="nvb-chart__value"
+                    >
+                      {{ column.valueLabel }}
+                    </text>
+                  }
+                  @if (column.showAxisLabel) {
+                    <text
+                      [attr.x]="column.bandX + column.bandWidth / 2"
+                      [attr.y]="plot().bottom + 17"
+                      text-anchor="middle"
+                      class="nvb-chart__category"
+                    >
+                      {{ column.axisLabel }}
+                    </text>
+                  }
+                </g>
+              }
+              <line
+                class="nvb-chart__baseline"
+                [attr.x1]="plot().left"
+                [attr.x2]="plot().right"
+                [attr.y1]="baselineY()"
+                [attr.y2]="baselineY()"
+              ></line>
+            </svg>
+          }
+
+          @default {
+            <svg
+              class="nvb-chart__svg"
+              [attr.width]="width()"
+              [attr.height]="height()"
+              role="img"
+              tabindex="0"
+              [attr.aria-label]="ariaSummaryFor(model().title | dynamicText: model())"
+              (keydown)="onPlotKeydown($event)"
+              (blur)="setActive(null)"
+              (pointermove)="onLinePointerMove($event)"
+              (pointerleave)="setActive(null)"
+              (click)="onLineClick($event)"
+              [attr.data-testid]="tid('plot')"
+            >
+              <ng-container *ngTemplateOutlet="yAxis"></ng-container>
+              @if (chartType() === 'area') {
+                <path class="nvb-chart__area" [attr.d]="areaPath()"></path>
+              }
+              <path class="nvb-chart__line" [attr.d]="linePath()"></path>
+              @for (mark of lineMarks(); track mark.index) {
+                @if (mark.showAxisLabel) {
+                  <text
+                    [attr.x]="mark.x"
+                    [attr.y]="plot().bottom + 17"
+                    [attr.text-anchor]="
+                      $first && lineMarks().length > 1 ? 'start' : $last && lineMarks().length > 1 ? 'end' : 'middle'
+                    "
+                    class="nvb-chart__category"
+                  >
+                    {{ mark.axisLabel }}
+                  </text>
+                }
+              }
+              <line
+                class="nvb-chart__baseline"
+                [attr.x1]="plot().left"
+                [attr.x2]="plot().right"
+                [attr.y1]="baselineY()"
+                [attr.y2]="baselineY()"
+              ></line>
+              @if (hover(); as active) {
+                <line
+                  class="nvb-chart__crosshair"
+                  [attr.x1]="active.x"
+                  [attr.x2]="active.x"
+                  [attr.y1]="plot().top"
+                  [attr.y2]="plot().bottom"
+                ></line>
+                <circle class="nvb-chart__dot" [attr.cx]="active.x" [attr.cy]="active.y" r="4.5"></circle>
+              } @else if (lastLineMark(); as last) {
+                <circle class="nvb-chart__dot" [attr.cx]="last.x" [attr.cy]="last.y" r="4"></circle>
+                <text
+                  [attr.x]="last.x"
+                  [attr.y]="last.y - 11"
+                  [attr.text-anchor]="lineMarks().length > 1 ? 'end' : 'middle'"
+                  class="nvb-chart__value"
+                >
+                  {{ formatValue(last.point.value) }}
+                </text>
+              }
+            </svg>
+          }
+        }
+
+        @if (hover(); as active) {
+          <div
+            class="nvb-chart__tooltip"
+            role="status"
+            [style.left]="tooltipStyle()?.left"
+            [style.top]="tooltipStyle()?.top"
+            [style.transform]="tooltipStyle()?.transform"
+            [attr.data-testid]="tid('tooltip')"
+          >
+            <span class="nvb-chart__tooltip-key" [style.background]="active.color"></span>
+            <span class="nvb-chart__tooltip-value">{{ formatValue(active.value) }}</span>
+            <span class="nvb-chart__tooltip-label">{{ active.label }}</span>
+            @if (isClickable()) {
+              <span class="nvb-chart__tooltip-hint">{{ 'chart.clickHint' | uiT: 'Click to select' }}</span>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <ng-template #yAxis>
+      <svg:g class="nvb-chart__axis">
+        @for (tick of yTicks(); track tick.value) {
+          <svg:line
+            class="nvb-chart__grid"
+            [attr.x1]="plot().left"
+            [attr.x2]="plot().right"
+            [attr.y1]="tick.pos"
+            [attr.y2]="tick.pos"
+          ></svg:line>
+          <svg:text
+            [attr.x]="plot().left - 10"
+            [attr.y]="tick.pos"
+            text-anchor="end"
+            dominant-baseline="central"
+            class="nvb-chart__tick"
+          >
+            {{ tick.label }}
+          </svg:text>
+        }
+      </svg:g>
+    </ng-template>
+
+    @if (points().length) {
+      <table class="nvb-chart__sr-table">
+        <caption>{{ model().title ? (model().title | dynamicText: model()) : ('chart.data' | uiT: 'Chart data') }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'chart.label' | uiT: 'Label' }}</th>
+            <th scope="col">{{ 'chart.value' | uiT: 'Value' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (point of points(); track $index) {
+            <tr>
+              <th scope="row">{{ point.label }}</th>
+              <td>{{ formatValue(point.value) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+</element-wrapper>

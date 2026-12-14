@@ -1,0 +1,76 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.nvb-toggle-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-height: var(--nvb-input-height);
+  user-select: none;
+}
+
+.nvb-toggle-switch--disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.nvb-toggle-switch__input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.nvb-toggle-switch__track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: var(--nvb-radius-full);
+  border: 1px solid var(--nvb-color-neutral-300);
+  background: var(--nvb-color-neutral-100);
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.nvb-toggle-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--nvb-radius-full);
+  background: var(--nvb-color-neutral-000);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s ease;
+}
+
+.nvb-toggle-switch__input:checked + .nvb-toggle-switch__track {
+  border-color: var(--nvb-color-primary-500);
+  background: var(--nvb-color-primary-500);
+}
+
+.nvb-toggle-switch__input:checked + .nvb-toggle-switch__track .nvb-toggle-switch__thumb {
+  transform: translateX(20px);
+}
+
+.nvb-toggle-switch__label {
+  font-size: 13px;
+  color: var(--nvb-color-neutral-700);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* ── SQUARE SHAPE ──────────────────────────────────────────────────── */
+
+.nvb-toggle-switch--square .nvb-toggle-switch__track {
+  border-radius: var(--nvb-radius-sm);
+}
+
+.nvb-toggle-switch--square .nvb-toggle-switch__thumb {
+  border-radius: var(--nvb-radius-sm);
+}

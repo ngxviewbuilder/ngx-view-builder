@@ -1,0 +1,58 @@
+<div class="nvb-params-list__header" aria-hidden="true">
+  <div class="nvb-params-list__header-cell">
+    {{ 'tableRequestParams.name' | uiT: 'Param name' }}
+  </div>
+  <div class="nvb-params-list__header-cell">
+    {{ 'tableRequestParams.value' | uiT: 'Value / {path}' }}
+  </div>
+  <div class="nvb-params-list__header-spacer"></div>
+</div>
+
+<ul class="nvb-params-list">
+  @for (param of params(); track $index; let i = $index) {
+    <li class="nvb-params-list__item">
+      <input [attr.data-testid]="tid('name', i)"
+        type="text"
+        class="nvb-control__attribute-input"
+        [(ngModel)]="param.paramName"
+        [spellcheck]="false"
+        [attr.aria-label]="('tableRequestParams.name' | uiT: 'Param name') + ' ' + (i + 1)"
+        (ngModelChange)="onParamsChange()"
+      />
+
+      <input [attr.data-testid]="tid('value', i)"
+        type="text"
+        class="nvb-control__attribute-input"
+        [(ngModel)]="param.paramValue"
+        [spellcheck]="false"
+        [attr.aria-label]="('tableRequestParams.value' | uiT: 'Value') + ' ' + (i + 1)"
+        (ngModelChange)="onParamsChange()"
+      />
+
+      <button [attr.data-testid]="tid('remove', i)"
+        type="button"
+        class="nvb-params-list__remove-button nvb-icon-button nvb-icon-button--danger"
+        [attr.aria-label]="('tableRequestParams.remove' | uiT: 'Remove param') + ' ' + (i + 1)"
+        (click)="remove(i)"
+      >
+        <nvb-icon name="delete"></nvb-icon>
+      </button>
+    </li>
+  }
+</ul>
+
+<button [attr.data-testid]="tid('add-row-button')"
+  type="button"
+  class="nvb-control__add-row-button"
+  [disabled]="!canAddMore()"
+  (click)="addParam()"
+>
+  <nvb-icon name="add_circle"></nvb-icon>
+  {{ 'common.add' | uiT: 'Add' }}
+</button>
+
+@if (!canAddMore()) {
+  <p class="nvb-params-list__limit">
+    {{ 'tableRequestParams.limit' | uiT: 'Maximum 5 param rows allowed.' }}
+  </p>
+}

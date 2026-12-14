@@ -1,0 +1,227 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.nvb-progress-bar {
+  --nvb-progress-fill: var(--nvb-color-primary-600);
+  --nvb-progress-fill-strong: var(--nvb-color-primary-600);
+  --nvb-progress-track: color-mix(
+    in oklab,
+    var(--nvb-color-neutral-200) 82%,
+    var(--nvb-color-neutral-000)
+  );
+  --nvb-progress-track-border: color-mix(in oklab, var(--nvb-color-neutral-300) 70%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+
+.nvb-progress-bar--variant-success {
+  --nvb-progress-fill: var(--nvb-color-success-500);
+  --nvb-progress-fill-strong: var(--nvb-color-success-600);
+}
+
+.nvb-progress-bar--variant-warning {
+  --nvb-progress-fill: var(--nvb-color-warning-500);
+  --nvb-progress-fill-strong: var(--nvb-color-warning-700);
+}
+
+.nvb-progress-bar--variant-risk {
+  --nvb-progress-fill: var(--nvb-color-risk-500);
+  --nvb-progress-fill-strong: var(--nvb-color-risk-600);
+}
+
+.nvb-progress-bar__track {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-width: 0;
+  height: 12px;
+  border-radius: var(--nvb-radius-full);
+  background: var(--nvb-progress-track);
+  border: 1px solid var(--nvb-progress-track-border);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.nvb-progress-bar__fill {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  border-radius: inherit;
+  background: var(--nvb-progress-fill-strong);
+  transition: width 0.22s ease;
+}
+
+.nvb-progress-bar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nvb-progress-bar__label {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--nvb-color-neutral-900);
+}
+
+.nvb-progress-bar--display-linear.nvb-progress-bar--style-soft .nvb-progress-bar__track {
+  background: color-mix(in oklab, var(--nvb-progress-fill) 10%, var(--nvb-color-neutral-000));
+  border-color: color-mix(in oklab, var(--nvb-progress-fill) 18%, var(--nvb-color-neutral-200));
+}
+
+.nvb-progress-bar--display-linear.nvb-progress-bar--style-soft .nvb-progress-bar__fill {
+  background: color-mix(in oklab, var(--nvb-progress-fill) 76%, var(--nvb-color-neutral-000));
+}
+
+.nvb-progress-bar--display-linear.nvb-progress-bar--style-striped .nvb-progress-bar__fill {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--nvb-progress-fill-strong) 88%, white) 0 12px,
+      var(--nvb-progress-fill) 12px 24px
+    ),
+    linear-gradient(90deg, var(--nvb-progress-fill), var(--nvb-progress-fill-strong));
+  background-size:
+    32px 32px,
+    100% 100%;
+  animation: nvb-progress-bar-stripes 1s linear infinite;
+}
+
+.nvb-progress-bar--display-linear.nvb-progress-bar--style-segmented .nvb-progress-bar__fill {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--nvb-progress-fill) 0 calc(25% - 2px),
+      color-mix(in oklab, var(--nvb-color-neutral-000) 86%, transparent) calc(25% - 2px) 25%
+    ),
+    linear-gradient(90deg, var(--nvb-progress-fill), var(--nvb-progress-fill-strong));
+}
+
+.nvb-progress-bar__value {
+  flex: 0 0 auto;
+  text-align: right;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--nvb-color-neutral-800);
+  font-variant-numeric: tabular-nums;
+}
+
+.nvb-progress-bar__description {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--nvb-color-neutral-500);
+}
+
+.nvb-progress-bar__circle-shell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(172px, 100%);
+  aspect-ratio: 1;
+  align-self: flex-start;
+}
+
+.nvb-progress-bar__circle {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.nvb-progress-bar__circle-track,
+.nvb-progress-bar__circle-fill {
+  fill: none;
+  stroke-width: 10;
+}
+
+.nvb-progress-bar__circle-track {
+  stroke: color-mix(in oklab, var(--nvb-color-neutral-200) 84%, var(--nvb-color-neutral-000));
+}
+
+.nvb-progress-bar__circle-fill {
+  stroke: var(--nvb-progress-fill-strong);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 64px 64px;
+  transition: stroke-dashoffset 0.22s ease;
+}
+
+.nvb-progress-bar--display-circular.nvb-progress-bar--style-soft .nvb-progress-bar__circle-track {
+  stroke: color-mix(in oklab, var(--nvb-progress-fill) 14%, var(--nvb-color-neutral-000));
+}
+
+.nvb-progress-bar__circle-value {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--nvb-color-neutral-700);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.nvb-progress-bar__circle-shell--placeholder {
+  opacity: 0.9;
+}
+
+.nvb-progress-bar__fill--loading {
+  width: 36%;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--nvb-color-primary-400) 74%, var(--nvb-color-primary-300)) 0%,
+    var(--nvb-color-primary-500) 50%,
+    color-mix(in oklab, var(--nvb-color-primary-400) 74%, var(--nvb-color-primary-300)) 100%
+  );
+  background-size: 200% 100%;
+  animation: nvb-progress-bar-loading 1.2s ease-in-out infinite;
+}
+
+.nvb-progress-bar--editor-placeholder {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.nvb-progress-bar__source {
+  color: var(--nvb-color-neutral-500);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.nvb-progress-bar--display-circular {
+  width: fit-content;
+  max-width: 100%;
+}
+
+@keyframes nvb-progress-bar-loading {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes nvb-progress-bar-stripes {
+  0% {
+    background-position:
+      0 0,
+      0 0;
+  }
+
+  100% {
+    background-position:
+      32px 0,
+      0 0;
+  }
+}

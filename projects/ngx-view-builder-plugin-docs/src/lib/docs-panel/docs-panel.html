@@ -1,0 +1,35 @@
+<div class="docs-panel" data-testid="docs-panel">
+  <p class="docs-panel__hint">
+    {{ 'docs.panel.hint' | nvbT }}
+  </p>
+
+  <nvb-rich-text-editor
+    class="docs-panel__editor"
+    [html]="description()"
+    [enabledTools]="tools"
+    [placeholder]="'docs.panel.placeholder' | nvbT"
+    (htmlChange)="onChange($event)"
+    testId="docs-panel-editor"
+  />
+
+  <div class="docs-panel__footer">
+    <docs-save-status />
+    <button type="button" class="docs-panel__link" (click)="openDocumentation()" data-testid="docs-panel-open">
+      {{ 'docs.panel.open' | nvbT }}
+      <nvb-icon [svg]="icons.arrow_forward" />
+    </button>
+  </div>
+
+  @if (generated().length > 0) {
+    <div class="docs-panel__generated">
+      <p class="docs-panel__generated-title">
+        {{ 'docs.panel.generated' | nvbT }}
+      </p>
+      <ul>
+        @for (line of generated(); track $index) {
+          <li>{{ line }}</li>
+        }
+      </ul>
+    </div>
+  }
+</div>

@@ -1,0 +1,92 @@
+<div class="nvb-accordion" [attr.data-testid]="tid('root')">
+  @if (itemTemplateCss()) {
+    <nvb-style-outlet
+      [cssText]="itemTemplateCss()"
+      [renderInPlace]="true"
+      [styleKey]="itemTemplateStyleKey()"
+    ></nvb-style-outlet>
+  }
+
+  @for (item of visibleItems(); track resolveItemIdentity(item, $index); let itemIndex = $index) {
+    <article
+      class="nvb-accordion__item"
+      [ngClass]="{ 'nvb-accordion__item--open': isActiveItem(item, itemIndex) }"
+      [attr.data-testid]="tid('section', resolveItemIdentity(item, itemIndex))"
+    >
+      <button
+        type="button"
+        class="nvb-accordion__header"
+        [ngClass]="{ 'nvb-accordion__header--disabled': isItemDisabled(item) }"
+        [disabled]="isItemDisabled(item)"
+        [attr.id]="resolveItemButtonId(item, itemIndex)"
+        [attr.aria-expanded]="isActiveItem(item, itemIndex)"
+        [attr.aria-controls]="resolveItemPanelId(item, itemIndex)"
+        [attr.data-testid]="tid('item', resolveItemIdentity(item, itemIndex))"
+        (click)="onItemClick(item, itemIndex, $event)"
+      >
+        @if (hasItemTemplate()) {
+          <span
+            class="nvb-accordion__template"
+            [attr.data-nvb-template-scope]="itemTemplateScopeId"
+            [innerHTML]="renderItemTemplate(item, itemIndex) | nvbTemplateHtml"
+          ></span>
+        } @else {
+          <span class="nvb-accordion__label">{{
+            resolveItemLabel(item, itemIndex) | dynamicText: model()
+          }}</span>
+        }
+        <span class="material-symbols-outlined nvb-accordion__arrow">expand_more</span>
+      </button>
+
+      @if (isActiveItem(item, itemIndex)) {
+        <section
+          class="nvb-accordion__content"
+          [class.nvb-accordion__content--empty]="!hasContentRows()"
+          [attr.id]="resolveItemPanelId(item, itemIndex)"
+          role="region"
+          [attr.aria-labelledby]="resolveItemButtonId(item, itemIndex)"
+          [attr.data-testid]="tid('content', resolveItemIdentity(item, itemIndex))"
+        >
+          @if (hasContentRows()) {
+            @if (rowsTemplate(); as templateRef) {
+              <ng-container
+                *ngTemplateOutlet="templateRef; context: buildRowsTemplateContext()"
+              ></ng-container>
+            } @else {
+              <ng-content></ng-content>
+            }
+          } @else if (isEditor()) {
+            <div
+              class="nvb-accordion__placeholder"
+              [class.nvb-accordion__placeholder--overlay]="hoveredElementName === model().name"
+              [attr.data-testid]="tid('empty-builder', resolveItemIdentity(item, itemIndex))"
+            >
+              <span class="material-symbols-outlined">note_stack_add</span>
+              <p>{{ 'accordion.emptyBuilder' | uiT: 'Drop content into accordion section' }}</p>
+
+              @if (dropOverlay()) {
+                <div
+                  class="nvb-accordion__drop-overlay"
+                  (dragover)="onDragOver($event)"
+                  (dragleave)="onDragLeave($event)"
+                  (drop)="onDrop($event)"
+                ></div>
+              }
+            </div>
+          } @else if (item.value) {
+            <div
+              class="nvb-accordion__item-description"
+              [attr.data-testid]="tid('description', resolveItemIdentity(item, itemIndex))"
+            >
+              {{ item.value | dynamicText: model() }}
+            </div>
+          }
+        </section>
+      }
+    </article>
+  } @empty {
+    <div class="nvb-accordion__empty">
+      {{ 'accordion.noItems' | uiT: 'No accordion items configured' }}
+    </div>
+  }
+</div>

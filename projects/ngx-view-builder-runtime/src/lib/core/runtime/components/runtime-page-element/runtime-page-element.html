@@ -1,0 +1,37 @@
+<div
+  class="nvb-page"
+  data-testid="page-element-root"
+  [class.nvb-page-backgraund]="!model()?.removeBackgraund"
+  [ngStyle]="pageStyle()"
+>
+  @if (!model()?.hideHeader) {
+    <header class="nvb-page__header">
+      @if (model()?.label) {
+        <h4 class="nvb-page__header-title">
+          {{ $safeNavigationMigration(model()?.label) | dynamicText: model() }}
+        </h4>
+      }
+      @if (model()?.['description']) {
+        <p class="nvb-page__header-description">
+          {{ $safeNavigationMigration(model()?.['description']) | dynamicText: model() }}
+        </p>
+      }
+    </header>
+  }
+  @if (pageIsEmpty()) {
+    <div class="nvb-page__content">
+      @if (rowsTemplate() && projectedContext()) {
+        <ng-container
+          *ngTemplateOutlet="rowsTemplate(); context: projectedContext()"
+        ></ng-container>
+      }
+    </div>
+  } @else {
+    <div class="nvb-empty-page" data-testid="page-element-empty">
+      <span class="material-symbols-outlined nvb-empty-page__icon">note_stack_add</span>
+      <p class="nvb-empty-page__text">
+        {{ 'page.emptyBuilder' | uiT: 'Add elements from the left menu to build content' }}
+      </p>
+    </div>
+  }
+</div>

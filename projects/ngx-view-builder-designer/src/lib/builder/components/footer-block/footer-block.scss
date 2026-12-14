@@ -1,0 +1,257 @@
+.nvb-footer-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-700);
+  font-family: var(
+    --nvb-font-family,
+    var(
+      --nvb-font-family-base,
+      'Segoe UI Variable Text',
+      'Segoe UI',
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Helvetica Neue',
+      sans-serif
+    )
+  );
+  font-size: 13px;
+}
+
+.nvb-tabs-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  padding: 0 12px;
+  min-height: var(--nvb-tablist-height, 40px);
+  flex-shrink: 0;
+  background-color: var(--nvb-color-neutral-000);
+  border-bottom: 1px solid var(--nvb-color-neutral-200);
+}
+
+.nvb-tabs-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 0;
+}
+
+.nvb-tabs-bar__tabs {
+  margin-left: auto;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  min-height: var(--nvb-tablist-height, 40px);
+}
+
+.nvb-tabs-bar__collapse {
+  display: flex;
+  align-items: center;
+  margin-left: 8px;
+}
+
+.nvb-footer-action {
+  gap: 6px;
+  height: var(--nvb-button-height-sm);
+  min-height: var(--nvb-button-height-sm);
+  line-height: 20px;
+  align-self: center;
+
+  &:focus-visible {
+    outline: 2px solid var(--nvb-color-primary-500);
+    outline-offset: 1px;
+  }
+}
+
+.nvb-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: var(--nvb-tablist-height, 40px);
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  color: var(--nvb-color-neutral-500);
+  cursor: pointer;
+  transition: color 0.1s ease;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  border-bottom: 2px solid transparent;
+  position: relative;
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: var(--nvb-focus-ring);
+  }
+}
+
+.nvb-tab:hover {
+  color: var(--nvb-color-neutral-800);
+}
+
+.nvb-tab.nvb-active {
+  color: var(--nvb-color-neutral-900);
+  font-weight: 600;
+  border-bottom-color: var(--nvb-color-primary-500);
+}
+
+.nvb-tab__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--nvb-color-primary-200);
+  border-radius: var(--nvb-radius-sm);
+  background: var(--nvb-color-primary-050);
+  color: var(--nvb-color-primary-700);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.nvb-content-area {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--nvb-color-neutral-050);
+  display: flex;
+  flex-direction: column;
+}
+
+.nvb-content-area--collapsed {
+  display: none;
+}
+
+.nvb-content-area h3 {
+  margin: 0 0 12px 0;
+  color: #fff;
+  font-size: 15px;
+}
+
+.nvb-content-area pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  flex: 1;
+  background-color: var(--nvb-color-neutral-200);
+  padding: 10px;
+  border-radius: var(--nvb-radius-sm);
+  overflow: hidden;
+}
+
+.nvb-content-area ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.nvb-log-output {
+  color: var(--nvb-color-neutral-700);
+}
+
+.nvb-tab--code {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 6px;
+}
+
+.nvb-tab__code-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nvb-tab__main {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  height: 100%;
+  padding: 0 8px 0 0;
+  font-size: inherit;
+  font-weight: inherit;
+  display: inline-flex;
+  align-items: center;
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: var(--nvb-focus-ring);
+    border-radius: var(--nvb-radius-sm);
+  }
+}
+
+.nvb-tab__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: var(--nvb-radius-sm);
+  color: var(--nvb-color-neutral-400);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  background: transparent;
+  transition:
+    color 0.1s ease,
+    background-color 0.1s ease;
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: var(--nvb-focus-ring);
+  }
+}
+
+.nvb-tab__close:hover {
+  color: var(--nvb-color-risk-600);
+  background: var(--nvb-color-risk-050);
+}
+
+// Compact layout: the footer is a sheet with its own close button, so the collapse
+// toggle goes, the tabs take the first line and the context action the second.
+@media (max-width: 900px) {
+  .nvb-tabs-bar {
+    flex-wrap: wrap;
+    padding: 0;
+  }
+
+  .nvb-tabs-bar__tabs {
+    order: 1;
+    flex: 1 1 100%;
+    margin-left: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nvb-tab {
+    flex: 1 0 auto;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .nvb-tabs-bar__actions {
+    order: 2;
+    flex: 1 1 100%;
+    padding: 6px 12px;
+    border-top: 1px solid var(--nvb-color-neutral-100);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .nvb-tabs-bar__collapse {
+    display: none;
+  }
+}

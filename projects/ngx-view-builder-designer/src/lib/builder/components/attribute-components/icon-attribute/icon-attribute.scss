@@ -1,0 +1,165 @@
+.nvb-icon-attr__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nvb-icon-attr__row .nvb-control__attribute-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nvb-icon-attr__preview,
+.nvb-icon-attr__clear,
+.nvb-icon-attr__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0;
+  cursor: pointer;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-radius-sm);
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-800);
+}
+
+.nvb-icon-attr__preview {
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+}
+
+.nvb-icon-attr__preview--empty {
+  border-style: dashed;
+  color: var(--nvb-color-neutral-500);
+  font-size: 18px;
+}
+
+.nvb-icon-attr__preview[aria-expanded='true'] {
+  border-color: var(--nvb-color-primary-500);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--nvb-color-primary-500) 20%, transparent);
+}
+
+.nvb-icon-attr__clear {
+  width: 24px;
+  height: 24px;
+  font-size: 16px;
+  border-color: transparent;
+  color: var(--nvb-color-neutral-600);
+}
+
+.nvb-icon-attr__clear:hover {
+  background: var(--nvb-color-neutral-100);
+}
+
+.nvb-icon-attr__svg-chip {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-radius-sm);
+  background: var(--nvb-color-neutral-050, var(--nvb-color-neutral-100));
+  color: var(--nvb-color-neutral-700);
+}
+
+.nvb-icon-attr__warning {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--nvb-color-warning-700, var(--nvb-color-risk-600));
+}
+
+.nvb-icon-attr__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-radius-sm);
+  background: var(--nvb-color-neutral-000);
+}
+
+.nvb-icon-attr__group {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--nvb-color-neutral-600);
+}
+
+.nvb-icon-attr__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+  gap: 4px;
+  max-height: 176px;
+  overflow-y: auto;
+}
+
+.nvb-icon-attr__item {
+  width: 100%;
+  aspect-ratio: 1;
+  font-size: 18px;
+  border-color: transparent;
+}
+
+.nvb-icon-attr__item:hover,
+.nvb-icon-attr__item:focus-visible {
+  background: var(--nvb-color-neutral-100);
+  border-color: var(--nvb-color-neutral-300);
+  outline: none;
+}
+
+.nvb-icon-attr__item--active {
+  background: color-mix(in oklab, var(--nvb-color-primary-500) 12%, var(--nvb-color-neutral-000));
+  border-color: var(--nvb-color-primary-500);
+  color: var(--nvb-color-primary-700);
+}
+
+.nvb-icon-attr__empty,
+.nvb-icon-attr__hint {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--nvb-color-neutral-600);
+}
+
+.nvb-icon-attr__svg {
+  min-height: 72px;
+  resize: vertical;
+  font-family: var(--nvb-font-mono, ui-monospace, monospace);
+  font-size: 11px;
+}
+
+.nvb-icon-attr__svg-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nvb-icon-attr__apply {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 10px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--nvb-color-primary-600);
+  border-radius: var(--nvb-radius-sm);
+  background: var(--nvb-color-primary-600);
+  color: var(--nvb-color-neutral-000);
+}
+
+.nvb-icon-attr__apply:disabled {
+  cursor: default;
+  opacity: 0.5;
+}

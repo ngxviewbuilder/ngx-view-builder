@@ -1,0 +1,41 @@
+/// The HTTP method mark, coloured as the data source editor colours it, plus a fixed
+/// width so paths line up in a list.
+@mixin badge($selector) {
+  #{$selector} {
+    flex: 0 0 auto;
+    min-width: 52px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: color-mix(in oklab, currentColor 10%, transparent);
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+
+    &[data-method='get'] {
+      color: var(--nvb-color-success-700, #15803d);
+    }
+
+    &[data-method='post'] {
+      color: var(--nvb-color-warning-700, #b45309);
+    }
+
+    &[data-method='put'] {
+      color: var(--nvb-color-info-700, #1d4ed8);
+    }
+
+    &[data-method='patch'] {
+      color: var(--nvb-color-primary-700);
+    }
+
+    &[data-method='delete'] {
+      color: var(--nvb-color-risk-700, #b91c1c);
+    }
+
+    /* Event streams and WebSocket channels: a connection, not a request. */
+    &[data-method='live'] {
+      color: var(--nvb-color-info-700, #1d4ed8);
+      background: color-mix(in oklab, currentColor 14%, transparent);
+    }
+  }
+}

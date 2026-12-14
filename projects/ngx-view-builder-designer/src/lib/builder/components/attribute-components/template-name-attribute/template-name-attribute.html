@@ -1,0 +1,31 @@
+<nvb-select
+  class="nvb-control__text-input"
+  [ngModel]="property().value || ''"
+  (ngModelChange)="setValue($event)"
+  data-testid="template-name-select"
+>
+  <option value="">--</option>
+  @for (name of templateNames(); track name) {
+    <option [value]="name">{{ name }}</option>
+  }
+</nvb-select>
+
+@if (selectedTemplateSlots().length > 0) {
+  <div class="nvb-template-field-map">
+    <div class="nvb-template-field-map__title">
+      {{ 'templates.fields.title' | uiT: 'Template fields' }}
+    </div>
+    @for (slot of selectedTemplateSlots(); track slot; let tidIndex1 = $index) {
+      <label class="nvb-template-field-map__row">
+        <span>{{ 'templates.fields.slot' | uiT: 'Field' }} {{ slot }}</span>
+        <input [attr.data-testid]="tid('text-input', tidIndex1)"
+          type="text"
+          class="nvb-control__text-input"
+          [ngModel]="getFieldMapValue(slot)"
+          (ngModelChange)="setFieldMapValue(slot, $event)"
+          [placeholder]="'templates.fields.placeholder' | uiT: 'e.g. jarStatus or status.code'"
+        />
+      </label>
+    }
+  </div>
+}

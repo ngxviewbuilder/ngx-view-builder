@@ -1,0 +1,622 @@
+/* `.nvb-theme-scope`: an element with its own palette (the builder's canvas draws a view in
+   the view's theme) declares these again, since tokens written in other tokens resolve where
+   they are declared. */
+.nvb-root,
+.nvb-theme-scope {
+  --nvb-control-height: 40px;
+  --nvb-control-height-sm: 32px;
+  --nvb-control-padding-x: 12px;
+  --nvb-control-font-size: 14px;
+  --nvb-control-font-weight: 400;
+  --nvb-control-radius: var(--nvb-radius-md);
+  --nvb-input-height: 40px;
+  --nvb-input-padding-x: 12px;
+  --nvb-input-font-size: 14px;
+  --nvb-input-radius: var(--nvb-radius-md);
+  --nvb-input-border-width: 1px;
+  --nvb-input-border-color: var(--nvb-color-neutral-300);
+  --nvb-input-bg: var(--nvb-color-neutral-000);
+  --nvb-input-text-color: var(--nvb-color-neutral-800);
+  --nvb-input-placeholder-color: var(--nvb-color-neutral-500);
+  --nvb-input-focus-border-color: var(--nvb-color-primary-500);
+  --nvb-input-disabled-bg: var(--nvb-color-neutral-100);
+  --nvb-input-disabled-text-color: var(--nvb-color-neutral-500);
+  --nvb-input-error-border-color: var(--nvb-color-risk-500);
+  --nvb-input-error-focus-border-color: var(--nvb-color-risk-600);
+  --nvb-textarea-min-height: 120px;
+  --nvb-textarea-padding-x: 12px;
+  --nvb-textarea-padding-y: 12px;
+  --nvb-control-button-border-width: 1px;
+  --nvb-control-button-border-color: var(--nvb-color-neutral-300);
+  --nvb-control-button-bg: var(--nvb-color-neutral-000);
+  --nvb-control-button-text-color: var(--nvb-color-primary-700);
+  --nvb-control-button-hover-border-color: var(--nvb-color-primary-300);
+  --nvb-control-button-hover-bg: color-mix(
+    in oklab,
+    var(--nvb-color-primary-050) 40%,
+    var(--nvb-color-neutral-000)
+  );
+  --nvb-control-button-hover-text-color: var(--nvb-color-primary-800);
+  --nvb-checkbox-size: 18px;
+  --nvb-checkbox-border-width: 1.5px;
+  --nvb-checkbox-radius: var(--nvb-radius-sm);
+  --nvb-checkbox-border-color: var(--nvb-color-neutral-300);
+  --nvb-checkbox-bg: var(--nvb-color-neutral-000);
+  --nvb-checkbox-checked-bg: var(--nvb-color-primary-500);
+  --nvb-checkbox-checked-border-color: var(--nvb-color-primary-500);
+  --nvb-checkbox-check-color: var(--nvb-color-neutral-000);
+  --nvb-checkbox-disabled-bg: var(--nvb-color-neutral-100);
+  --nvb-checkbox-disabled-opacity: 0.5;
+  --nvb-radio-size: 18px;
+  --nvb-radio-border-width: 1.5px;
+  --nvb-radio-border-color: var(--nvb-color-neutral-300);
+  --nvb-radio-bg: var(--nvb-color-neutral-000);
+  --nvb-radio-checked-border-color: var(--nvb-color-primary-500);
+  --nvb-radio-dot-size: 8px;
+  --nvb-radio-dot-color: var(--nvb-color-primary-500);
+  --nvb-radio-disabled-bg: var(--nvb-color-neutral-100);
+  --nvb-radio-disabled-opacity: 0.5;
+  --nvb-focus-ring:
+    0 0 0 1px var(--nvb-color-neutral-000),
+    0 0 0 3px color-mix(in oklab, var(--nvb-color-primary-400) 55%, transparent);
+  --nvb-font-family: var(
+    --nvb-font-family-base,
+    'Segoe UI Variable Text',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Helvetica Neue',
+    sans-serif
+  );
+
+  font-family: var(--nvb-font-family);
+  color: var(--nvb-color-text-800);
+}
+
+:where(
+  .nvb-root input[type='text'],
+  .nvb-root input[type='number'],
+  .nvb-root input[type='email'],
+  .nvb-root input[type='search'],
+  .nvb-root input[type='tel'],
+  .nvb-root input[type='url'],
+  .nvb-root input[type='password'],
+  .nvb-root input[type='date'],
+  .nvb-root input[type='datetime-local'],
+  .nvb-root input[type='month'],
+  .nvb-root input[type='time'],
+  .nvb-root input[type='week'],
+  .nvb-root select,
+  .nvb-root textarea
+) {
+  border: var(--nvb-input-border-width) solid var(--nvb-input-border-color);
+  border-radius: var(--nvb-input-radius);
+  background: var(--nvb-input-bg);
+  color: var(--nvb-input-text-color);
+  font-family: var(--nvb-font-family);
+  font-size: var(--nvb-input-font-size);
+  line-height: 20px;
+  box-shadow: none;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+:where(
+  .nvb-root input[type='text'],
+  .nvb-root input[type='number'],
+  .nvb-root input[type='email'],
+  .nvb-root input[type='search'],
+  .nvb-root input[type='tel'],
+  .nvb-root input[type='url'],
+  .nvb-root input[type='password'],
+  .nvb-root input[type='date'],
+  .nvb-root input[type='datetime-local'],
+  .nvb-root input[type='month'],
+  .nvb-root input[type='time'],
+  .nvb-root input[type='week'],
+  .nvb-root select
+) {
+  min-height: var(--nvb-input-height);
+  padding: 0 var(--nvb-input-padding-x);
+}
+
+:where(.nvb-root textarea) {
+  min-height: var(--nvb-textarea-min-height);
+  padding: var(--nvb-textarea-padding-y) var(--nvb-textarea-padding-x);
+  resize: vertical;
+}
+
+:where(
+  .nvb-root input[type='text']:focus,
+  .nvb-root input[type='number']:focus,
+  .nvb-root input[type='email']:focus,
+  .nvb-root input[type='search']:focus,
+  .nvb-root input[type='tel']:focus,
+  .nvb-root input[type='url']:focus,
+  .nvb-root input[type='password']:focus,
+  .nvb-root input[type='date']:focus,
+  .nvb-root input[type='datetime-local']:focus,
+  .nvb-root input[type='month']:focus,
+  .nvb-root input[type='time']:focus,
+  .nvb-root input[type='week']:focus,
+  .nvb-root select:focus,
+  .nvb-root textarea:focus
+) {
+  border-color: var(--nvb-input-focus-border-color);
+  box-shadow: var(--nvb-focus-ring);
+  outline: 0;
+}
+
+:where(.nvb-root input::placeholder, .nvb-root textarea::placeholder) {
+  color: var(--nvb-input-placeholder-color);
+  opacity: 1;
+}
+
+:where(
+  .nvb-root input[type='text']:disabled,
+  .nvb-root input[type='number']:disabled,
+  .nvb-root input[type='email']:disabled,
+  .nvb-root input[type='search']:disabled,
+  .nvb-root input[type='tel']:disabled,
+  .nvb-root input[type='url']:disabled,
+  .nvb-root input[type='password']:disabled,
+  .nvb-root input[type='date']:disabled,
+  .nvb-root input[type='datetime-local']:disabled,
+  .nvb-root input[type='month']:disabled,
+  .nvb-root input[type='time']:disabled,
+  .nvb-root input[type='week']:disabled,
+  .nvb-root select:disabled,
+  .nvb-root textarea:disabled
+) {
+  background-color: var(--nvb-input-disabled-bg);
+  color: var(--nvb-input-disabled-text-color);
+  cursor: not-allowed;
+}
+
+.nvb-root [data-nvb-icon-rendered='true'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.nvb-root span[data-nvb-icon-rendered='true'] {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+
+.nvb-root [data-nvb-icon-rendered='true'] > svg {
+  width: 1em;
+  height: 1em;
+  display: block;
+  fill: currentColor;
+}
+
+.nvb-root .nvb-control__text-input,
+.nvb-root .nvb-control__attribute-input,
+.nvb-root .nvb-control__column-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--nvb-input-height);
+  padding: 0 var(--nvb-input-padding-x);
+  font-size: var(--nvb-input-font-size);
+  line-height: 1.4;
+  color: var(--nvb-input-text-color);
+  border-radius: var(--nvb-input-radius);
+  outline: none;
+  font-family: var(--nvb-font-family);
+  box-shadow: none;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.nvb-root .nvb-control__text-input,
+.nvb-root .nvb-control__attribute-input {
+  border: var(--nvb-input-border-width) solid var(--nvb-input-border-color);
+  background-color: var(--nvb-input-bg);
+}
+
+.nvb-root .nvb-control__column-input {
+  border: var(--nvb-input-border-width) solid transparent;
+  background-color: var(--nvb-input-bg);
+}
+
+.nvb-root .nvb-control__text-input:focus,
+.nvb-root .nvb-control__attribute-input:focus,
+.nvb-root .nvb-control__column-input:focus {
+  border-color: var(--nvb-input-focus-border-color);
+  box-shadow: var(--nvb-focus-ring);
+}
+
+.nvb-root .nvb-field--has-errors .nvb-control__text-input,
+.nvb-root .nvb-field--has-errors .nvb-control__attribute-input,
+.nvb-root .nvb-field--has-errors .nvb-control__column-input,
+.nvb-root .nvb-field--has-errors input[type='text'],
+.nvb-root .nvb-field--has-errors input[type='number'],
+.nvb-root .nvb-field--has-errors input[type='email'],
+.nvb-root .nvb-field--has-errors input[type='search'],
+.nvb-root .nvb-field--has-errors input[type='tel'],
+.nvb-root .nvb-field--has-errors input[type='url'],
+.nvb-root .nvb-field--has-errors input[type='password'],
+.nvb-root .nvb-field--has-errors select,
+.nvb-root .nvb-field--has-errors textarea {
+  border-color: var(--nvb-input-error-border-color);
+}
+
+.nvb-root .nvb-field--has-errors .nvb-control__text-input:focus,
+.nvb-root .nvb-field--has-errors .nvb-control__attribute-input:focus,
+.nvb-root .nvb-field--has-errors .nvb-control__column-input:focus,
+.nvb-root .nvb-field--has-errors input[type='text']:focus,
+.nvb-root .nvb-field--has-errors input[type='number']:focus,
+.nvb-root .nvb-field--has-errors input[type='email']:focus,
+.nvb-root .nvb-field--has-errors input[type='search']:focus,
+.nvb-root .nvb-field--has-errors input[type='tel']:focus,
+.nvb-root .nvb-field--has-errors input[type='url']:focus,
+.nvb-root .nvb-field--has-errors input[type='password']:focus,
+.nvb-root .nvb-field--has-errors select:focus,
+.nvb-root .nvb-field--has-errors textarea:focus {
+  border-color: var(--nvb-input-error-focus-border-color);
+}
+
+.nvb-root .nvb-field--has-errors .nvb-control__checkbox-input,
+.nvb-root .nvb-field--has-errors .nvb-control__radio-input {
+  border-color: var(--nvb-input-error-border-color);
+}
+
+.nvb-root .nvb-control__column-input:disabled {
+  background-color: var(--nvb-input-disabled-bg);
+  color: var(--nvb-input-disabled-text-color);
+  cursor: not-allowed;
+}
+
+.nvb-root
+  :where(
+    .nvb-page,
+    .nvb-page__content,
+    .nvb-panel,
+    .nvb-panel__body,
+    .nvb-panel__content,
+    .nvb-row,
+    .nvb-row-content,
+    .nvb-column,
+    .nvb-field,
+    .nvb-field__content,
+    select-element,
+    multi-select-element,
+    autocomplete-element,
+    datepicker-element,
+    date-range-element,
+    phone-input-element,
+    nvb-select
+  ):has(
+    :where(
+      .nvb-select-container--open,
+      .nvb-multi-select-container--open,
+      .nvb-autocomplete--open,
+      .nvb-datepicker--open,
+      .nvb-date-range--open,
+      .nvb-select__control--open
+    )
+  ) {
+  position: relative;
+  z-index: var(--nvb-floating-overlay-container-z-index, 2147482990);
+  overflow: visible;
+}
+
+.nvb-root textarea.nvb-control__attribute-input,
+.nvb-root textarea.nvb-control__text-input,
+.nvb-root textarea.nvb-control__column-input {
+  min-height: var(--nvb-textarea-min-height);
+  padding: var(--nvb-textarea-padding-y) var(--nvb-textarea-padding-x);
+  line-height: 1.35;
+}
+
+.nvb-root .nvb-control__checkbox-input {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: var(--nvb-checkbox-size);
+  min-width: var(--nvb-checkbox-size);
+  height: var(--nvb-checkbox-size);
+  min-height: var(--nvb-checkbox-size);
+  border: var(--nvb-checkbox-border-width) solid var(--nvb-checkbox-border-color);
+  border-radius: var(--nvb-checkbox-radius);
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  background-color: var(--nvb-checkbox-bg);
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.nvb-root .nvb-control__checkbox-input:hover {
+  border-color: var(--nvb-checkbox-checked-border-color);
+}
+
+.nvb-root .nvb-control__checkbox-input:focus-visible {
+  outline: 0;
+  box-shadow: var(--nvb-focus-ring);
+}
+
+.nvb-root .nvb-control__checkbox-input:checked {
+  background-color: var(--nvb-checkbox-checked-bg);
+  border-color: var(--nvb-checkbox-checked-border-color);
+}
+
+.nvb-root .nvb-control__checkbox-input:checked::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 5px;
+  height: 8px;
+  border: solid var(--nvb-checkbox-check-color);
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+  transform-origin: center;
+}
+
+.nvb-root .nvb-control__checkbox-input:disabled {
+  cursor: not-allowed;
+  opacity: var(--nvb-checkbox-disabled-opacity);
+  background-color: var(--nvb-checkbox-disabled-bg);
+}
+
+.nvb-root .nvb-control__radio-input {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: var(--nvb-radio-size);
+  min-width: var(--nvb-radio-size);
+  height: var(--nvb-radio-size);
+  min-height: var(--nvb-radio-size);
+  border: var(--nvb-radio-border-width) solid var(--nvb-radio-border-color);
+  border-radius: 50%;
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  background-color: var(--nvb-radio-bg);
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.nvb-root .nvb-control__radio-input:hover {
+  border-color: var(--nvb-radio-checked-border-color);
+}
+
+.nvb-root .nvb-control__radio-input:focus-visible {
+  outline: 0;
+  box-shadow: var(--nvb-focus-ring);
+}
+
+.nvb-root .nvb-control__radio-input:checked {
+  border-color: var(--nvb-radio-checked-border-color);
+}
+
+.nvb-root .nvb-control__radio-input:checked::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--nvb-radio-dot-size);
+  height: var(--nvb-radio-dot-size);
+  border-radius: 50%;
+  background-color: var(--nvb-radio-dot-color);
+}
+
+.nvb-root .nvb-control__radio-input:disabled {
+  cursor: not-allowed;
+  opacity: var(--nvb-radio-disabled-opacity);
+  background-color: var(--nvb-radio-disabled-bg);
+}
+
+.nvb-root input[type='number']::-webkit-inner-spin-button,
+.nvb-root input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ── Select Button (ButtonGroup) ─────────────────────────────────────── */
+
+.nvb-root .nvb-select-button--buttons {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.nvb-root .nvb-select-button--buttons.nvb-select-button--vertical {
+  flex-direction: column;
+}
+
+.nvb-root .nvb-select-button--buttons .nvb-select-button__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--nvb-control-height, 36px);
+  padding: 0 14px;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: 0;
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-800);
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  z-index: 0;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.nvb-root .nvb-select-button--buttons.nvb-select-button--horizontal .nvb-select-button__option + .nvb-select-button__option {
+  margin-left: -1px;
+}
+
+.nvb-root .nvb-select-button--buttons.nvb-select-button--vertical .nvb-select-button__option + .nvb-select-button__option {
+  margin-top: -1px;
+}
+
+.nvb-root .nvb-select-button--buttons.nvb-select-button--horizontal .nvb-select-button__option:first-child { border-radius: var(--nvb-radius-md) 0 0 var(--nvb-radius-md); }
+.nvb-root .nvb-select-button--buttons.nvb-select-button--horizontal .nvb-select-button__option:last-child { border-radius: 0 var(--nvb-radius-md) var(--nvb-radius-md) 0; }
+.nvb-root .nvb-select-button--buttons.nvb-select-button--horizontal .nvb-select-button__option:first-child:last-child { border-radius: var(--nvb-radius-md); }
+.nvb-root .nvb-select-button--buttons.nvb-select-button--vertical .nvb-select-button__option:first-child { border-radius: var(--nvb-radius-md) var(--nvb-radius-md) 0 0; }
+.nvb-root .nvb-select-button--buttons.nvb-select-button--vertical .nvb-select-button__option:last-child { border-radius: 0 0 var(--nvb-radius-md) var(--nvb-radius-md); }
+.nvb-root .nvb-select-button--buttons.nvb-select-button--vertical .nvb-select-button__option:first-child:last-child { border-radius: var(--nvb-radius-md); }
+
+.nvb-root .nvb-select-button--buttons .nvb-select-button__option:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--nvb-color-neutral-100) 80%, var(--nvb-color-neutral-000));
+  border-color: var(--nvb-color-neutral-400);
+  z-index: 1;
+}
+
+.nvb-root .nvb-select-button--buttons .nvb-select-button__option:focus-visible {
+  outline: 0;
+  z-index: 2;
+  box-shadow: var(--nvb-focus-ring, 0 0 0 3px color-mix(in oklab, var(--nvb-color-primary-500) 18%, transparent));
+}
+
+.nvb-root .nvb-select-button--buttons .nvb-select-button__option--selected {
+  background: color-mix(in oklab, var(--nvb-color-primary-500) 10%, var(--nvb-color-neutral-000, white));
+  border-color: var(--nvb-color-primary-500);
+  color: var(--nvb-color-primary-700);
+  font-weight: 600;
+  z-index: 1;
+}
+
+.nvb-root .nvb-select-button--buttons .nvb-select-button__option--tone-neutral.nvb-select-button__option--selected {
+  background: color-mix(in oklab, var(--nvb-color-neutral-700) 10%, var(--nvb-color-neutral-000, white));
+  border-color: var(--nvb-color-neutral-500);
+  color: var(--nvb-color-neutral-900);
+}
+
+.nvb-root .nvb-select-button--buttons .nvb-select-button__option--tone-success.nvb-select-button__option--selected {
+  background: color-mix(in oklab, var(--nvb-color-success-500) 10%, var(--nvb-color-neutral-000, white));
+  border-color: var(--nvb-color-success-500);
+  color: var(--nvb-color-success-700);
+}
+
+.nvb-root .nvb-select-button--buttons .nvb-select-button__option--tone-warning.nvb-select-button__option--selected {
+  background: color-mix(in oklab, var(--nvb-color-warning-500) 12%, var(--nvb-color-neutral-000, white));
+  border-color: var(--nvb-color-warning-500);
+  color: var(--nvb-color-warning-800);
+}
+
+.nvb-root .nvb-select-button--buttons .nvb-select-button__option--tone-risk.nvb-select-button__option--selected {
+  background: color-mix(in oklab, var(--nvb-color-risk-500) 10%, var(--nvb-color-neutral-000, white));
+  border-color: var(--nvb-color-risk-500);
+  color: var(--nvb-color-risk-700);
+}
+
+.nvb-root .nvb-select-button--buttons .nvb-select-button__option:disabled,
+.nvb-root .nvb-select-button--buttons .nvb-select-button__option--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nvb-root .nvb-select-button--buttons.nvb-select-button--size-small .nvb-select-button__option {
+  height: var(--nvb-control-height-sm, 28px);
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.nvb-root .nvb-select-button--buttons.nvb-select-button--size-large .nvb-select-button__option {
+  height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+/* ── Segmented variant ───────────────────────────────────────────────── */
+
+.nvb-root .nvb-select-button--segmented {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: var(--nvb-radius-full);
+  background: color-mix(in oklab, var(--nvb-color-neutral-100) 85%, var(--nvb-color-neutral-000));
+  border: 1px solid color-mix(in oklab, var(--nvb-color-neutral-300) 55%, transparent);
+}
+
+.nvb-root .nvb-select-button--segmented.nvb-select-button--vertical {
+  flex-direction: column;
+  border-radius: 14px;
+}
+
+.nvb-root .nvb-select-button--segmented .nvb-select-button__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--nvb-control-height, 36px);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--nvb-radius-full);
+  background: transparent;
+  color: var(--nvb-color-neutral-600);
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.nvb-root .nvb-select-button--segmented.nvb-select-button--vertical .nvb-select-button__option {
+  border-radius: 11px;
+}
+
+.nvb-root .nvb-select-button--segmented .nvb-select-button__option:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--nvb-color-neutral-000) 60%, transparent);
+  color: var(--nvb-color-neutral-800);
+}
+
+.nvb-root .nvb-select-button--segmented .nvb-select-button__option--selected {
+  background: var(--nvb-color-neutral-000, #ffffff);
+  color: var(--nvb-color-neutral-900);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.nvb-root .nvb-select-button--segmented .nvb-select-button__option:disabled,
+.nvb-root .nvb-select-button--segmented .nvb-select-button__option--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nvb-root .nvb-select-button--segmented.nvb-select-button--size-small .nvb-select-button__option {
+  min-height: var(--nvb-control-height-sm, 28px);
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.nvb-root .nvb-select-button--segmented.nvb-select-button--size-large .nvb-select-button__option {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+}

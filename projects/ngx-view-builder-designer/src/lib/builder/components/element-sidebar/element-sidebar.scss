@@ -1,0 +1,407 @@
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+.nvb-element-sidebar {
+  --nvb-input-height: 32px;
+  --nvb-control-height: 36px;
+  --nvb-input-radius: var(--nvb-radius-md);
+  --nvb-control-radius: var(--nvb-radius-md);
+  --nvb-input-font-size: 12px;
+  --nvb-control-font-size: 12px;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+
+  /* ── Tab bar ── */
+  /* ── Panel content ── */
+  &__elements-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+
+    /* Container for the tile container queries, which live in the draggable-item styles. */
+    container-type: inline-size;
+    container-name: nvb-element-sidebar;
+  }
+
+  &__search-panel {
+    flex: 0 0 auto;
+    display: grid;
+    gap: 0;
+    min-width: 0;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--nvb-color-neutral-200);
+    background: var(--nvb-color-neutral-000);
+  }
+
+  &__search-block {
+    display: grid;
+    gap: 0;
+    min-width: 0;
+  }
+
+  &__search-input-wrap {
+    position: relative;
+  }
+
+  &__search-title {
+    display: none;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--nvb-color-neutral-400);
+    padding: 0 2px;
+  }
+
+  &__search-input-wrap .nvb-search-field__input {
+    border-color: var(--nvb-color-neutral-300);
+  }
+
+  &__search-results {
+    display: grid;
+    gap: 12px;
+  }
+
+  &__search-section {
+    display: grid;
+    gap: 3px;
+  }
+
+  &__search-section-title {
+    margin: 4px 2px 2px;
+    color: var(--nvb-color-neutral-400);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  &__search-result {
+    display: grid;
+    gap: 2px;
+  }
+
+  &__search-meta {
+    font-size: 11px;
+    color: var(--nvb-color-neutral-400);
+    padding-left: 8px;
+  }
+
+  /* ── Tree ── */
+  &__tree {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    font-size: 13px;
+    padding: 8px;
+    display: grid;
+    gap: 2px;
+    align-content: start;
+  }
+
+  &__tree-node {
+    min-width: 0;
+  }
+
+  &__tree-node-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--nvb-radius-md);
+    border: none;
+    width: 100%;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    color: var(--nvb-color-neutral-700);
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 0.1s ease,
+      color 0.1s ease;
+
+    &:hover {
+      background: color-mix(in oklab, var(--nvb-color-primary-050) 30%, var(--nvb-color-neutral-000));
+      color: var(--nvb-color-neutral-900);
+    }
+
+    &:focus-visible {
+      outline: 0;
+      box-shadow: var(--nvb-focus-ring);
+    }
+
+    &--open {
+      background: color-mix(in oklab, var(--nvb-color-primary-500) 10%, var(--nvb-color-neutral-000));
+      color: var(--nvb-color-primary-700);
+    }
+
+    &--group {
+      padding: 6px 8px;
+      color: var(--nvb-color-neutral-500);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: transparent;
+
+      &:hover {
+        background: var(--nvb-color-neutral-050);
+        color: var(--nvb-color-neutral-700);
+      }
+    }
+  }
+
+  &__tree-toggle {
+    font-size: 14px;
+    width: 16px;
+    height: 16px;
+    color: var(--nvb-color-neutral-400);
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__tree-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: var(--nvb-radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--nvb-color-primary-600);
+    background: color-mix(in oklab, var(--nvb-color-primary-500) 12%, var(--nvb-color-neutral-050));
+    flex: 0 0 auto;
+    font-size: 12px;
+  }
+
+  &__tree-label {
+    flex: 1;
+    min-width: 0;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // The same count chip as the footer tabs: centred on both axes, shown only above zero.
+  &__tree-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    margin-left: auto;
+    padding: 0 6px;
+    border: 1px solid var(--nvb-color-primary-200);
+    border-radius: var(--nvb-radius-sm);
+    background: var(--nvb-color-primary-050);
+    color: var(--nvb-color-primary-700);
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    flex: 0 0 auto;
+  }
+
+  &__tree-children {
+    margin: 2px 0;
+    display: grid;
+    gap: 1px;
+  }
+
+  /* Tile grid: a narrow sidebar fits one per row, and widening it gives 2, 3 then 4 columns.
+     auto-fill with a fixed minimum keeps every tile the same size. */
+  &__tree-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+    gap: 6px;
+    margin: 4px 0 8px;
+    padding: 0 2px;
+  }
+
+  &__tree-item {
+    border-radius: var(--nvb-control-radius);
+    min-width: 0;
+
+    &:last-child {
+      margin-bottom: 2px;
+    }
+  }
+
+  &__tree-item--tile {
+    display: block;
+    min-width: 0;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__tree-item--disabled {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  /* ── Library ── */
+  &__library {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 6px;
+    padding: 12px;
+    overflow: auto;
+  }
+
+  &__library-save {
+    border: 1px solid var(--nvb-color-neutral-200);
+    background: var(--nvb-color-neutral-000);
+    color: var(--nvb-color-neutral-600);
+    min-height: var(--nvb-control-height);
+    border-radius: var(--nvb-control-radius);
+    padding: 0 var(--nvb-control-padding-x);
+    font-size: var(--nvb-control-font-size);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 0.1s ease,
+      border-color 0.1s ease;
+
+    &:hover:not(:disabled) {
+      background: var(--nvb-color-neutral-050);
+      border-color: var(--nvb-color-neutral-300);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__library-search {
+    width: 100%;
+    border-color: var(--nvb-color-neutral-300);
+  }
+
+  &__search-clear {
+    color: var(--nvb-color-neutral-500);
+  }
+
+  &__library-empty {
+    margin: 0;
+    color: var(--nvb-color-neutral-400);
+    font-size: 12px;
+  }
+
+  &__library-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__library-list--nested {
+    margin: 2px 0 6px;
+    padding: 0 2px;
+  }
+
+  &__library-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__library-item &__tree-item {
+    flex: 1;
+  }
+
+  &__library-delete {
+    border: none;
+    background: transparent;
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+    border-radius: var(--nvb-radius-md);
+    color: var(--nvb-color-neutral-400);
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    transition:
+      color 0.1s ease,
+      background-color 0.1s ease;
+
+    &:hover {
+      color: var(--nvb-color-risk-600);
+      background: var(--nvb-color-risk-050);
+    }
+
+    &:focus-visible {
+      outline: 0;
+      box-shadow: var(--nvb-focus-ring);
+    }
+  }
+
+  &__library-action {
+    border: 1px solid var(--nvb-color-neutral-200);
+    background: var(--nvb-color-neutral-000);
+    min-height: var(--nvb-control-height);
+    border-radius: var(--nvb-radius-md);
+    padding: 0 8px;
+    color: var(--nvb-color-neutral-600);
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color 0.1s ease,
+      border-color 0.1s ease;
+
+    &:hover {
+      background: var(--nvb-color-neutral-050);
+      border-color: var(--nvb-color-neutral-300);
+    }
+  }
+}
+
+/* The narrowest sidebar, around 130px: tiles keep only their icons, so two fit per row. */
+@container nvb-element-sidebar (max-width: 160px) {
+  .nvb-element-sidebar__search-panel {
+    padding: 8px 6px;
+  }
+
+  .nvb-element-sidebar__tree {
+    padding: 6px;
+  }
+
+  .nvb-element-sidebar__tree-items {
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 4px;
+  }
+
+  .nvb-element-sidebar__tree-node-header {
+    padding: 8px 6px;
+    gap: 6px;
+  }
+
+  .nvb-element-sidebar__tree-node-header--group {
+    padding: 6px;
+  }
+}

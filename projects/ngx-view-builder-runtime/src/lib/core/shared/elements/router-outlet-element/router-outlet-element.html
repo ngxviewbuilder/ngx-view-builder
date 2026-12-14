@@ -1,0 +1,36 @@
+<element-wrapper [model]="model()">
+  <section class="nvb-router-outlet" [attr.data-testid]="tid('root')">
+    @if (isEditor) {
+      <div class="nvb-router-outlet__placeholder">
+        <div class="nvb-router-outlet__placeholder-title">
+          {{ 'routerOutlet.placeholder' | uiT: 'Router outlet' }}
+        </div>
+        <div class="nvb-router-outlet__placeholder-hint">
+          @if (outletName(); as name) {
+            {{ 'routerOutlet.namedHint' | uiT: 'Named outlet' }}: {{ name }}
+          } @else {
+            {{
+              'routerOutlet.primaryHint'
+                | uiT: 'Primary outlet  routed content renders here at runtime.'
+            }}
+          }
+        </div>
+      </div>
+    } @else if (outletName(); as name) {
+      <router-outlet
+        [name]="name"
+        (activate)="onActivate($event)"
+        (deactivate)="onDeactivate($event)"
+        (attach)="onAttach($event)"
+        (detach)="onDetach($event)"
+      />
+    } @else {
+      <router-outlet
+        (activate)="onActivate($event)"
+        (deactivate)="onDeactivate($event)"
+        (attach)="onAttach($event)"
+        (detach)="onDetach($event)"
+      />
+    }
+  </section>
+</element-wrapper>

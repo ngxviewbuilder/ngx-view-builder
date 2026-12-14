@@ -1,0 +1,421 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+/* ─── TONE VARIABLES ────────────────────────────────────────────────── */
+
+.nvb-select-button__option--tone-primary {
+  --nvb-sb-accent: var(--nvb-select-button-color, var(--nvb-color-primary-500));
+  --nvb-sb-accent-fg: var(--nvb-select-button-text-color, var(--nvb-color-primary-700));
+  --nvb-sb-accent-bg: var(
+    --nvb-select-button-selected-bg,
+    color-mix(in oklab, var(--nvb-sb-accent) 10%, var(--nvb-color-neutral-000, white))
+  );
+  --nvb-sb-accent-border: var(--nvb-sb-accent);
+}
+
+.nvb-select-button__option--tone-neutral {
+  --nvb-sb-accent: var(--nvb-select-button-color, var(--nvb-color-neutral-700));
+  --nvb-sb-accent-fg: var(--nvb-select-button-text-color, var(--nvb-color-neutral-900));
+  --nvb-sb-accent-bg: var(
+    --nvb-select-button-selected-bg,
+    color-mix(in oklab, var(--nvb-sb-accent) 10%, var(--nvb-color-neutral-000, white))
+  );
+  --nvb-sb-accent-border: var(--nvb-select-button-color, var(--nvb-color-neutral-500));
+}
+
+.nvb-select-button__option--tone-success {
+  --nvb-sb-accent: var(--nvb-select-button-color, var(--nvb-color-success-500));
+  --nvb-sb-accent-fg: var(--nvb-select-button-text-color, var(--nvb-color-success-700));
+  --nvb-sb-accent-bg: var(
+    --nvb-select-button-selected-bg,
+    color-mix(in oklab, var(--nvb-sb-accent) 10%, var(--nvb-color-neutral-000, white))
+  );
+  --nvb-sb-accent-border: var(--nvb-sb-accent);
+}
+
+.nvb-select-button__option--tone-info {
+  --nvb-sb-accent: var(--nvb-select-button-color, var(--nvb-color-info-500));
+  --nvb-sb-accent-fg: var(--nvb-select-button-text-color, var(--nvb-color-info-700));
+  --nvb-sb-accent-bg: var(
+    --nvb-select-button-selected-bg,
+    color-mix(in oklab, var(--nvb-sb-accent) 10%, var(--nvb-color-neutral-000, white))
+  );
+  --nvb-sb-accent-border: var(--nvb-sb-accent);
+}
+
+.nvb-select-button__option--tone-warning {
+  --nvb-sb-accent: var(--nvb-select-button-color, var(--nvb-color-warning-500));
+  --nvb-sb-accent-fg: var(--nvb-select-button-text-color, var(--nvb-color-warning-800));
+  --nvb-sb-accent-bg: var(
+    --nvb-select-button-selected-bg,
+    color-mix(in oklab, var(--nvb-sb-accent) 12%, var(--nvb-color-neutral-000, white))
+  );
+  --nvb-sb-accent-border: var(--nvb-sb-accent);
+}
+
+.nvb-select-button__option--tone-risk {
+  --nvb-sb-accent: var(--nvb-select-button-color, var(--nvb-color-risk-500));
+  --nvb-sb-accent-fg: var(--nvb-select-button-text-color, var(--nvb-color-risk-700));
+  --nvb-sb-accent-bg: var(
+    --nvb-select-button-selected-bg,
+    color-mix(in oklab, var(--nvb-sb-accent) 10%, var(--nvb-color-neutral-000, white))
+  );
+  --nvb-sb-accent-border: var(--nvb-sb-accent);
+}
+
+/* ─── BUTTONS VARIANT (Fluent2 ButtonGroup style) ────────────────────── */
+
+.nvb-select-button--buttons {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* More options than fit (a phone, a narrow column) scroll inside the group instead of
+   spilling past it, the way segmented controls behave in native apps. */
+.nvb-select-button--buttons,
+.nvb-select-button--segmented {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.nvb-select-button--buttons::-webkit-scrollbar,
+.nvb-select-button--segmented::-webkit-scrollbar {
+  display: none;
+}
+
+/* Room for the focus ring, which the scroll box would otherwise clip. */
+.nvb-select-button--buttons:not(.nvb-select-button--vertical) {
+  max-width: calc(100% + 6px);
+  margin: -3px;
+  padding: 3px;
+}
+
+.nvb-select-button--buttons.nvb-select-button--vertical {
+  flex-direction: column;
+}
+
+/* ── Button options ── */
+
+.nvb-select-button--buttons .nvb-select-button__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--nvb-control-height, 36px);
+  padding: 0 14px;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: 0;
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-800);
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  z-index: 0;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease,
+    z-index 0s;
+}
+
+/* Collapse adjacent borders  horizontal */
+.nvb-select-button--buttons.nvb-select-button--horizontal
+  .nvb-select-button__option
+  + .nvb-select-button__option {
+  margin-left: -1px;
+}
+
+/* Collapse adjacent borders  vertical */
+.nvb-select-button--buttons.nvb-select-button--vertical
+  .nvb-select-button__option
+  + .nvb-select-button__option {
+  margin-top: -1px;
+}
+
+/* Outer corner rounding  horizontal */
+.nvb-select-button--buttons.nvb-select-button--horizontal .nvb-select-button__option:first-child {
+  border-radius: var(--nvb-radius-sm) 0 0 var(--nvb-radius-sm);
+}
+
+.nvb-select-button--buttons.nvb-select-button--horizontal .nvb-select-button__option:last-child {
+  border-radius: 0 var(--nvb-radius-sm) var(--nvb-radius-sm) 0;
+}
+
+.nvb-select-button--buttons.nvb-select-button--horizontal
+  .nvb-select-button__option:first-child:last-child {
+  border-radius: var(--nvb-radius-sm);
+}
+
+/* Outer corner rounding  vertical */
+.nvb-select-button--buttons.nvb-select-button--vertical .nvb-select-button__option:first-child {
+  border-radius: var(--nvb-radius-sm) var(--nvb-radius-sm) 0 0;
+}
+
+.nvb-select-button--buttons.nvb-select-button--vertical .nvb-select-button__option:last-child {
+  border-radius: 0 0 var(--nvb-radius-sm) var(--nvb-radius-sm);
+}
+
+.nvb-select-button--buttons.nvb-select-button--vertical
+  .nvb-select-button__option:first-child:last-child {
+  border-radius: var(--nvb-radius-sm);
+}
+
+/* Hover */
+.nvb-select-button--buttons .nvb-select-button__option:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--nvb-color-neutral-100) 80%, var(--nvb-color-neutral-000));
+  border-color: var(--nvb-color-neutral-400);
+  z-index: 1;
+}
+
+/* Focus */
+.nvb-select-button--buttons .nvb-select-button__option:focus-visible {
+  outline: 0;
+  z-index: 2;
+  box-shadow: var(
+    --nvb-focus-ring,
+    0 0 0 3px color-mix(in oklab, var(--nvb-color-primary-500) 18%, transparent)
+  );
+}
+
+/* Selected */
+.nvb-select-button--buttons .nvb-select-button__option--selected {
+  background: var(--nvb-sb-accent-bg, color-mix(in oklab, var(--nvb-color-primary-500) 10%, white));
+  border-color: var(--nvb-sb-accent-border, var(--nvb-color-primary-500));
+  color: var(--nvb-sb-accent-fg, var(--nvb-color-primary-700));
+  font-weight: 600;
+  z-index: 1;
+}
+
+.nvb-select-button--buttons .nvb-select-button__option--selected:hover:not(:disabled) {
+  background: color-mix(
+    in oklab,
+    var(--nvb-sb-accent-bg, color-mix(in oklab, var(--nvb-color-primary-500) 10%, white)) 85%,
+    var(--nvb-color-neutral-100)
+  );
+}
+
+/* Disabled */
+.nvb-select-button--buttons .nvb-select-button__option:disabled,
+.nvb-select-button--buttons .nvb-select-button__option--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Size  small */
+.nvb-select-button--size-small .nvb-select-button--buttons .nvb-select-button__option,
+.nvb-select-button--buttons.nvb-select-button--size-small .nvb-select-button__option {
+  height: var(--nvb-control-height-sm, 28px);
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+/* Size  large */
+.nvb-select-button--size-large .nvb-select-button--buttons .nvb-select-button__option,
+.nvb-select-button--buttons.nvb-select-button--size-large .nvb-select-button__option {
+  height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+/* ─── SEGMENTED VARIANT ──────────────────────────────────────────────── */
+
+.nvb-select-button--segmented {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: var(--nvb-radius-sm);
+  background: color-mix(in oklab, var(--nvb-color-neutral-100) 85%, var(--nvb-color-neutral-000));
+  border: 1px solid color-mix(in oklab, var(--nvb-color-neutral-300) 55%, transparent);
+}
+
+.nvb-select-button--segmented.nvb-select-button--vertical {
+  flex-direction: column;
+  border-radius: var(--nvb-radius-sm);
+}
+
+.nvb-select-button--segmented .nvb-select-button__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--nvb-control-height, 36px);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--nvb-radius-sm);
+  background: transparent;
+  color: var(--nvb-color-neutral-600);
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.nvb-select-button--segmented.nvb-select-button--vertical .nvb-select-button__option {
+  border-radius: var(--nvb-radius-sm);
+}
+
+.nvb-select-button--segmented .nvb-select-button__option:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--nvb-color-neutral-000) 60%, transparent);
+  color: var(--nvb-color-neutral-800);
+}
+
+.nvb-select-button--segmented .nvb-select-button__option:focus-visible {
+  outline: 0;
+  box-shadow: var(
+    --nvb-focus-ring,
+    0 0 0 3px color-mix(in oklab, var(--nvb-color-primary-500) 18%, transparent)
+  );
+}
+
+.nvb-select-button--segmented .nvb-select-button__option--selected {
+  background: var(--nvb-sb-accent-bg, var(--nvb-color-neutral-000, #ffffff));
+  color: var(--nvb-sb-accent-fg, var(--nvb-color-neutral-900));
+  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 1px var(--nvb-sb-accent-border, transparent),
+    0 1px 3px rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.nvb-select-button--segmented .nvb-select-button__option--selected:hover:not(:disabled) {
+  background: color-mix(
+    in oklab,
+    var(--nvb-sb-accent-bg, var(--nvb-color-neutral-000, #ffffff)) 85%,
+    var(--nvb-color-neutral-000, #ffffff)
+  );
+}
+
+.nvb-select-button--segmented .nvb-select-button__option:disabled,
+.nvb-select-button--segmented .nvb-select-button__option--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Size  small */
+.nvb-select-button--segmented.nvb-select-button--size-small .nvb-select-button__option {
+  min-height: var(--nvb-control-height-sm, 28px);
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+/* Size  large */
+.nvb-select-button--segmented.nvb-select-button--size-large .nvb-select-button__option {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+
+/* ─── ICON & LABEL ──────────────────────────────────────────────────── */
+
+.nvb-select-button__icon {
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.nvb-select-button__label {
+  white-space: nowrap;
+}
+
+/* ─── BADGE ─────────────────────────────────────────────────────────── */
+
+.nvb-select-button__badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--nvb-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  background: color-mix(
+    in oklab,
+    var(--nvb-sb-accent, var(--nvb-color-primary-500)) 15%,
+    var(--nvb-color-neutral-000, white)
+  );
+  color: var(--nvb-sb-accent-fg, var(--nvb-color-primary-700));
+}
+
+.nvb-select-button__option--selected .nvb-select-button__badge {
+  background: var(--nvb-sb-accent, var(--nvb-color-primary-500));
+  color: var(--nvb-color-neutral-000, #ffffff);
+}
+
+/* ─── LOADING SKELETON ──────────────────────────────────────────────── */
+
+.nvb-select-button--buttons.nvb-select-button--loading,
+.nvb-select-button--segmented.nvb-select-button--loading {
+  width: 100%;
+  cursor: wait;
+}
+
+.nvb-select-button__skeleton {
+  width: 108px;
+  height: 36px;
+  border-radius: var(--nvb-radius-sm);
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--nvb-color-neutral-100) 86%, var(--nvb-color-neutral-000)) 25%,
+    var(--nvb-color-neutral-200) 50%,
+    color-mix(in oklab, var(--nvb-color-neutral-100) 86%, var(--nvb-color-neutral-000)) 75%
+  );
+  background-size: 200% 100%;
+  animation: nvb-select-button-shimmer 1.35s ease-in-out infinite;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--nvb-color-neutral-300) 58%, transparent);
+}
+
+.nvb-select-button--editor-placeholder .nvb-select-button__skeleton {
+  opacity: 0.75;
+  animation: none;
+}
+
+@keyframes nvb-select-button-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* ─── EDITOR PLACEHOLDER ────────────────────────────────────────────── */
+
+.nvb-empty-element-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nvb-space-3);
+}
+
+.nvb-element-title {
+  color: var(--nvb-color-neutral-500);
+  display: flex;
+  align-items: center;
+  gap: var(--nvb-space-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.nvb-element-title span {
+  font-size: 18px;
+}

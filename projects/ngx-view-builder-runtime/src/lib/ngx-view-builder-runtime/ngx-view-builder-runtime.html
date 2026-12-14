@@ -1,0 +1,12 @@
+<section
+  class="ngx-view-builder-renderer nvb-root"
+  data-testid="ngx-view-builder-renderer-root"
+>
+  <runtime-preview
+    [class.nvb-runtime-pending]="!structureRendered()"
+    [viewportSettings]="resolvedViewportSettings()"
+    [runtimePreviewSettings]="resolvedPreviewSettings()"
+  ></runtime-preview>
+</section>
+
+<confirm-dialog />

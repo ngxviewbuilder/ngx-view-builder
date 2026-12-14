@@ -1,0 +1,109 @@
+@if (session(); as currentSession) {
+  <div class="nvb-code-editor" data-testid="code-editor-root">
+    <div class="nvb-code-editor__header" data-testid="code-editor-header" data-dialog-handle>
+      <div class="nvb-code-editor__title">{{ currentSession.title }}</div>
+      <div class="nvb-code-editor__actions">
+        @if (canAskAi()) {
+          <builder-action-button
+            class="nvb-code-editor__button nvb-code-editor__button--ai"
+            [label]="'code.ai.button' | uiT: 'Ask AI'"
+            icon="wand_stars"
+            tone="subtle"
+            size="sm"
+            testId="code-editor-ai-toggle"
+            [active]="aiOpen()"
+            [title]="'code.ai.buttonTitle' | uiT: 'Describe in your own words what this should do, and the AI writes the expression'"
+            (clicked)="toggleAi()"
+          />
+        }
+        <builder-icon-button
+          class="nvb-code-editor__button nvb-code-editor__button--close"
+          [className]="'code-editor__button code-editor__button--close'"
+          icon="close"
+          size="lg"
+          testId="code-editor-close"
+          [ariaLabel]="'code.close' | uiT: 'Close'"
+          [title]="'code.close' | uiT: 'Close'"
+          (clicked)="close()"
+        />
+      </div>
+    </div>
+
+    @if (canUseBuilder()) {
+      <div class="nvb-code-editor__mode-tabs">
+        <builder-action-button
+          [label]="'code.mode.code' | uiT: 'Code'"
+          [active]="currentSession.activeMode === 'code'"
+          tone="subtle"
+          size="sm"
+          (clicked)="setMode('code')"
+        />
+        <builder-action-button
+          [label]="'code.mode.visualBuilder' | uiT: 'Visual builder'"
+          [active]="currentSession.activeMode === 'builder'"
+          tone="subtle"
+          size="sm"
+          (clicked)="setMode('builder')"
+        />
+      </div>
+    }
+
+    @if (aiOpen() && canAskAi()) {
+      <nvb-expression-ai-panel
+        class="nvb-code-editor__ai"
+        [propertyKey]="currentSession.propertyKey ?? ''"
+        [propertyLabel]="currentSession.title"
+        [resultKind]="builderResultKind()"
+        [draft]="currentSession.draft"
+        [completions]="currentSession.completions"
+        [element]="currentSession.element ?? null"
+        (useExpression)="useAiExpression($event)"
+      />
+    }
+
+    <div class="nvb-code-editor__body">
+      @if (currentSession.activeMode === 'builder' && canUseBuilder()) {
+        <div class="nvb-code-editor__builder" data-testid="code-builder-root">
+          <nvb-expression-builder
+            [expression]="currentSession.draft"
+            [resultKind]="builderResultKind()"
+            [extraPaths]="currentSession.completions"
+            [contextLabel]="currentSession.title"
+            (expressionChange)="onEditorChange($event)"
+          />
+        </div>
+      } @else {
+        <div class="nvb-code-editor__content" data-testid="code-editor-content">
+          <native-code-editor
+            [language]="currentSession.language"
+            [value]="currentSession.draft"
+            [completions]="currentSession.completions"
+            (valueChange)="onEditorChange($event)"
+            (editorBlur)="onEditorChange($event)"
+          />
+        </div>
+      }
+    </div>
+    @if (syntaxError(); as error) {
+      <div class="nvb-code-editor__error" role="alert" data-testid="code-editor-syntax-error">
+        {{ 'code.syntaxError' | uiT: 'This expression has a syntax error and will not run:' }}
+        {{ error }}
+        @if (draftIsSentence()) {
+          <builder-action-button
+            class="nvb-code-editor__from-sentence"
+            [label]="'code.ai.fromSentence' | uiT: 'This looks like a sentence. Turn it into an expression with AI'"
+            icon="wand_stars"
+            tone="subtle"
+            size="sm"
+            testId="code-editor-ai-from-sentence"
+            (clicked)="toggleAi()"
+          />
+        }
+      </div>
+    }
+  </div>
+} @else {
+  <div class="nvb-code-editor-empty" data-testid="code-editor-empty">
+    {{ 'code.selectExpression' | uiT: 'Select an expression field and click Edit.' }}
+  </div>
+}

@@ -1,0 +1,90 @@
+<div
+  class="nvb-page"
+  (focus)="onFocus(model()?.name)"
+  (mouseover)="onMouseOver($event)"
+  (mouseleave)="onMouseLeave()"
+  [tabindex]="0"
+  [attr.data-testid]="tid('root')"
+  [class.nvb-page-backgraund]="!model()?.removeBackgraund"
+  [class.nvb-page--editor]="isEditor()"
+  [ngStyle]="pageStyle()"
+  [ngClass]="{
+    'nvb-page--focused': focusedElementName() === resolveFocusKey(model()),
+    'nvb-page--hovered':
+      hoveredElementKey() === resolveFocusKey(model()) &&
+      focusedElementName() !== resolveFocusKey(model()),
+  }"
+>
+  @if (isSelected()) {
+    <div class="nvb-page-chrome" (mousedown)="onChromeMouseDown($event)" [attr.data-testid]="tid('chrome')">
+      <span class="nvb-page-chrome__tag">
+        <span>{{ 'element.page' | uiT: 'Page' }}</span>
+        <span class="nvb-page-chrome__name">{{ model()?.name }}</span>
+      </span>
+      <span class="nvb-page-chrome__actions">
+        <button
+          type="button"
+          class="nvb-page-chrome__button"
+          (click)="requestPageAction('duplicate', $event)"
+          [attr.aria-label]="'builder.duplicatePage' | uiT: 'Duplicate page'"
+          [title]="'builder.duplicatePage' | uiT: 'Duplicate page'"
+          [attr.data-testid]="tid('duplicate')"
+        >
+          <nvb-icon name="content_copy"></nvb-icon>
+        </button>
+        <button
+          type="button"
+          class="nvb-page-chrome__button nvb-page-chrome__button--danger"
+          (click)="requestPageAction('delete', $event)"
+          [attr.aria-label]="'builder.deletePage' | uiT: 'Delete page'"
+          [title]="'builder.deletePage' | uiT: 'Delete page'"
+          [attr.data-testid]="tid('delete')"
+        >
+          <nvb-icon name="delete"></nvb-icon>
+        </button>
+      </span>
+    </div>
+  }
+  @if (!model()?.hideHeader) {
+    <header class="nvb-page__header">
+      @if (model()?.label) {
+        <h4 class="nvb-page__header-title">{{ model()?.label | dynamicText: model() }}</h4>
+      }
+      @if (model()?.['description']) {
+        <p class="nvb-page__header-description">
+          {{ model()?.['description'] | dynamicText: model() }}
+        </p>
+      }
+    </header>
+  }
+  @if (pageIsEmpty()) {
+    <div class="nvb-page__content">
+      <ng-content></ng-content>
+    </div>
+  } @else {
+    <div
+      class="nvb-empty-page"
+      role="region"
+      [attr.aria-label]="
+        'page.emptyBuilder' | uiT: 'This page is empty. Double-click an element on the left to add it, or drag it here.'
+      "
+      [ngClass]="{ 'nvb-top-drop-zone--overlay': hoveredElementName === model()?.name }"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeav($event)"
+      (drop)="onDrop($event)"
+      [attr.data-testid]="tid('empty')"
+    >
+      <span class="material-symbols-outlined nvb-empty-page__icon">note_stack_add </span>
+      <p class="nvb-empty-page__text">
+        {{ 'page.emptyBuilder' | uiT: 'This page is empty. Double-click an element on the left to add it, or drag it here.' }}
+      </p>
+      <span class="nvb-sr-only">
+        {{
+          'builder.dropHint'
+            | uiT
+              : 'Drop an element here. In the builder, use keyboard focus and contextual actions when drag and drop is not convenient.'
+        }}
+      </span>
+    </div>
+  }
+</div>

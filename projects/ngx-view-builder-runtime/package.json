@@ -1,0 +1,52 @@
+{
+  "name": "@ngxviewbuilder/runtime",
+  "version": "1.2.0",
+  "description": "Native Angular runtime for NGX View Builder: renders forms, dashboards, data tables and guided flows defined as JSON.",
+  "license": "MIT",
+  "homepage": "https://ngxviewbuilder.io",
+  "author": "NGX View Builder (https://ngxviewbuilder.io)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ngxviewbuilder/ngx-view-builder.git",
+    "directory": "projects/ngx-view-builder-runtime"
+  },
+  "bugs": {
+    "url": "https://github.com/ngxviewbuilder/ngx-view-builder/issues"
+  },
+  "keywords": [
+    "angular",
+    "form-builder",
+    "view-builder",
+    "drag-and-drop",
+    "json-forms",
+    "dashboard",
+    "low-code"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/cdk": "^22.0.0"
+  },
+  "dependencies": {
+    "tslib": "^2.6.0",
+    "jexl": "^2.3.0",
+    "lodash-es": "^4.17.21"
+  },
+  "devDependencies": {
+    "@types/lodash-es": "^4.17.12",
+    "@types/jexl": "^2.3.4"
+  },
+  "sideEffects": [
+    "styles/*.css"
+  ],
+  "bin": {
+    "nvb": "bin/nvb.mjs"
+  },
+  "exports": {
+    "./styles/*.css": "./styles/*.css",
+    "./schema/view.schema.json": "./schema/view.schema.json"
+  }
+}

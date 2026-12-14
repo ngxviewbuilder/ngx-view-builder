@@ -1,0 +1,436 @@
+.nvb-field {
+  --nvb-disabled-surface: color-mix(
+    in oklab,
+    var(--nvb-color-neutral-100) 88%,
+    var(--nvb-color-neutral-000)
+  );
+  --nvb-disabled-border: color-mix(in oklab, var(--nvb-color-neutral-300) 86%, var(--nvb-color-neutral-000));
+  --nvb-disabled-text: var(--nvb-color-neutral-500);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--nvb-space-1);
+
+  &__label {
+    font-size: 14px;
+    line-height: 18px;
+    color: var(--nvb-color-neutral-800);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nvb-space-2);
+    width: fit-content;
+    font-weight: 600;
+  }
+
+  &__label-text {
+    display: inline;
+  }
+
+  &__label-tooltip-trigger {
+    position: relative;
+    border: 1px solid var(--nvb-color-neutral-200);
+    background: var(--nvb-color-neutral-100);
+    color: var(--nvb-color-neutral-500);
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: help;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--nvb-radius-sm);
+    transition:
+      background-color 0.16s ease,
+      border-color 0.16s ease,
+      color 0.16s ease;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--nvb-color-neutral-700);
+      outline: none;
+      border-color: var(--nvb-color-neutral-300);
+      background-color: var(--nvb-color-neutral-150, var(--nvb-color-neutral-100));
+    }
+  }
+
+  &__label-tooltip-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  &__text-warpper {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__description {
+    font-size: 12px;
+    color: var(--nvb-color-neutral-500);
+    line-height: 16px;
+    max-width: 72ch;
+  }
+
+  &__required {
+    color: var(--nvb-color-risk-600);
+  }
+
+  &__error {
+    color: var(--nvb-color-risk-600);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  &--has-errors {
+    .nvb-field__label-text {
+      color: var(--nvb-color-risk-700);
+    }
+
+    ::ng-deep .nvb-control__text-input,
+    ::ng-deep .nvb-control__column-input,
+    ::ng-deep .nvb-control__attribute-input,
+    ::ng-deep .nvb-phone__number,
+    ::ng-deep textarea.nvb-control__text-input,
+    ::ng-deep textarea.nvb-control__column-input,
+    ::ng-deep .nvb-input-wrapper.nvb-control__text-input,
+    ::ng-deep .nvb-input-wrapper.nvb-control__column-input,
+    ::ng-deep .nvb-datepicker__trigger {
+      border-color: var(--nvb-color-risk-500);
+      box-shadow:
+        0 0 0 1px var(--nvb-color-neutral-000),
+        0 0 0 3px color-mix(in oklch, var(--nvb-color-risk-500) 28%, transparent);
+    }
+  }
+
+  &--disabled {
+    .nvb-field__label,
+    .nvb-field__description {
+      color: var(--nvb-color-neutral-500);
+    }
+
+    .nvb-field__label-tooltip-trigger {
+      background: color-mix(in oklab, var(--nvb-color-neutral-100) 82%, var(--nvb-color-neutral-000));
+      border-color: var(--nvb-color-neutral-200);
+      color: var(--nvb-color-neutral-500);
+    }
+  }
+
+  &__content {
+    position: relative;
+    min-width: 0;
+  }
+
+  &--fit-content {
+    width: fit-content;
+    max-width: 100%;
+    align-self: flex-start;
+
+    .nvb-field__content {
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .nvb-field__content > * {
+      max-width: 100%;
+    }
+  }
+
+  &--row-column {
+    gap: 0;
+    min-height: 100%;
+    height: 100%;
+
+    .nvb-field__text-warpper {
+      display: none;
+    }
+
+    .nvb-field__content {
+      min-height: inherit;
+      height: 100%;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+
+    .nvb-field__content > * {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    ::ng-deep .nvb-control__text-input,
+    ::ng-deep .nvb-control__column-input,
+    ::ng-deep .nvb-control__attribute-input,
+    ::ng-deep .nvb-phone__number,
+    ::ng-deep textarea.nvb-control__text-input,
+    ::ng-deep textarea.nvb-control__column-input,
+    ::ng-deep .nvb-input-wrapper.nvb-control__column-input,
+    ::ng-deep .nvb-select__trigger,
+    ::ng-deep .nvb-datepicker__trigger,
+    ::ng-deep .nvb-datepicker-range__trigger,
+    ::ng-deep .nvb-datepicker-range__field {
+      width: 100%;
+      min-height: 100%;
+      height: 100%;
+      border-radius: 0;
+    }
+
+    ::ng-deep .nvb-control__text-input,
+    ::ng-deep .nvb-control__column-input,
+    ::ng-deep .nvb-control__attribute-input,
+    ::ng-deep .nvb-phone__number,
+    ::ng-deep textarea.nvb-control__text-input,
+    ::ng-deep textarea.nvb-control__column-input,
+    ::ng-deep .nvb-input-wrapper.nvb-control__column-input,
+    ::ng-deep .nvb-select__trigger,
+    ::ng-deep .nvb-datepicker__trigger,
+    ::ng-deep .nvb-datepicker-range__trigger,
+    ::ng-deep .nvb-datepicker-range__field {
+      border-color: transparent;
+      box-shadow: none;
+    }
+  }
+
+  &__content--disabled {
+    pointer-events: none;
+
+    ::ng-deep .nvb-control__text-input,
+    ::ng-deep .nvb-control__column-input,
+    ::ng-deep .nvb-control__attribute-input,
+    ::ng-deep .nvb-select__trigger,
+    ::ng-deep .nvb-phone__number,
+    ::ng-deep .nvb-datepicker__trigger,
+    ::ng-deep .nvb-datepicker-range__trigger,
+    ::ng-deep .nvb-datepicker-range__field,
+    ::ng-deep .nvb-table-frame,
+    ::ng-deep .nvb-table-toolbar,
+    ::ng-deep .nvb-table-paginator,
+    ::ng-deep table[data-testid='dynamic-table-root'],
+    ::ng-deep table[data-testid='dynamic-table-root'] td,
+    ::ng-deep table[data-testid='dynamic-table-root'] thead td,
+    ::ng-deep table[data-testid='dynamic-table-root'] tfoot td {
+      background: var(--nvb-disabled-surface) !important;
+      border-color: var(--nvb-disabled-border) !important;
+      color: var(--nvb-disabled-text) !important;
+      box-shadow: none !important;
+    }
+
+    ::ng-deep .nvb-control__text-input::placeholder,
+    ::ng-deep .nvb-control__column-input::placeholder,
+    ::ng-deep .nvb-phone__number::placeholder {
+      color: var(--nvb-disabled-text) !important;
+    }
+
+    ::ng-deep .nvb-select__trigger,
+    ::ng-deep .nvb-table-toolbar__button,
+    ::ng-deep .nvb-table-export__action,
+    ::ng-deep .nvb-table-paginator__nav,
+    ::ng-deep .nvb-table-paginator__page {
+      color: var(--nvb-disabled-text) !important;
+    }
+
+    ::ng-deep .nvb-table th,
+    ::ng-deep .nvb-table td,
+    ::ng-deep .nvb-nested-table th,
+    ::ng-deep .nvb-nested-table td {
+      background: var(--nvb-disabled-surface) !important;
+      border-color: var(--nvb-disabled-border) !important;
+      color: var(--nvb-disabled-text) !important;
+    }
+
+    ::ng-deep .nvb-select-value,
+    ::ng-deep .nvb-table-toolbar__button span,
+    ::ng-deep .nvb-table-export__action span,
+    ::ng-deep .nvb-table-paginator__nav span,
+    ::ng-deep .nvb-phone__country {
+      color: inherit !important;
+    }
+
+    ::ng-deep input[type='checkbox'],
+    ::ng-deep input[type='radio'] {
+      accent-color: color-mix(in oklab, var(--nvb-color-neutral-400) 88%, white);
+    }
+  }
+
+  &--row-column .nvb-field__content--disabled {
+    ::ng-deep .nvb-control__text-input,
+    ::ng-deep .nvb-control__column-input,
+    ::ng-deep .nvb-control__attribute-input,
+    ::ng-deep .nvb-phone__number,
+    ::ng-deep textarea.nvb-control__text-input,
+    ::ng-deep textarea.nvb-control__column-input,
+    ::ng-deep .nvb-input-wrapper.nvb-control__column-input,
+    ::ng-deep .nvb-select__trigger,
+    ::ng-deep .nvb-datepicker__trigger,
+    ::ng-deep .nvb-datepicker-range__trigger,
+    ::ng-deep .nvb-datepicker-range__field {
+      width: 100%;
+      min-height: 100%;
+      height: 100%;
+      background: var(--nvb-disabled-surface) !important;
+      border-color: transparent !important;
+      color: var(--nvb-disabled-text) !important;
+    }
+  }
+
+  &__content--loading {
+    min-height: 36px;
+  }
+
+  &__column-error {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--nvb-color-risk-050);
+    border-radius: var(--nvb-radius-md);
+    z-index: 5;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--nvb-color-risk-100);
+
+      .nvb-field__column-error-icon {
+        color: var(--nvb-color-risk-700);
+      }
+    }
+  }
+
+  /**
+   * Fixed, not absolute: a `dynamicTable` clips its cells with `overflow: hidden`
+   * so the collapsed border can round its corners, and an absolute bubble in the
+   * last row was cut off by that. `top` / `left` come from the component, which
+   * measures the icon in viewport coordinates.
+   */
+  &__column-error-dialog {
+    position: fixed;
+    transform: translateX(-50%);
+    // On the base rule, not on `--visible`: the component measures the hidden
+    // bubble to decide whether it still fits below the icon, and a padding that
+    // only appears on show would make it measure short and never flip.
+    padding: 5px;
+    min-width: 180px;
+    max-width: 300px;
+    background-color: var(--nvb-color-risk-050);
+    border: 1px solid var(--nvb-color-risk-200);
+    border-radius: var(--nvb-radius-md);
+    font-size: 12px;
+    color: var(--nvb-color-risk-700);
+    white-space: normal;
+    z-index: 2147483646;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    pointer-events: none;
+
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s ease;
+
+    &--visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    // Flipped above the icon when there is no room below it in the viewport; the
+    // arrow moves to the bottom edge so it still points at the cell.
+    &--above {
+      transform: translate(-50%, -100%);
+
+      &::before {
+        top: auto;
+        bottom: -6px;
+        border-bottom: 0;
+        border-top: 6px solid var(--nvb-color-risk-200);
+      }
+
+      &::after {
+        top: auto;
+        bottom: -5px;
+        border-bottom: 0;
+        border-top: 6px solid var(--nvb-color-risk-050);
+      }
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-bottom: 6px solid var(--nvb-color-risk-200);
+      z-index: 1;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-bottom: 6px solid var(--nvb-color-risk-050);
+      z-index: 2;
+    }
+
+    table {
+      margin: 0;
+    }
+
+    li {
+      margin: 0px;
+    }
+  }
+
+  &__column-error-icon {
+    color: var(--nvb-color-risk-600);
+    font-size: 16px;
+  }
+
+  &__errors {
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__error-item {
+    margin: 0;
+    color: var(--nvb-color-risk-700);
+    font-size: 12px;
+    line-height: 1.45;
+    // A message fades in where it lands instead of popping, so the eye catches it
+    // without the form jumping. Only opacity and transform: nothing is laid out twice.
+    animation: nvb-field-message-in var(--nvb-motion-duration-fast, 120ms) var(--nvb-motion-easing, ease-out) both;
+  }
+}
+
+@keyframes nvb-field-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

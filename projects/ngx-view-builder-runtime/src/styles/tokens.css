@@ -1,0 +1,360 @@
+@layer tokens {
+  /* `:host` covers the runtime, which injects this sheet into its shadow root. `.nvb-root`
+     covers a host application that imports the stylesheet globally, where `:host` matches
+     nothing at all and every token silently falls back to its inline default.
+
+     Every name carries the `nvb-` prefix for the same reason the classes do. Unprefixed
+     `--color-neutral-300` collided with the host's own token of that name, and the damage
+     ran both ways: our value won inside `.nvb-root`, so a host rule that still applied
+     there resolved our colour in the host's format. A design system that keeps its
+     palette as HSL channel triplets for Tailwind then computed `hsl(oklch(...))`, which
+     is invalid, so the declaration fell back to `currentColor` and inputs came out with
+     thick black borders. */
+  :host,
+  .nvb-root {
+    --nvb-font-family-base:
+      'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont,
+      'Helvetica Neue', sans-serif;
+    --nvb-color-primary-050: oklch(98.04% 0.0104 251.42);
+    --nvb-color-primary-100: oklch(95.63% 0.0247 251.98);
+    --nvb-color-primary-200: oklch(91.21% 0.0518 252.79);
+    --nvb-color-primary-300: oklch(84.55% 0.0888 253.67);
+    --nvb-color-primary-400: oklch(75.39% 0.1293 254.94);
+    --nvb-color-primary-500: oklch(64.21% 0.1552 256.62);
+    --nvb-color-primary-600: oklch(56.71% 0.1412 257.44);
+    --nvb-color-primary-700: oklch(48.29% 0.1191 258.32);
+    --nvb-color-primary-800: oklch(40.54% 0.0992 258.96);
+    --nvb-color-primary-900: oklch(31.48% 0.0762 259.64);
+    --nvb-color-primary-950: oklch(24.86% 0.0581 260.47);
+    --nvb-color-neutral-000: oklch(100% 0.0001 89.88);
+    --nvb-color-neutral-050: oklch(98.38% 0.0035 247.86);
+    --nvb-color-neutral-100: oklch(96.76% 0.007 247.9);
+    --nvb-color-neutral-200: oklch(92.58% 0.0132 255.03);
+    --nvb-color-neutral-300: oklch(86.94% 0.0199 253.37);
+    --nvb-color-neutral-400: oklch(71% 0.0348 256.79);
+    --nvb-color-neutral-500: oklch(55.64% 0.0398 256.82);
+    --nvb-color-neutral-600: oklch(45.05% 0.0371 256.83);
+    --nvb-color-neutral-700: oklch(37.52% 0.0394 256.85);
+    --nvb-color-neutral-800: oklch(27.53% 0.0364 259.7);
+    --nvb-color-neutral-900: oklch(20.64% 0.0388 265.55);
+    --nvb-color-neutral-950: oklch(12.92% 0.0415 265.15);
+    --nvb-color-risk-050: oklch(96.78% 0.0142 17.4);
+    --nvb-color-risk-100: oklch(93.44% 0.0314 17.73);
+    --nvb-color-risk-200: oklch(88.03% 0.0615 18.39);
+    --nvb-color-risk-300: oklch(80.98% 0.1025 19.54);
+    --nvb-color-risk-400: oklch(71.23% 0.1656 22.18);
+    --nvb-color-risk-500: oklch(63.56% 0.2082 25.38);
+    --nvb-color-risk-600: oklch(57.86% 0.2137 27.17);
+    --nvb-color-risk-700: oklch(50.79% 0.1918 27.56);
+    --nvb-color-risk-800: oklch(44.1% 0.1603 26.89);
+    --nvb-color-risk-900: oklch(39.96% 0.1348 25.77);
+    --nvb-color-risk-950: oklch(25.26% 0.0866 26);
+    --nvb-color-caution-050: oklch(98.66% 0.0218 95.28);
+    --nvb-color-caution-100: oklch(96.22% 0.0569 95.61);
+    --nvb-color-caution-200: oklch(92.57% 0.1141 95.75);
+    --nvb-color-caution-300: oklch(88.13% 0.1526 91.77);
+    --nvb-color-caution-400: oklch(83.34% 0.1641 83.87);
+    --nvb-color-caution-500: oklch(76.97% 0.1645 70.61);
+    --nvb-color-caution-600: oklch(66.88% 0.1588 57.96);
+    --nvb-color-caution-700: oklch(55.42% 0.1447 49.16);
+    --nvb-color-caution-800: oklch(47.06% 0.1236 46.53);
+    --nvb-color-caution-900: oklch(40.96% 0.1037 46.31);
+    --nvb-color-caution-950: oklch(27.8% 0.0739 45.8);
+    --nvb-color-warning-050: oklch(98.66% 0.0218 95.28);
+    --nvb-color-warning-100: oklch(96.22% 0.0569 95.61);
+    --nvb-color-warning-200: oklch(92.57% 0.1141 95.75);
+    --nvb-color-warning-300: oklch(88.13% 0.1526 91.77);
+    --nvb-color-warning-400: oklch(83.34% 0.1641 83.87);
+    --nvb-color-warning-500: oklch(76.97% 0.1645 70.61);
+    --nvb-color-warning-600: oklch(66.88% 0.1588 57.96);
+    --nvb-color-warning-700: oklch(55.42% 0.1447 49.16);
+    --nvb-color-warning-800: oklch(47.06% 0.1236 46.53);
+    --nvb-color-warning-900: oklch(40.96% 0.1037 46.31);
+    --nvb-color-warning-950: oklch(27.8% 0.0739 45.8);
+    --nvb-color-success-050: oklch(98.36% 0.0162 155.55);
+    --nvb-color-success-100: oklch(96.46% 0.0405 157.07);
+    --nvb-color-success-200: oklch(92.46% 0.0811 155.98);
+    --nvb-color-success-300: oklch(87.12% 0.137 154.59);
+    --nvb-color-success-400: oklch(79.99% 0.1816 151.78);
+    --nvb-color-success-500: oklch(72.05% 0.192 149.49);
+    --nvb-color-success-600: oklch(62.3% 0.1688 149.18);
+    --nvb-color-success-700: oklch(52.48% 0.1373 149.83);
+    --nvb-color-success-800: oklch(44.61% 0.1073 151.49);
+    --nvb-color-success-900: oklch(38.98% 0.0885 152.69);
+    --nvb-color-success-950: oklch(26.61% 0.0625 153.04);
+    --nvb-color-info-050: oklch(97.67% 0.0127 236.62);
+    --nvb-color-info-100: oklch(95.35% 0.024 236.81);
+    --nvb-color-info-200: oklch(89.99% 0.0556 231.68);
+    --nvb-color-info-300: oklch(82.95% 0.1004 229.56);
+    --nvb-color-info-400: oklch(75.84% 0.1373 231.6);
+    --nvb-color-info-500: oklch(67.76% 0.1481 238.1);
+    --nvb-color-info-600: oklch(58.63% 0.1366 241.18);
+    --nvb-color-info-700: oklch(49.96% 0.1179 242.21);
+    --nvb-color-info-800: oklch(43.8% 0.0988 240.83);
+    --nvb-color-info-900: oklch(39.2% 0.0844 240.76);
+    --nvb-color-info-950: oklch(29.47% 0.0635 243.15);
+    --nvb-color-text-000: oklch(100% 0.0001 89.88);
+    --nvb-color-text-050: oklch(98.38% 0.0035 247.86);
+    --nvb-color-text-100: oklch(96.76% 0.007 247.9);
+    --nvb-color-text-200: oklch(92.58% 0.0132 255.03);
+    --nvb-color-text-300: oklch(86.94% 0.0199 253.37);
+    --nvb-color-text-400: oklch(71% 0.0348 256.79);
+    --nvb-color-text-500: oklch(55.64% 0.0398 256.82);
+    --nvb-color-text-600: oklch(45.05% 0.0371 256.83);
+    --nvb-color-text-700: oklch(37.52% 0.0394 256.85);
+    --nvb-color-text-800: oklch(27.53% 0.0364 259.7);
+    --nvb-color-text-900: oklch(20.64% 0.0388 265.55);
+    --nvb-color-text-950: oklch(12.92% 0.0415 265.15);
+    --nvb-radius-sm: 4px;
+    --nvb-radius-md: 6px;
+    --nvb-radius-lg: 8px;
+    --nvb-radius-xl: 12px;
+    --nvb-radius-full: 999px;
+    --nvb-space-0: 2px;
+    --nvb-space-1: 4px;
+    --nvb-space-2: 6px;
+    --nvb-space-3: 8px;
+    --nvb-space-4: 10px;
+    --nvb-space-5: 12px;
+    --nvb-space-6: 16px;
+    --nvb-space-7: 20px;
+    --nvb-space-8: 24px;
+    --nvb-space-9: 32px;
+    --nvb-text-caption2: 10px;
+    --nvb-text-caption1: 12px;
+    --nvb-text-body1: 14px;
+    --nvb-text-subtitle2: 16px;
+    --nvb-text-subtitle1: 20px;
+    --nvb-text-title3: 24px;
+    --nvb-text-title2: 28px;
+    --nvb-text-sm: var(--nvb-text-caption1);
+    --nvb-text-base: var(--nvb-text-body1);
+    --nvb-text-md: var(--nvb-text-body1);
+    --nvb-text-lg: var(--nvb-text-subtitle2);
+    --nvb-color-surface-mix-target: var(--nvb-color-neutral-000);
+    /* Categorical chart colours for parts of a whole (pie, donut). The order is what keeps
+       neighbouring slices apart for colour blind readers, so override the values, not the
+       order. A single series uses --nvb-chart-single, the brand colour. */
+    --nvb-chart-single: var(--nvb-color-primary-500);
+    --nvb-chart-1: #2a78d6;
+    --nvb-chart-2: #eb6834;
+    --nvb-chart-3: #1baf7a;
+    --nvb-chart-4: #eda100;
+    --nvb-chart-5: #e87ba4;
+    --nvb-chart-6: #008300;
+    --nvb-chart-7: #4a3aa7;
+    --nvb-chart-8: #e34948;
+    --nvb-chart-other: var(--nvb-color-neutral-400);
+  }
+
+  :host([data-theme='dark']),
+  :host(.nvb-dark),
+  .nvb-root.nvb-dark,
+  .nvb-root[data-theme='dark'],
+  /* A panel used as a dark page section takes the dark palette for itself only. */
+  .nvb-section-theme-dark {
+    --nvb-font-family-base:
+      'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont,
+      'Helvetica Neue', sans-serif;
+    --nvb-color-primary-050: oklch(24.86% 0.0581 260.47);
+    --nvb-color-primary-100: oklch(31.48% 0.0762 259.64);
+    --nvb-color-primary-200: oklch(40.54% 0.0992 258.96);
+    --nvb-color-primary-300: oklch(48.29% 0.1191 258.32);
+    --nvb-color-primary-400: oklch(56.71% 0.1412 257.44);
+    --nvb-color-primary-500: oklch(64.21% 0.1552 256.62);
+    --nvb-color-primary-600: oklch(75.39% 0.1293 254.94);
+    --nvb-color-primary-700: oklch(84.55% 0.0888 253.67);
+    --nvb-color-primary-800: oklch(91.21% 0.0518 252.79);
+    --nvb-color-primary-900: oklch(95.63% 0.0247 251.98);
+    --nvb-color-primary-950: oklch(98.04% 0.0104 251.42);
+    --nvb-color-neutral-000: oklch(19.00% 0.0060 286.00);
+    --nvb-color-neutral-050: oklch(23.00% 0.0070 286.00);
+    --nvb-color-neutral-100: oklch(27.00% 0.0080 286.00);
+    --nvb-color-neutral-200: oklch(38.00% 0.0090 286.00);
+    --nvb-color-neutral-300: oklch(49.50% 0.0100 286.00);
+    --nvb-color-neutral-400: oklch(58.00% 0.0100 286.00);
+    --nvb-color-neutral-500: oklch(65.00% 0.0090 286.00);
+    --nvb-color-neutral-600: oklch(74.00% 0.0070 286.00);
+    --nvb-color-neutral-700: oklch(82.00% 0.0050 286.00);
+    --nvb-color-neutral-800: oklch(88.00% 0.0040 286.00);
+    --nvb-color-neutral-900: oklch(93.00% 0.0030 286.00);
+    --nvb-color-neutral-950: oklch(97.00% 0.0020 286.00);
+    --nvb-color-risk-050: oklch(25.26% 0.0866 26);
+    --nvb-color-risk-100: oklch(39.96% 0.1348 25.77);
+    --nvb-color-risk-200: oklch(44.1% 0.1603 26.89);
+    --nvb-color-risk-300: oklch(50.79% 0.1918 27.56);
+    --nvb-color-risk-400: oklch(57.86% 0.2137 27.17);
+    --nvb-color-risk-500: oklch(63.56% 0.2082 25.38);
+    --nvb-color-risk-600: oklch(71.23% 0.1656 22.18);
+    --nvb-color-risk-700: oklch(80.98% 0.1025 19.54);
+    --nvb-color-risk-800: oklch(88.03% 0.0615 18.39);
+    --nvb-color-risk-900: oklch(93.44% 0.0314 17.73);
+    --nvb-color-risk-950: oklch(96.78% 0.0142 17.4);
+    --nvb-color-caution-050: oklch(27.8% 0.0739 45.8);
+    --nvb-color-caution-100: oklch(40.96% 0.1037 46.31);
+    --nvb-color-caution-200: oklch(47.06% 0.1236 46.53);
+    --nvb-color-caution-300: oklch(55.42% 0.1447 49.16);
+    --nvb-color-caution-400: oklch(66.88% 0.1588 57.96);
+    --nvb-color-caution-500: oklch(76.97% 0.1645 70.61);
+    --nvb-color-caution-600: oklch(83.34% 0.1641 83.87);
+    --nvb-color-caution-700: oklch(88.13% 0.1526 91.77);
+    --nvb-color-caution-800: oklch(92.57% 0.1141 95.75);
+    --nvb-color-caution-900: oklch(96.22% 0.0569 95.61);
+    --nvb-color-caution-950: oklch(98.66% 0.0218 95.28);
+    --nvb-color-warning-050: oklch(27.8% 0.0739 45.8);
+    --nvb-color-warning-100: oklch(40.96% 0.1037 46.31);
+    --nvb-color-warning-200: oklch(47.06% 0.1236 46.53);
+    --nvb-color-warning-300: oklch(55.42% 0.1447 49.16);
+    --nvb-color-warning-400: oklch(66.88% 0.1588 57.96);
+    --nvb-color-warning-500: oklch(76.97% 0.1645 70.61);
+    --nvb-color-warning-600: oklch(83.34% 0.1641 83.87);
+    --nvb-color-warning-700: oklch(88.13% 0.1526 91.77);
+    --nvb-color-warning-800: oklch(92.57% 0.1141 95.75);
+    --nvb-color-warning-900: oklch(96.22% 0.0569 95.61);
+    --nvb-color-warning-950: oklch(98.66% 0.0218 95.28);
+    --nvb-color-success-050: oklch(26.61% 0.0625 153.04);
+    --nvb-color-success-100: oklch(38.98% 0.0885 152.69);
+    --nvb-color-success-200: oklch(44.61% 0.1073 151.49);
+    --nvb-color-success-300: oklch(52.48% 0.1373 149.83);
+    --nvb-color-success-400: oklch(62.3% 0.1688 149.18);
+    --nvb-color-success-500: oklch(72.05% 0.192 149.49);
+    --nvb-color-success-600: oklch(79.99% 0.1816 151.78);
+    --nvb-color-success-700: oklch(87.12% 0.137 154.59);
+    --nvb-color-success-800: oklch(92.46% 0.0811 155.98);
+    --nvb-color-success-900: oklch(96.46% 0.0405 157.07);
+    --nvb-color-success-950: oklch(98.36% 0.0162 155.55);
+    --nvb-color-info-050: oklch(29.47% 0.0635 243.15);
+    --nvb-color-info-100: oklch(39.2% 0.0844 240.76);
+    --nvb-color-info-200: oklch(43.8% 0.0988 240.83);
+    --nvb-color-info-300: oklch(49.96% 0.1179 242.21);
+    --nvb-color-info-400: oklch(58.63% 0.1366 241.18);
+    --nvb-color-info-500: oklch(67.76% 0.1481 238.1);
+    --nvb-color-info-600: oklch(75.84% 0.1373 231.6);
+    --nvb-color-info-700: oklch(82.95% 0.1004 229.56);
+    --nvb-color-info-800: oklch(89.99% 0.0556 231.68);
+    --nvb-color-info-900: oklch(95.35% 0.024 236.81);
+    --nvb-color-info-950: oklch(97.67% 0.0127 236.62);
+    --nvb-color-text-000: oklch(19.00% 0.0060 286.00);
+    --nvb-color-text-050: oklch(23.00% 0.0070 286.00);
+    --nvb-color-text-100: oklch(27.00% 0.0080 286.00);
+    --nvb-color-text-200: oklch(38.00% 0.0090 286.00);
+    --nvb-color-text-300: oklch(49.50% 0.0100 286.00);
+    --nvb-color-text-400: oklch(58.00% 0.0100 286.00);
+    --nvb-color-text-500: oklch(65.00% 0.0090 286.00);
+    --nvb-color-text-600: oklch(74.00% 0.0070 286.00);
+    --nvb-color-text-700: oklch(82.00% 0.0050 286.00);
+    --nvb-color-text-800: oklch(88.00% 0.0040 286.00);
+    --nvb-color-text-900: oklch(93.00% 0.0030 286.00);
+    --nvb-color-text-950: oklch(97.00% 0.0020 286.00);
+    --nvb-radius-sm: 4px;
+    --nvb-radius-md: 6px;
+    --nvb-radius-lg: 8px;
+    --nvb-radius-xl: 12px;
+    --nvb-radius-full: 999px;
+    --nvb-space-0: 2px;
+    --nvb-space-1: 4px;
+    --nvb-space-2: 6px;
+    --nvb-space-3: 8px;
+    --nvb-space-4: 10px;
+    --nvb-space-5: 12px;
+    --nvb-space-6: 16px;
+    --nvb-space-7: 20px;
+    --nvb-space-8: 24px;
+    --nvb-space-9: 32px;
+    --nvb-text-caption2: 10px;
+    --nvb-text-caption1: 12px;
+    --nvb-text-body1: 14px;
+    --nvb-text-subtitle2: 16px;
+    --nvb-text-subtitle1: 20px;
+    --nvb-text-title3: 24px;
+    --nvb-text-title2: 28px;
+    --nvb-text-sm: var(--nvb-text-caption1);
+    --nvb-text-base: var(--nvb-text-body1);
+    --nvb-text-md: var(--nvb-text-body1);
+    --nvb-text-lg: var(--nvb-text-subtitle2);
+    --nvb-color-surface-mix-target: var(--nvb-color-neutral-050);
+    --nvb-chart-single: var(--nvb-color-primary-500);
+    --nvb-chart-1: #3987e5;
+    --nvb-chart-2: #d95926;
+    --nvb-chart-3: #199e70;
+    --nvb-chart-4: #c98500;
+    --nvb-chart-5: #d55181;
+    --nvb-chart-6: #008300;
+    --nvb-chart-7: #9085e9;
+    --nvb-chart-8: #e66767;
+    --nvb-chart-other: var(--nvb-color-neutral-500);
+  }
+
+  /* The palette above is a light theme, and every text colour in it assumes a light
+     ground. Nothing guarantees one: a host application renders on whatever background it
+     likes, and on a dark one the labels stay near black and simply vanish, while the
+     inputs keep their own white fill and still look fine. That reads as "the labels are
+     missing", not as "the theme is wrong", which sends people looking in the wrong place.
+
+     So the root paints its own ground instead of borrowing the host's, and declares the
+     colour scheme so browser drawn parts - scrollbars, spinners, the native date and
+     select popups - come out light to match. `.nvb-root` sits on `<nvb-scope>` and on a
+     standalone `<nvb-element>`, so this is one ground per group, not one per field.
+
+     Set `--nvb-surface: transparent` to opt out where the element already sits on a light
+     card and should blend into it. */
+  :host,
+  .nvb-root {
+    color-scheme: light;
+    background-color: var(--nvb-surface, var(--nvb-color-neutral-000));
+    color: var(--nvb-color-neutral-800);
+
+    /* Scrollbars, written in tokens so they flip with the theme like everything else.
+       The track is transparent on purpose: every scroller then shows its own panel
+       background through it, instead of a second surface colour that has to be kept in
+       step with whatever the panel happens to use. Only the thumb is drawn, in the same
+       token the control borders use, so it clears 3:1 against the surface and reads as
+       something you can grab. `scrollbar-color` is inherited, so this one declaration
+       covers every scroller below the root. */
+    scrollbar-color: var(--nvb-color-neutral-300) transparent;
+  }
+
+  /* Both declarations above are written in tokens, so the dark theme flips them for free:
+     `--nvb-color-neutral-000` becomes the dark surface and `--nvb-color-neutral-800` the light
+     text. Only the colour scheme has to be said again, since it is not a token.
+
+     The nested selectors matter for the designer, which carries the theme marker on its
+     shadow host and puts `.nvb-root` on the layout div one level inside it. Without them
+     that inner `.nvb-root` matches the light rule above, re-declares `color-scheme: light`
+     over the dark value it inherited, and every browser drawn part below it - scrollbars
+     above all - comes out light on a dark panel. The tokens survive that only because the
+     designer re-applies them inline; `color-scheme` is not a custom property, so nothing
+     repairs it.
+
+     Deliberately scoped to `:host(...)`, i.e. to the library's own shadow hosts, where the
+     same marker also flips the tokens. A bare `[data-theme='dark'] .nvb-root` would catch a
+     host application that themes its own page dark without asking for the dark palette, and
+     hand it dark scrollbars on light inputs. */
+  :host([data-theme='dark']),
+  :host(.nvb-dark),
+  :host([data-theme='dark']) .nvb-root,
+  :host(.nvb-dark) .nvb-root,
+  .nvb-root.nvb-dark,
+  .nvb-root[data-theme='dark'],
+  .nvb-section-theme-dark {
+    color-scheme: dark;
+  }
+
+  /* Motion. Short, and only where it says what changed: something placed on the canvas, a
+     dialog or menu opening, a message or a row arriving. Set the durations to 0ms to turn
+     it all off; a reduced motion setting does that on its own. */
+  :host,
+  .nvb-root {
+    --nvb-motion-duration-fast: 120ms;
+    --nvb-motion-duration: 180ms;
+    --nvb-motion-easing: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :host,
+    .nvb-root {
+      --nvb-motion-duration-fast: 0ms;
+      --nvb-motion-duration: 0ms;
+    }
+  }
+}

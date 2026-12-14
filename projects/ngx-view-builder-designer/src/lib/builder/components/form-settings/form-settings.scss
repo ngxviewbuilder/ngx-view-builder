@@ -1,0 +1,489 @@
+:host {
+  display: block;
+  height: 100%;
+  overflow: auto;
+  background: var(--nvb-color-neutral-050);
+}
+
+.nvb-settings {
+  min-height: 100%;
+  padding: 28px 16px 48px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+// Section index on the left, the usual layout for long settings pages.
+.nvb-settings__nav {
+  position: sticky;
+  top: 28px;
+  flex: 0 0 180px;
+  display: grid;
+  gap: 1px;
+
+  @media (max-width: 1100px) {
+    display: none;
+  }
+}
+
+.nvb-settings__nav-link {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--nvb-radius-md);
+  background: transparent;
+  color: var(--nvb-color-neutral-600);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--nvb-color-neutral-100);
+    color: var(--nvb-color-neutral-900);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--nvb-color-primary-500);
+    outline-offset: -2px;
+  }
+}
+
+.nvb-settings__panel {
+  width: min(100%, 860px);
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-radius-lg);
+  background: var(--nvb-color-neutral-000);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--nvb-color-neutral-900) 7%, transparent);
+}
+
+.nvb-settings__header {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--nvb-color-neutral-200);
+}
+
+.nvb-settings__header h2 {
+  margin: 0;
+  color: var(--nvb-color-neutral-900);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.nvb-settings__header p {
+  margin: 3px 0 0;
+  color: var(--nvb-color-neutral-500);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.nvb-settings__section {
+  scroll-margin-top: 16px;
+  padding: 18px 22px 20px;
+  display: grid;
+  gap: 10px;
+  border-bottom: 1px solid var(--nvb-color-neutral-200);
+}
+
+.nvb-settings__section:last-child {
+  border-bottom: 0;
+}
+
+.nvb-settings__section h3 {
+  margin: 0 0 6px;
+  color: var(--nvb-color-neutral-900);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.nvb-settings__row,
+.nvb-settings__switch-row {
+  min-height: 34px;
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+
+.nvb-settings__row > label,
+.nvb-settings__row-label,
+.nvb-settings__switch-row strong {
+  color: var(--nvb-color-neutral-900);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.nvb-settings__switch-row {
+  cursor: pointer;
+}
+
+.nvb-settings__switch-row > span {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.nvb-settings__switch-row small {
+  color: var(--nvb-color-neutral-500);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+// Switches sit in the control column like every other input, next to what they change
+// rather than at the far edge of the row.
+.nvb-settings__switch-row input[type='checkbox'] {
+  justify-self: start;
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--nvb-radius-full);
+  background: var(--nvb-color-neutral-300);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--nvb-color-neutral-000);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--nvb-color-neutral-900) 25%, transparent);
+    transition: transform 0.15s ease;
+  }
+
+  &:checked {
+    background: var(--nvb-color-primary-500);
+  }
+
+  &:checked::after {
+    transform: translateX(14px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--nvb-color-primary-500);
+    outline-offset: 2px;
+  }
+}
+
+.nvb-settings__label {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+
+  > label {
+    color: var(--nvb-color-neutral-900);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.35;
+  }
+
+  > small {
+    color: var(--nvb-color-neutral-500);
+    font-size: 11px;
+    line-height: 1.35;
+  }
+}
+
+.nvb-settings__row--top {
+  align-items: start;
+}
+
+.nvb-settings__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.nvb-settings__inline-field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  color: var(--nvb-color-neutral-600);
+  font-size: 12px;
+}
+
+.nvb-settings__languages {
+  display: grid;
+  gap: 8px;
+}
+
+.nvb-settings__language-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nvb-settings__language {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-radius-md);
+  background: var(--nvb-color-neutral-000);
+  font-size: 12px;
+}
+
+.nvb-settings__language-name {
+  color: var(--nvb-color-neutral-900);
+  font-weight: 600;
+}
+
+.nvb-settings__language-code {
+  color: var(--nvb-color-neutral-500);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+}
+
+.nvb-settings__language-badge {
+  margin-right: 4px;
+  padding: 0 6px;
+  border-radius: var(--nvb-radius-full);
+  background: color-mix(in oklab, var(--nvb-color-primary-500) 12%, var(--nvb-color-neutral-000));
+  color: var(--nvb-color-primary-700);
+  font-size: 10.5px;
+  line-height: 18px;
+}
+
+.nvb-settings__language-remove {
+  width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nvb-radius-sm);
+  background: transparent;
+  color: var(--nvb-color-neutral-500);
+  font-size: 15px;
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in oklab, var(--nvb-color-risk-500) 12%, transparent);
+    color: var(--nvb-color-risk-700);
+  }
+}
+
+.nvb-settings__language-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  max-width: 360px;
+}
+
+.nvb-settings__stack-row {
+  display: grid;
+  gap: 8px;
+}
+
+.nvb-settings__inline-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nvb-settings__dimension-control {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 82px;
+  gap: 8px;
+  align-items: center;
+}
+
+.nvb-settings__unit-select {
+  min-width: 0;
+}
+
+.nvb-settings__file-input--hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.nvb-settings__logo-preview {
+  min-height: 68px;
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-radius-lg);
+  background: var(--nvb-color-neutral-050);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.nvb-settings__logo-preview img {
+  display: block;
+  max-width: min(240px, 100%);
+  max-height: 72px;
+  object-fit: contain;
+}
+
+.nvb-settings__event-attribute {
+  display: block;
+}
+
+.nvb-settings :is(input.nvb-control__text-input, nvb-select.nvb-control__text-input) {
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .nvb-settings {
+    padding: 14px 10px 32px;
+  }
+
+  .nvb-settings__panel {
+    border-radius: var(--nvb-radius-lg);
+  }
+
+  .nvb-settings__header,
+  .nvb-settings__section {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .nvb-settings__row,
+  .nvb-settings__switch-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .nvb-settings__switch-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .nvb-settings__switch-row input[type='checkbox'] {
+    justify-self: end;
+  }
+
+  .nvb-settings__pair {
+    grid-template-columns: 1fr;
+  }
+
+  .nvb-settings__dimension-control {
+    grid-template-columns: minmax(0, 1fr) 78px;
+  }
+}
+
+// ── MCP section ─────────────────────────────────────────────────────────────
+.nvb-settings__mcp-hint {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--nvb-color-neutral-600);
+}
+
+.nvb-settings__mcp-control {
+  display: flex;
+  gap: 6px;
+  // The buttons take the input's height, so the row reads as one control.
+  align-items: stretch;
+}
+
+.nvb-settings__mcp-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.nvb-settings__mcp-copy {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: var(--nvb-input-height, 36px);
+  padding: 0 12px;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-radius-md);
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-800);
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--nvb-color-primary-500);
+  }
+}
+
+.nvb-settings__mcp-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--nvb-color-neutral-700);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.nvb-settings__mcp-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--nvb-color-neutral-400);
+}
+
+.nvb-settings__mcp-status--ok .nvb-settings__mcp-dot {
+  background: var(--nvb-color-success-500);
+}
+
+.nvb-settings__mcp-status--error .nvb-settings__mcp-dot {
+  background: var(--nvb-color-risk-500);
+}
+
+.nvb-settings__mcp-connect {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: var(--nvb-input-height, 36px);
+  padding: 0 16px;
+  border: 1px solid var(--nvb-color-primary-600);
+  border-radius: var(--nvb-radius-md);
+  background: var(--nvb-color-primary-600);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--nvb-color-primary-700);
+    border-color: var(--nvb-color-primary-700);
+  }
+}
+
+.nvb-settings__mcp-problem {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-radius: var(--nvb-radius-md);
+  background: color-mix(in oklab, var(--nvb-color-risk-500) 10%, var(--nvb-color-neutral-000));
+  color: var(--nvb-color-risk-700);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.nvb-settings__mcp-disconnect {
+  margin-top: 12px;
+}

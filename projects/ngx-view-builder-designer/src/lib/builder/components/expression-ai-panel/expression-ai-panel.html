@@ -1,0 +1,150 @@
+<section class="nvb-code-ai" data-testid="expression-ai-panel" [attr.aria-label]="'code.ai.panel' | uiT: 'Ask AI'">
+  <label class="nvb-code-ai__label" for="nvb-code-ai-text">
+    {{ 'code.ai.describe' | uiT: 'Describe what it should do, in your own words' }}
+  </label>
+  <p class="nvb-code-ai__hint" id="nvb-code-ai-mention-hint">
+    {{ 'code.ai.mentionHint' | uiT: 'Type @ to pick a field, so the AI knows exactly which one you mean.' }}
+  </p>
+  <div class="nvb-code-ai__row">
+    <div class="nvb-code-ai__input-wrap">
+      <textarea
+        #area
+        id="nvb-code-ai-text"
+        class="nvb-code-ai__input"
+        rows="2"
+        data-testid="expression-ai-text"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-controls="nvb-code-ai-mentions"
+        [attr.aria-expanded]="mentionOpen() && mentionResults().length > 0"
+        [attr.aria-activedescendant]="mentionOpen() && mentionResults().length ? mentionOptionId(mentionActive()) : null"
+        aria-describedby="nvb-code-ai-mention-hint"
+        [value]="text()"
+        [disabled]="!!requestId()"
+        [attr.placeholder]="'code.ai.placeholder' | uiT: 'e.g. show when @total is over 1000 and the customer is not VIP'"
+        (input)="onInput($event)"
+        (keydown)="onKeydown($event)"
+        (click)="onCaretMove($event)"
+        (keyup.arrowleft)="onCaretMove($event)"
+        (keyup.arrowright)="onCaretMove($event)"
+        (blur)="closeMention()"
+      ></textarea>
+      @if (mentionOpen() && mentionResults().length) {
+        <ul class="nvb-code-ai__mentions" id="nvb-code-ai-mentions" role="listbox" data-testid="expression-ai-mentions" [attr.aria-label]="'code.ai.mentionList' | uiT: 'Fields'">
+          @for (field of mentionResults(); track field.path; let index = $index) {
+            <li
+              class="nvb-code-ai__mention"
+              role="option"
+              [id]="mentionOptionId(index)"
+              [class.nvb-code-ai__mention--active]="index === mentionActive()"
+              [attr.aria-selected]="index === mentionActive()"
+              [attr.data-testid]="'expression-ai-mention-' + field.path"
+              (mousedown)="$event.preventDefault(); pickMention(field, area)"
+              (mouseenter)="mentionActive.set(index)"
+            >
+              <span class="nvb-code-ai__mention-label">{{ field.label || field.path }}</span>
+              <code class="nvb-code-ai__mention-path">{{ '@' + field.path }}</code>
+              <span class="nvb-code-ai__mention-type">{{ field.type }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+    <div class="nvb-code-ai__actions">
+      @if (requestId()) {
+        <builder-action-button
+          [label]="'code.ai.cancel' | uiT: 'Cancel'"
+          tone="neutral"
+          size="sm"
+          testId="expression-ai-cancel"
+          (clicked)="cancel()"
+        />
+      } @else {
+        <builder-action-button
+          [label]="'code.ai.write' | uiT: 'Write expression'"
+          icon="wand_stars"
+          tone="primary"
+          size="sm"
+          testId="expression-ai-send"
+          [disabled]="!text().trim()"
+          (clicked)="ask('expression')"
+        />
+        @if (draftCompiles()) {
+          <builder-action-button
+            [label]="'code.ai.explain' | uiT: 'Explain current'"
+            tone="subtle"
+            size="sm"
+            testId="expression-ai-explain"
+            (clicked)="ask('explainExpression')"
+          />
+        }
+      }
+    </div>
+  </div>
+  @if (status(); as message) {
+    <p class="nvb-code-ai__status" role="status" data-testid="expression-ai-status">
+      @if (requestId() && !notListening()) {
+        <span class="nvb-code-ai__spinner" aria-hidden="true"></span>
+      }
+      {{ message }}
+    </p>
+  }
+  @if (notListening()) {
+    <div class="nvb-code-ai__listen" data-testid="expression-ai-listen">
+      <p class="nvb-code-ai__listen-text">
+        {{ ('code.ai.pasteThis' | uiT: 'To get answers here, paste this into the chat with {client} once:').replace('{client}', clientLabel()) }}
+      </p>
+      <div class="nvb-code-ai__listen-row">
+        <code class="nvb-code-ai__listen-prompt" data-testid="expression-ai-listen-prompt">{{ listenPrompt() }}</code>
+        <builder-action-button
+          [label]="copied() ? ('code.ai.copied' | uiT: 'Copied') : ('code.ai.copy' | uiT: 'Copy')"
+          icon="content_copy"
+          tone="neutral"
+          size="sm"
+          testId="expression-ai-copy-listen"
+          (clicked)="copyListenPrompt()"
+        />
+      </div>
+    </div>
+  }
+  @if (error(); as message) {
+    <p class="nvb-code-ai__error" role="alert" data-testid="expression-ai-error">{{ message }}</p>
+  }
+  @if (result(); as answer) {
+    <div class="nvb-code-ai__result" data-testid="expression-ai-result" aria-live="polite">
+      @if (answer.expression) {
+        <code class="nvb-code-ai__expression" data-testid="expression-ai-expression">{{ answer.expression }}</code>
+      }
+      @if (answer.explanation) {
+        <p class="nvb-code-ai__explanation">{{ answer.explanation }}</p>
+      }
+      <div class="nvb-code-ai__result-actions">
+        @if (answer.expression) {
+          <builder-action-button
+            [label]="'code.ai.use' | uiT: 'Use this'"
+            icon="check"
+            tone="primary"
+            size="sm"
+            testId="expression-ai-use"
+            (clicked)="use()"
+          />
+          <builder-action-button
+            [label]="'code.ai.retry' | uiT: 'Try again'"
+            tone="subtle"
+            size="sm"
+            testId="expression-ai-retry"
+            (clicked)="ask('expression')"
+          />
+        }
+        <builder-action-button
+          [label]="answer.expression ? ('code.ai.discard' | uiT: 'Discard') : ('code.ai.close' | uiT: 'Close')"
+          tone="neutral"
+          size="sm"
+          testId="expression-ai-discard"
+          (clicked)="discard()"
+        />
+      </div>
+      <p class="nvb-code-ai__note">{{ 'code.ai.reviewNote' | uiT: 'Written by AI. Check it before you use it.' }}</p>
+    </div>
+  }
+</section>

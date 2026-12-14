@@ -1,0 +1,146 @@
+<div class="nvb-html-code-attribute">
+  <button
+    type="button"
+    class="nvb-html-code-attribute__open"
+    (click)="openEditorDialog()"
+    data-testid="property-html-open-editor"
+  >
+    <nvb-icon name="edit"></nvb-icon>
+    <span class="nvb-html-code-attribute__open-text">
+      <span class="nvb-html-code-attribute__open-title">
+        {{ 'htmlCode.openEditor' | uiT: 'Edit content' }}
+      </span>
+      <span class="nvb-html-code-attribute__open-preview">
+        {{ contentPreview() || ('htmlCode.emptyPreview' | uiT: 'Empty') }}
+      </span>
+    </span>
+  </button>
+</div>
+
+@if (dialogOpen()) {
+  <div
+    class="nvb-html-code-dialog__backdrop"
+    nvbFloatingDialog="html-code-editor"
+    data-testid="html-code-dialog-backdrop"
+  >
+    <div
+      class="nvb-html-code-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="html-code-dialog-title"
+      data-testid="html-code-dialog"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="nvb-html-code-dialog__header">
+        <div class="nvb-html-code-dialog__title-wrap">
+          <strong id="html-code-dialog-title">
+            {{ 'htmlCode.openEditor' | uiT: 'Edit content' }}
+          </strong>
+          <span>{{ dialogSubtitle() }}</span>
+        </div>
+        <button
+          type="button"
+          class="nvb-html-code-dialog__close nvb-icon-button nvb-icon-button--sx"
+          (click)="cancelEditorDialog()"
+          [attr.aria-label]="'common.close' | uiT: 'Close'"
+          data-testid="html-code-dialog-close"
+        >
+          <nvb-icon name="close"></nvb-icon>
+        </button>
+      </div>
+
+      <div class="nvb-html-code-dialog__body">
+        <div class="nvb-html-code-dialog__toolbar">
+          @if (isRichTextModeAvailable()) {
+            <div
+              class="nvb-html-code-dialog__mode-tabs"
+              role="tablist"
+              [attr.aria-label]="'htmlCode.inputMode' | uiT: 'Input mode'"
+            >
+              <button
+                type="button"
+                class="nvb-html-code-dialog__mode-tab"
+                role="tab"
+                [class.nvb-html-code-dialog__mode-tab--active]="editorMode() === 'richText'"
+                [attr.aria-selected]="editorMode() === 'richText'"
+                (click)="setEditorMode('richText')"
+                data-testid="html-code-dialog-rich-text-tab"
+              >
+                {{ 'htmlCode.inputModeRichText' | uiT: 'Text editor' }}
+              </button>
+              <button
+                type="button"
+                class="nvb-html-code-dialog__mode-tab"
+                role="tab"
+                [class.nvb-html-code-dialog__mode-tab--active]="editorMode() === 'html'"
+                [attr.aria-selected]="editorMode() === 'html'"
+                (click)="setEditorMode('html')"
+                data-testid="html-code-dialog-html-tab"
+              >
+                {{ 'htmlCode.inputModeHtml' | uiT: 'HTML' }}
+              </button>
+            </div>
+          }
+
+          @if (editorMode() === 'html') {
+            <button
+              type="button"
+              class="nvb-html-code-attribute__format"
+              (click)="formatHtml()"
+              data-testid="property-html-format"
+            >
+              {{ 'templates.format' | uiT: 'Format HTML' }}
+            </button>
+          }
+        </div>
+
+        <div class="nvb-html-code-dialog__editor">
+          @if (editorMode() === 'richText') {
+            <nvb-rich-text-editor
+              [html]="richTextHtml()"
+              [htmlCss]="richTextCss()"
+              [showToolbar]="true"
+              [emitOnInput]="true"
+              [placeholder]="'htmlCode.richTextPlaceholder' | uiT: 'Write content...'"
+              (htmlChange)="onRichTextHtmlChange($event)"
+              (htmlCssChange)="onRichTextHtmlCssChange($event)"
+              (editorBlur)="onRichTextBlur()"
+            />
+          } @else {
+            <native-code-editor
+              language="template"
+              [theme]="theme()"
+              [value]="editorValue()"
+              (valueChange)="onEditorValueChange($event)"
+              (editorBlur)="onEditorBlur($event)"
+              data-testid="property-html-editor"
+            />
+          }
+        </div>
+
+        @if (formatError()) {
+          <span class="nvb-error-message">{{ formatError() | uiT: formatError() }}</span>
+        }
+      </div>
+
+      <div class="nvb-html-code-dialog__footer">
+        <button
+          type="button"
+          class="nvb-button nvb-button--neutral nvb-button--sm"
+          (click)="cancelEditorDialog()"
+          data-testid="html-code-dialog-cancel"
+        >
+          {{ 'common.cancel' | uiT: 'Cancel' }}
+        </button>
+        <button
+          type="button"
+          class="nvb-button nvb-button--primary nvb-button--sm"
+          (click)="saveEditorDialog()"
+          data-testid="html-code-dialog-save"
+        >
+          {{ 'common.save' | uiT: 'Save' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

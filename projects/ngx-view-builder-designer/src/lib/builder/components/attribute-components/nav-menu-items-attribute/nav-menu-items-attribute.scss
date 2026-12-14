@@ -1,0 +1,146 @@
+:host {
+  display: block;
+}
+
+.nvb-nav-menu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid var(--nvb-card-border-color, var(--nvb-color-neutral-200));
+    border-radius: var(--nvb-control-radius, var(--nvb-radius-md));
+    background: var(--nvb-card-bg, var(--nvb-color-neutral-000));
+  }
+
+  &__drag-placeholder {
+    min-height: 56px;
+    border-radius: var(--nvb-control-radius);
+    border: 1px dashed var(--nvb-color-primary-400);
+  }
+
+  &__item-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__drag {
+    cursor: grab;
+  }
+
+  &__kinds {
+    display: inline-flex;
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--nvb-color-neutral-300);
+    border-radius: var(--nvb-control-radius, var(--nvb-radius-md));
+    overflow: hidden;
+  }
+
+  &__kind {
+    flex: 1;
+    min-height: 28px;
+    padding: 0 6px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    color: var(--nvb-color-neutral-700);
+    cursor: pointer;
+
+    & + & {
+      border-left: 1px solid var(--nvb-color-neutral-300);
+    }
+  }
+
+  &__kind--active {
+    background: color-mix(in oklab, var(--nvb-color-primary-500) 12%, var(--nvb-color-surface-mix-target, white));
+    color: var(--nvb-color-primary-700);
+    font-weight: 600;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  &__grid > &__field:only-child {
+    grid-column: 1 / -1;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--nvb-color-neutral-700);
+  }
+
+  &__children {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--nvb-color-neutral-200);
+  }
+
+  &__note {
+    margin: 0;
+    font-size: 11px;
+    color: var(--nvb-color-neutral-600);
+  }
+
+  &__child {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 6px;
+    border-radius: var(--nvb-control-radius, var(--nvb-radius-md));
+    background: var(--nvb-color-neutral-050);
+
+    > .nvb-nav-menu-items__grid {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__child-add {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    color: var(--nvb-color-primary-700);
+    cursor: pointer;
+  }
+
+  &__check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--nvb-color-neutral-700);
+  }
+}
+
+.nvb-control__add-row-button {
+  margin-top: var(--nvb-space-3);
+}

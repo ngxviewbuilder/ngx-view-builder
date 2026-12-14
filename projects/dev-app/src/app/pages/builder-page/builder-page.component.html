@@ -1,0 +1,34 @@
+<section class="builder-page" data-testid="builder-page">
+  <div
+    class="builder-page__status"
+    [class.builder-page__status--visible]="showModifiedToast()"
+    aria-live="polite"
+  ></div>
+  <div class="builder-page__content">
+    <ngx-view-builder-designer
+      [model]="builderModel"
+      [theme]="theme()"
+      [runtimeSettings]="builderSettings()"
+      [headerActions]="headerActions()"
+      [hideSaveAction]="true"
+      (structureChanged)="onStructureChanged($event)"
+      (saveRequested)="onSaveRequested()"
+      (templateSaved)="onTemplateSaved($event)"
+      (templateDeleted)="onTemplateDeleted($event)"
+      (templatesLoaded)="onTemplatesLoaded($event)"
+      (sidebarGroupSaved)="onSidebarGroupSaved($event)"
+      (sidebarGroupDeleted)="onSidebarGroupDeleted($event)"
+      (sidebarGroupsLoaded)="onSidebarGroupsLoaded($event)"
+    />
+  </div>
+</section>
+
+@if (!embedMode() && isLocalDev) {
+  <app-dev-tools-panel
+    [theme]="theme()"
+    [language]="language()"
+    (themeChange)="theme.set($event)"
+    (languageChange)="language.set($event)"
+    (resetJson)="resetStructureJson()"
+  />
+}

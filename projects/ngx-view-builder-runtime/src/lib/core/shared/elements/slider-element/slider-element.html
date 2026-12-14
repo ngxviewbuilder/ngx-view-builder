@@ -1,0 +1,29 @@
+<element-wrapper [model]="model()" #fieldWrapper="elementWrapper">
+  <div class="nvb-slider" [ngClass]="{ 'nvb-slider--compact': useCompactStyle() }">
+    <input
+      class="nvb-slider__input"
+      type="range"
+      [id]="fieldWrapper.controlId()"
+      [disabled]="model().disabled"
+      [min]="model().resolveMin()"
+      [max]="model().resolveMax()"
+      [step]="model().resolveStep()"
+      [value]="sliderValue()"
+      [attr.aria-describedby]="
+        fieldWrapper.describedByIds(model().showValueLabel ? fieldWrapper.partId('value') : null)
+      "
+      [attr.aria-errormessage]="fieldWrapper.isInvalid() ? fieldWrapper.errorId() : null"
+      [attr.aria-invalid]="fieldWrapper.isInvalid() ? 'true' : null"
+      [attr.aria-required]="model().required ? 'true' : null"
+      [attr.data-testid]="tid('input')"
+      (input)="onInput($event)"
+      (change)="onChange($event)"
+      (focus)="onFocus()"
+      (blur)="onBlur()"
+    />
+
+    @if (model().showValueLabel) {
+      <span [id]="fieldWrapper.partId('value')" class="nvb-slider__value">{{ displayValue() }}</span>
+    }
+  </div>
+</element-wrapper>

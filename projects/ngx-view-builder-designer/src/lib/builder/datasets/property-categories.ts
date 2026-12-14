@@ -1,0 +1,81 @@
+import { IPropertyCategory } from '../interfaces/property-category.interface';
+
+export const propertyCategories: Record<string, IPropertyCategory> = {
+  general: {
+    name: 'general',
+    label: 'General',
+    icon: 'category',
+    order: 10,
+    description: 'Main information and content.',
+  },
+  texts: {
+    name: 'texts',
+    label: 'Texts',
+    icon: 'text_fields',
+    order: 15,
+    description: 'UI texts, placeholders, and messages.',
+  },
+  dataSet: {
+    name: 'dataSet',
+    label: 'Data',
+    icon: 'database',
+    order: 20,
+    description: 'Sources, request parameters, and runtime bindings.',
+  },
+  behavior: {
+    name: 'behavior',
+    label: 'Behavior',
+    icon: 'tune',
+    order: 25,
+    description: 'Feature switches and how the element behaves for the user.',
+  },
+  options: {
+    name: 'options',
+    label: 'Options',
+    icon: 'lists',
+    order: 30,
+    description: 'Option lists, modes, and selection behavior.',
+  },
+  columns: {
+    name: 'columns',
+    label: 'Columns',
+    icon: 'view_column',
+    order: 40,
+    description: 'Table and nested column schema.',
+  },
+  restrictions: {
+    name: 'restrictions',
+    label: 'Restrictions',
+    icon: 'do_not_touch',
+    order: 50,
+    description: 'States, limits, and editing blocks.',
+  },
+  validators: {
+    name: 'validators',
+    label: 'Validators',
+    icon: 'rule',
+    order: 60,
+    description: 'Required fields, additional validators, and their execution.',
+  },
+  logic: {
+    name: 'logic',
+    label: 'Logic',
+    icon: 'code_blocks',
+    order: 70,
+    description: 'Visibility, interaction, and expression conditions.',
+  },
+  events: {
+    name: 'events',
+    label: 'Events',
+    icon: 'bolt',
+    order: 80,
+    description: 'Click, row, selection, and other event handlers.',
+  },
+  design: {
+    name: 'design',
+    label: 'Design',
+    icon: 'design_services',
+    order: 90,
+    description: 'Layout, surfaces, and visual display.',
+  },
+};

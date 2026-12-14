@@ -1,0 +1,82 @@
+@if (headerTemplateCss()) {
+  <nvb-style-outlet
+    [cssText]="headerTemplateCss()"
+    [renderInPlace]="true"
+    [styleKey]="styleOutletKey()"
+  ></nvb-style-outlet>
+}
+
+<div
+  class="nvb-panel"
+  [class.nvb-panel--scrollable]="hasScrollableMaxHeight()"
+  [class.nvb-panel--section]="section().active"
+  [class.nvb-section-theme-dark]="section().active && section().theme === 'dark'"
+  [attr.data-testid]="tid('root')"
+  [ngStyle]="panelStyle()"
+>
+  @if (hasHeaderContent()) {
+    <header
+      class="nvb-panel__header"
+      [class.nvb-panel__header--templated]="!!headerTemplateHtml()"
+      [ngStyle]="headerStyle()"
+      [attr.data-testid]="tid('header')"
+    >
+      @if (model()?.label) {
+        <h4 class="nvb-panel__header-heading">
+          {{ $safeNavigationMigration(model()?.label) | dynamicText: model() }}
+        </h4>
+      }
+      @if (model()?.description) {
+        <p class="nvb-panel__header-description">
+          {{ $safeNavigationMigration(model()?.description) | dynamicText: model() }}
+        </p>
+      }
+      @if (headerTemplateHtml()) {
+        <div [attr.data-testid]="tid('header-template')"
+          class="nvb-panel__header-template"
+          [attr.data-nvb-template-scope]="templateScopeId"
+          [innerHTML]="headerTemplateHtml() | nvbTemplateHtml"
+          (click)="onHeaderTemplateClick($event)"
+        ></div>
+      }
+    </header>
+  }
+
+  <div class="nvb-panel__body" [attr.data-testid]="tid('body')">
+    @if (hasContentRows()) {
+      <div class="nvb-panel__content" [ngStyle]="contentStyle()" [attr.data-testid]="tid('content')">
+        <ng-content></ng-content>
+      </div>
+    } @else {
+      <div
+        class="nvb-empty-panel"
+        [class.nvb-empty-panel--overlay]="hoveredElementName === model().name"
+        role="region"
+        [attr.aria-label]="
+          'panel.emptyBuilder' | uiT: 'Add elements from the left menu to build content'
+        "
+        [attr.data-testid]="tid('empty')"
+      >
+        <nvb-icon class="nvb-empty-panel__icon" name="note_stack_add"></nvb-icon>
+        <p class="nvb-empty-panel__text">
+          {{ 'panel.emptyBuilder' | uiT: 'Add elements from the left menu to build content' }}
+        </p>
+        <span class="nvb-sr-only">
+          {{
+            'builder.dropHint'
+              | uiT
+                : 'Drop an element here. In the builder, use keyboard focus and contextual actions when drag and drop is not convenient.'
+          }}
+        </span>
+        @if (dropOverlay()) {
+          <div
+            class="nvb-drop-overlay"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeav($event)"
+            (drop)="onDrop($event)"
+          ></div>
+        }
+      </div>
+    }
+  </div>
+</div>

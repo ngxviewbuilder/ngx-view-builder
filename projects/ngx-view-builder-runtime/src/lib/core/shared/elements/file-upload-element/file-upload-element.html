@@ -1,0 +1,193 @@
+<element-wrapper [model]="model()" #fieldWrapper="elementWrapper">
+  <section class="nvb-file-upload-wrap" [attr.data-testid]="tid('root')">
+    <input
+      #fileInput
+      [id]="fieldWrapper.controlId()"
+      type="file"
+      [accept]="model().accept"
+      [multiple]="model().multiple"
+      hidden
+      [attr.aria-describedby]="fieldWrapper.describedByIds(fieldWrapper.partId('dropzone-hint'))"
+      [attr.aria-errormessage]="fieldWrapper.isInvalid() ? fieldWrapper.errorId() : null"
+      [attr.aria-invalid]="fieldWrapper.isInvalid() ? 'true' : null"
+      [attr.aria-required]="model().required ? 'true' : null"
+      [attr.data-testid]="tid('input')"
+      (click)="$event.stopPropagation()"
+      (change)="onFileInputChange($event)"
+    />
+
+    <div
+      class="nvb-file-upload"
+      [ngClass]="{
+        'nvb-file-upload--drag-over': isDragOver(),
+        'nvb-file-upload--compact': resolveDisplayMode() === 'compact',
+        'nvb-file-upload--modern': resolveDisplayMode() === 'modern',
+        'nvb-file-upload--grid': resolveDisplayMode() === 'grid',
+      }"
+      (click)="openPicker()"
+      role="button"
+      tabindex="0"
+      [attr.aria-labelledby]="fieldWrapper.hasLabelText() ? fieldWrapper.labelId() : null"
+      [attr.aria-label]="
+        fieldWrapper.hasLabelText() ? null : (model().dropzoneText | dynamicText: model())
+      "
+      [attr.aria-describedby]="fieldWrapper.describedByIds(fieldWrapper.partId('dropzone-hint'))"
+      [attr.data-testid]="tid('dropzone')"
+      (keydown.enter)="openPicker()"
+      (keydown.space)="openPicker(); $event.preventDefault()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <span class="material-symbols-outlined nvb-file-upload__icon">upload_file</span>
+      <p class="nvb-file-upload__label">{{ model().dropzoneText | dynamicText: model() }}</p>
+
+      @if (model().accept) {
+        <p class="nvb-file-upload__accept">{{ model().accept }}</p>
+      }
+      <span [id]="fieldWrapper.partId('dropzone-hint')" class="nvb-sr-only">
+        {{ 'files.dropzoneHint' | uiT: 'Drag files here or press Enter to choose files.' }}
+      </span>
+    </div>
+
+    @if (previewItems().length > 0) {
+      <ul
+        class="nvb-file-upload__list"
+        [ngClass]="{
+          'nvb-file-upload__list--compact': resolveDisplayMode() === 'compact',
+          'nvb-file-upload__list--modern': resolveDisplayMode() === 'modern',
+          'nvb-file-upload__list--grid': resolveDisplayMode() === 'grid',
+        }"
+      >
+        @for (entry of previewItems(); track entry.id; let itemIndex = $index) {
+          <li
+            [ngClass]="{
+              'nvb-file-upload__list-item--pending': entry.status === 'pending',
+              'nvb-file-upload__list-item--error': entry.status === 'error',
+            }"
+          >
+            <button
+              type="button"
+              class="nvb-file-upload__entry-main"
+              [class.nvb-file-upload__entry-main--interactive]="canOpenEntry(entry)"
+              [disabled]="!canOpenEntry(entry)"
+              [attr.aria-label]="entry.meta.name"
+              [attr.data-testid]="tid('entry', itemIndex)"
+              (click)="onEntryActivate(entry, $event)"
+            >
+              <div class="nvb-file-upload__thumb" [attr.data-file-icon]="entry.iconName">
+                <span class="material-symbols-outlined">{{ entry.iconName }}</span>
+              </div>
+
+              <div class="nvb-file-upload__entry-content">
+                <p class="nvb-file-upload__entry-name">{{ entry.meta.name }}</p>
+                <p class="nvb-file-upload__entry-meta">
+                  {{ entry.meta.type || ('files.unknownType' | uiT: 'unknown') }}
+                  <span>&bull;</span>
+                  {{ formatSize(entry.meta.size) }}
+                </p>
+
+                @if (resolveStatusText(entry); as statusText) {
+                  @if (statusText) {
+                    <p class="nvb-file-upload__entry-status">{{ statusText | uiT: statusText }}</p>
+                  }
+                }
+              </div>
+            </button>
+
+            <div class="nvb-file-upload__entry-actions">
+              @if (canPreviewEntry(entry)) {
+                <button
+                  type="button"
+                  class="nvb-file-upload__icon-action"
+                  [disabled]="requestInFlight()"
+                  (click)="previewFile(entry, $event)"
+                  [attr.aria-label]="'files.preview' | uiT: 'Preview'"
+                  [attr.data-testid]="tid('preview', itemIndex)"
+                >
+                  <span class="material-symbols-outlined">visibility</span>
+                </button>
+              }
+
+              @if (canDownload(entry)) {
+                <button
+                  type="button"
+                  class="nvb-file-upload__icon-action"
+                  [disabled]="requestInFlight()"
+                  (click)="downloadFile(entry, $event)"
+                  [attr.aria-label]="'files.download' | uiT: 'Download'"
+                  [attr.data-testid]="tid('download', itemIndex)"
+                >
+                  <span class="material-symbols-outlined">download</span>
+                </button>
+              }
+
+              <button
+                type="button"
+                class="nvb-file-upload__remove"
+                [disabled]="requestInFlight()"
+                (click)="removeFile(itemIndex, $event)"
+                [attr.aria-label]="'files.remove' | uiT: 'Remove'"
+                [attr.data-testid]="tid('remove', itemIndex)"
+              >
+                <span class="material-symbols-outlined">close</span>
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  @if (previewOpen()) {
+    <div
+      class="nvb-file-upload__preview-backdrop"
+      [attr.data-testid]="tid('preview-backdrop')"
+      (click)="closePreview()"
+    >
+      <div
+        class="nvb-file-upload__preview-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="file-upload-preview-title"
+        [attr.data-testid]="tid('preview-dialog')"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="nvb-file-upload__preview-header">
+          <p class="nvb-file-upload__preview-title" id="file-upload-preview-title">
+            {{ previewName() }}
+          </p>
+          <div class="nvb-file-upload__preview-header-actions">
+            <button
+              type="button"
+              class="nvb-file-upload__preview-action"
+              (click)="downloadPreview($event)"
+              [attr.aria-label]="'files.download' | uiT: 'Download'"
+              [attr.data-testid]="tid('preview-download')"
+            >
+              <span class="material-symbols-outlined">download</span>
+              <span>{{ 'files.download' | uiT: 'Download' }}</span>
+            </button>
+            <button
+              type="button"
+              class="nvb-file-upload__preview-close"
+              (click)="closePreview($event)"
+              [attr.aria-label]="'files.closePreview' | uiT: 'Close preview'"
+              [attr.data-testid]="tid('preview-close')"
+            >
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nvb-file-upload__preview-body">
+          @if (previewKind() === 'image') {
+            <img [src]="previewUrl()" [alt]="previewName()" />
+          } @else if (previewKind() === 'pdf') {
+            <iframe [src]="previewFrameUrl()" [attr.title]="previewName()"></iframe>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</element-wrapper>

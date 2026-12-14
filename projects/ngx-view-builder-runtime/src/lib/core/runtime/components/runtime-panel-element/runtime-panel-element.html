@@ -1,0 +1,39 @@
+<div
+  class="nvb-panel"
+  [class.nvb-panel--section]="section().active"
+  [class.nvb-section-theme-dark]="section().active && section().theme === 'dark'"
+  data-testid="panel-element-root"
+  [ngStyle]="panelStyle()"
+>
+  @if (hasHeaderContent()) {
+    <header class="nvb-panel__header" [ngStyle]="headerStyle()" data-testid="panel-element-header">
+      @if (model()?.label) {
+        <h4 class="nvb-panel__header-heading">
+          {{ $safeNavigationMigration(model()?.label) | dynamicText: model() }}
+        </h4>
+      }
+      @if (model()?.description) {
+        <p class="nvb-panel__header-description">
+          {{ $safeNavigationMigration(model()?.description) | dynamicText: model() }}
+        </p>
+      }
+    </header>
+  }
+
+  @if (hasContent()) {
+    <div class="nvb-panel__content" [ngStyle]="contentStyle()" data-testid="panel-element-content">
+      @if (rowsTemplate() && projectedContext()) {
+        <ng-container
+          *ngTemplateOutlet="rowsTemplate(); context: projectedContext()"
+        ></ng-container>
+      }
+    </div>
+  } @else {
+    <div class="nvb-empty-panel" data-testid="panel-element-empty">
+      <span class="material-symbols-outlined nvb-empty-panel__icon">note_stack_add</span>
+      <p class="nvb-empty-panel__text">
+        {{ 'panel.emptyBuilder' | uiT: 'Add elements from the left menu to build content' }}
+      </p>
+    </div>
+  }
+</div>

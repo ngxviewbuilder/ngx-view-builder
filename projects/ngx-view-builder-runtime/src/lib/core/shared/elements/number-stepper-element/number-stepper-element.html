@@ -1,0 +1,38 @@
+<element-wrapper [model]="model()" #fieldWrapper="elementWrapper">
+  <div
+    class="nvb-number-stepper"
+    [class.nvb-number-stepper--disabled]="model().disabled"
+    [attr.data-testid]="tid('root')"
+  >
+    <button [attr.data-testid]="tid('decrement')"
+      type="button"
+      class="nvb-number-stepper__btn nvb-number-stepper__btn--decrement"
+      [disabled]="model().disabled || !canDecrement()"
+      [attr.aria-label]="'numberStepper.decrease' | uiT: 'Decrease value'"
+      (click)="onDecrement()"
+    >
+      <span class="material-symbols-outlined">remove</span>
+    </button>
+
+    <span
+      class="nvb-number-stepper__value"
+      role="spinbutton"
+      [attr.aria-valuenow]="displayValue()"
+      [attr.aria-valuemin]="model().min ?? null"
+      [attr.aria-valuemax]="model().max ?? null"
+      [attr.aria-labelledby]="fieldWrapper.labelId()"
+    >
+      {{ displayValue() }}
+    </span>
+
+    <button [attr.data-testid]="tid('increment')"
+      type="button"
+      class="nvb-number-stepper__btn nvb-number-stepper__btn--increment"
+      [disabled]="model().disabled || !canIncrement()"
+      [attr.aria-label]="'numberStepper.increase' | uiT: 'Increase value'"
+      (click)="onIncrement()"
+    >
+      <span class="material-symbols-outlined">add</span>
+    </button>
+  </div>
+</element-wrapper>

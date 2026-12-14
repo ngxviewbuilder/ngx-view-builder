@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.nvb-textarea {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+
+.nvb-textarea__field--with-counter {
+  padding-bottom: 18px !important;
+}
+
+.nvb-textarea__counter {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--nvb-color-neutral-500);
+  pointer-events: none;
+}

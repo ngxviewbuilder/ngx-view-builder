@@ -1,0 +1,163 @@
+<nav class="tabbar" role="tablist" aria-label="Element categories">
+  @for (category of categories; track category.id) {
+    <button
+      type="button"
+      role="tab"
+      class="tabbar__tab"
+      [class.tabbar__tab--active]="activeCategoryId() === category.id"
+      [attr.aria-selected]="activeCategoryId() === category.id"
+      [attr.data-testid]="'tab-' + category.id"
+      (click)="selectCategory(category.id)"
+    >
+      {{ category.title }}
+      <span class="tabbar__count">{{ category.entries.length }}</span>
+    </button>
+  }
+</nav>
+
+<div class="page">
+  <header class="page__header">
+    <h1>{{ activeCategory().title }}</h1>
+    <p>
+      Every card below is one <code>&lt;nvb-element&gt;</code> in its own scope, rendered without
+      the runtime. Cards that carry a value show that scope's live data.
+    </p>
+  </header>
+
+  @for (demo of activeCategory().entries; track demo.title) {
+    <article
+      class="card"
+      [class.card--dark]="activeTheme().dark"
+      [attr.data-testid]="'demo-' + demo.type"
+    >
+      <div class="card__head">
+        <h2 class="card__title">{{ demo.title }}</h2>
+        <span class="card__type">{{ demo.type }}</span>
+      </div>
+      @if (demo.note) {
+        <p class="card__note">{{ demo.note }}</p>
+      }
+
+      <div class="card__body" [class.card__body--wide]="!demo.showsData || demo.fullWidth">
+        <div class="card__preview">
+          <nvb-scope
+            [attr.style]="activeThemeStyle()"
+            [data]="demo.data()"
+            (dataChange)="demo.data.set($event)"
+          >
+            <nvb-element
+              [type]="demo.type"
+              [config]="demo.config"
+              (action)="onDemoAction(demo, $event)"
+            >
+              @for (child of demo.children ?? []; track child.config['name']) {
+                @if (child.tab) {
+                  <nvb-tab [value]="child.tab">
+                    <nvb-element [type]="child.type" [config]="child.config" />
+                  </nvb-tab>
+                } @else {
+                  <nvb-element [type]="child.type" [config]="child.config" />
+                }
+              }
+            </nvb-element>
+          </nvb-scope>
+
+          @if (demo.type === 'button' && lastAction()) {
+            <p class="card__event" data-testid="last-action">(action) → {{ lastAction() }}</p>
+          }
+        </div>
+
+        @if (demo.showsData) {
+          <aside class="card__data">
+            <span class="card__data-label">data</span>
+            <pre class="card__json" [attr.data-testid]="'json-' + demo.type">{{
+              demo.data() | json
+            }}</pre>
+          </aside>
+        }
+      </div>
+
+      <details class="card__code">
+        <summary>Show config</summary>
+        <pre class="card__snippet">{{ snippetFor(demo) }}</pre>
+      </details>
+    </article>
+  }
+</div>
+
+<button
+  type="button"
+  class="theme-fab"
+  data-testid="theme-fab"
+  [attr.aria-label]="'Theme: ' + activeTheme().name"
+  (click)="openThemePicker()"
+>
+  <span class="theme-fab__chips">
+    @for (swatch of activeTheme().swatches; track swatch) {
+      <span class="theme-fab__chip" [style.background]="swatch"></span>
+    }
+  </span>
+</button>
+
+@if (isThemePickerOpen()) {
+  <div
+    class="theme-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Pick a theme"
+    data-testid="theme-modal"
+    (click)="closeThemePicker()"
+  >
+    <!-- Stops a click inside the panel from reaching the backdrop above. -->
+    <div class="theme-modal__panel" (click)="$event.stopPropagation()">
+      <header class="theme-modal__head">
+        <div>
+          <h2 class="theme-modal__title">Theme</h2>
+          <p class="theme-modal__note">
+            Nothing but CSS variables on the element container. The builder and the filler pages
+            are untouched.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="theme-modal__close"
+          aria-label="Close"
+          data-testid="theme-close"
+          (click)="closeThemePicker()"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      <div class="theme-modal__grid">
+        @for (theme of themes; track theme.id) {
+          <button
+            type="button"
+            class="theme-card"
+            [class.theme-card--active]="activeThemeId() === theme.id"
+            [attr.data-testid]="'theme-' + theme.id"
+            (click)="selectTheme(theme.id)"
+          >
+            <span class="theme-card__chips">
+              @for (swatch of theme.swatches; track swatch) {
+                <span class="theme-card__chip" [style.background]="swatch"></span>
+              }
+            </span>
+            <span class="theme-card__name">
+              {{ theme.name }}
+              @if (activeThemeId() === theme.id) {
+                <span class="material-symbols-outlined theme-card__check">check</span>
+              }
+            </span>
+            <span class="theme-card__note">{{ theme.note }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="theme-modal__code">
+        <span class="card__data-label">css for {{ activeTheme().name }}</span>
+        <pre class="card__snippet" data-testid="theme-css">{{ themeCss() }}</pre>
+      </div>
+    </div>
+  </div>
+}

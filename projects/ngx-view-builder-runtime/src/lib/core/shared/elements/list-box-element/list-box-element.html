@@ -1,0 +1,50 @@
+<element-wrapper [model]="model()" #fieldWrapper="elementWrapper">
+  <div
+    class="nvb-list-box"
+    [class.nvb-list-box--disabled]="model().disabled"
+    [class.nvb-list-box--readonly]="model().readOnly"
+    [class.nvb-list-box--multiple]="isMultiple()"
+    [style.max-height.px]="model().maxHeight"
+    role="listbox"
+    [attr.aria-multiselectable]="isMultiple() ? 'true' : 'false'"
+    [attr.aria-labelledby]="fieldWrapper.labelId()"
+    [attr.aria-describedby]="fieldWrapper.describedByIds()"
+    [attr.aria-required]="model().required ? 'true' : null"
+    [attr.aria-invalid]="fieldWrapper.isInvalid() ? 'true' : null"
+    [attr.aria-busy]="dataSourceLoading() ? 'true' : null"
+    [attr.data-testid]="tid('root')"
+  >
+    @if (dataSourceLoading()) {
+      <div class="nvb-list-box__loading" aria-live="polite">
+        <span class="nvb-list-box__loading-item"></span>
+        <span class="nvb-list-box__loading-item"></span>
+        <span class="nvb-list-box__loading-item"></span>
+      </div>
+    } @else if (visibleOptions().length === 0) {
+      <div class="nvb-list-box__empty">{{ model().placeholder || 'No items' }}</div>
+    } @else {
+      @for (option of visibleOptions(); track option.value) {
+        <div
+          class="nvb-list-box__item"
+          [class.nvb-list-box__item--selected]="isSelected(option)"
+          [class.nvb-list-box__item--disabled]="model().disabled || model().readOnly"
+          role="option"
+          [attr.aria-selected]="isSelected(option)"
+          tabindex="0"
+          [attr.data-testid]="tid('item', option.value)"
+          (click)="onItemClick(option, $event)"
+          (keydown)="onItemKeydown(option, $event)"
+        >
+          @if (isMultiple()) {
+            <span class="nvb-list-box__check" aria-hidden="true">
+              @if (isSelected(option)) {
+                <span class="material-symbols-outlined">check</span>
+              }
+            </span>
+          }
+          <span class="nvb-list-box__label">{{ option.label }}</span>
+        </div>
+      }
+    }
+  </div>
+</element-wrapper>

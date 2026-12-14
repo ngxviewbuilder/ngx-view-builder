@@ -1,0 +1,58 @@
+:host {
+  display: block;
+}
+
+.nvb-status-rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nvb-status-rule-item {
+  border: 1px solid var(--nvb-card-border-color, var(--nvb-color-neutral-200));
+  border-radius: var(--nvb-card-radius, var(--nvb-radius-lg));
+  background: var(--nvb-card-bg, var(--nvb-color-neutral-000));
+  padding: 7px;
+  box-shadow: none;
+}
+
+.nvb-status-rule-item__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: var(--nvb-control-height);
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--nvb-color-neutral-700);
+}
+
+.nvb-status-rule-item__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.nvb-status-rule-item__grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--nvb-color-neutral-600);
+}
+
+.nvb-status-rule-item__check {
+  display: inline-flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 7px;
+  color: var(--nvb-color-neutral-700);
+}
+
+.nvb-status-rule-item__full {
+  grid-column: 1 / -1;
+}
+
+.nvb-control__add-row-button {
+  margin-top: 8px;
+}

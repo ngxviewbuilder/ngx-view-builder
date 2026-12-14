@@ -1,0 +1,205 @@
+export interface IThemePreset {
+  id: string;
+
+  name: string;
+
+  note: string;
+
+  /** Three colours shown on the picker button and on the preset card. */
+  swatches: string[];
+
+  /** Dark themes also darken the demo card behind the elements, or nothing reads. */
+  dark?: boolean;
+
+  variables: Record<string, string>;
+}
+
+/**
+ * Every theme is nothing but CSS variables. They are applied to the `<nvb-scope>` elements
+ * of this page only, which is why the builder and the filler pages keep their own look
+ * while everything here re-themes at once.
+ */
+export const NGX_UI_THEMES: IThemePreset[] = [
+  {
+    id: 'default',
+    name: 'Default',
+    note: 'What the library ships with: Fluent style neutrals, 4px corners.',
+    swatches: ['#1554ff', '#ffffff', '#d1d1d1'],
+    variables: {},
+  },
+  {
+    id: 'ocean',
+    name: 'Ocean',
+    note: 'Teal brand, taller controls, generous 12px corners.',
+    swatches: ['#0f7b7b', '#e6f6f5', '#8fd3ce'],
+    variables: {
+      '--color-primary-500': '#0f7b7b',
+      '--color-primary-600': '#0b6262',
+      '--nvb-input-radius': '12px',
+      '--nvb-control-radius': '12px',
+      '--nvb-checkbox-radius': '6px',
+      '--nvb-control-height': '44px',
+      '--nvb-input-height': '44px',
+      '--nvb-control-padding-x': '16px',
+      '--nvb-input-padding-x': '16px',
+      '--nvb-input-border-color': '#8fd3ce',
+      '--nvb-input-focus-border-color': '#0f7b7b',
+    },
+  },
+  {
+    id: 'compact',
+    name: 'Compact',
+    note: 'Half the row height, sharp corners, for dense data screens.',
+    swatches: ['#5b2ea6', '#f3eefc', '#c9b3ec'],
+    variables: {
+      '--color-primary-500': '#5b2ea6',
+      '--color-primary-600': '#4a2589',
+      '--nvb-control-height': '26px',
+      '--nvb-input-height': '26px',
+      '--nvb-control-height-sm': '22px',
+      '--nvb-control-font-size': '12px',
+      '--nvb-input-font-size': '12px',
+      '--nvb-control-padding-x': '6px',
+      '--nvb-input-padding-x': '6px',
+      '--nvb-input-radius': '2px',
+      '--nvb-control-radius': '2px',
+      '--nvb-checkbox-size': '14px',
+      '--nvb-radio-size': '14px',
+      '--nvb-textarea-min-height': '48px',
+    },
+  },
+  {
+    id: 'soft',
+    name: 'Soft',
+    note: 'Borderless filled inputs, pill buttons, warm amber accent.',
+    swatches: ['#b45309', '#fdf4e7', '#f0d5ae'],
+    variables: {
+      '--color-primary-500': '#b45309',
+      '--color-primary-600': '#92400e',
+      '--nvb-input-border-width': '0px',
+      '--nvb-input-bg': '#fdf4e7',
+      '--nvb-input-radius': '10px',
+      '--nvb-control-radius': '999px',
+      '--nvb-control-height': '40px',
+      '--nvb-input-height': '40px',
+      '--nvb-checkbox-radius': '999px',
+      '--nvb-checkbox-border-color': '#f0d5ae',
+      '--nvb-radio-border-color': '#f0d5ae',
+      '--nvb-input-placeholder-color': '#a98055',
+    },
+  },
+  {
+    id: 'midnight',
+    name: 'Midnight',
+    note: 'Dark end to end: inputs, labels, checkboxes, placeholders.',
+    swatches: ['#60a5fa', '#1e293b', '#0f172a'],
+    dark: true,
+    variables: {
+      '--color-primary-500': '#60a5fa',
+      '--color-primary-600': '#3b82f6',
+      '--color-text-600': '#94a3b8',
+      '--color-text-700': '#cbd5e1',
+      '--color-text-800': '#e2e8f0',
+      '--color-text-900': '#f8fafc',
+      // The neutral ramp paints the surfaces as well as the labels: --000 is the container
+      // background of panels, tab strips and accordions, --300 draws their borders, --800
+      // the field labels. A dark theme that only sets --color-text-* leaves all of those
+      // light, which is why the tab strip stayed white.
+      '--color-neutral-000': '#0f172a',
+      '--color-neutral-050': '#111f36',
+      '--color-neutral-100': '#1e293b',
+      '--color-neutral-200': '#293548',
+      '--color-neutral-300': '#334155',
+      '--color-neutral-400': '#475569',
+      '--color-neutral-500': '#64748b',
+      '--color-neutral-600': '#94a3b8',
+      '--color-neutral-700': '#cbd5e1',
+      '--color-neutral-800': '#e2e8f0',
+      '--color-neutral-900': '#f1f5f9',
+      '--color-neutral-950': '#f8fafc',
+      '--color-surface-mix-target': '#0f172a',
+      '--nvb-input-bg': '#0f172a',
+      '--nvb-input-text-color': '#e2e8f0',
+      '--nvb-input-border-color': '#334155',
+      '--nvb-input-focus-border-color': '#60a5fa',
+      '--nvb-input-placeholder-color': '#64748b',
+      '--nvb-input-radius': '8px',
+      '--nvb-control-radius': '8px',
+      '--nvb-checkbox-bg': '#0f172a',
+      '--nvb-checkbox-border-color': '#475569',
+      '--nvb-radio-bg': '#0f172a',
+      '--nvb-radio-border-color': '#475569',
+      '--nvb-control-button-bg': '#1e293b',
+      '--nvb-control-button-text-color': '#e2e8f0',
+      '--nvb-control-button-border-color': '#334155',
+      '--nvb-control-button-hover-bg': '#334155',
+    },
+  },
+  {
+    id: 'terminal',
+    name: 'Terminal',
+    note: 'Monospace, zero radius, phosphor green on black.',
+    swatches: ['#22c55e', '#052e16', '#000000'],
+    dark: true,
+    variables: {
+      '--color-primary-500': '#22c55e',
+      '--color-primary-600': '#16a34a',
+      '--color-text-700': '#86efac',
+      '--color-text-800': '#bbf7d0',
+      '--color-text-900': '#dcfce7',
+      '--color-neutral-000': '#000000',
+      '--color-neutral-050': '#020f07',
+      '--color-neutral-100': '#052e16',
+      '--color-neutral-200': '#0b3d1f',
+      '--color-neutral-300': '#166534',
+      '--color-neutral-400': '#15803d',
+      '--color-neutral-500': '#15803d',
+      '--color-neutral-600': '#22c55e',
+      '--color-neutral-700': '#86efac',
+      '--color-neutral-800': '#bbf7d0',
+      '--color-neutral-900': '#dcfce7',
+      '--color-neutral-950': '#f0fdf4',
+      '--color-surface-mix-target': '#000000',
+      '--nvb-font-family-base': "ui-monospace, 'Cascadia Mono', Consolas, monospace",
+      '--nvb-input-bg': '#000000',
+      '--nvb-input-text-color': '#bbf7d0',
+      '--nvb-input-border-color': '#166534',
+      '--nvb-input-focus-border-color': '#22c55e',
+      '--nvb-input-placeholder-color': '#15803d',
+      '--nvb-input-radius': '0px',
+      '--nvb-control-radius': '0px',
+      '--nvb-checkbox-radius': '0px',
+      '--nvb-checkbox-bg': '#000000',
+      '--nvb-checkbox-border-color': '#166534',
+      '--nvb-radio-bg': '#000000',
+      '--nvb-radio-border-color': '#166534',
+      '--nvb-control-button-bg': '#052e16',
+      '--nvb-control-button-text-color': '#bbf7d0',
+      '--nvb-control-button-border-color': '#166534',
+      '--nvb-control-font-weight': '400',
+    },
+  },
+  {
+    id: 'contrast',
+    name: 'High contrast',
+    note: 'Thick 2px borders, black on white, large hit areas.',
+    swatches: ['#000000', '#ffd400', '#ffffff'],
+    variables: {
+      '--color-primary-500': '#000000',
+      '--color-primary-600': '#000000',
+      '--nvb-input-border-width': '2px',
+      '--nvb-input-border-color': '#000000',
+      '--nvb-input-focus-border-color': '#ffd400',
+      '--nvb-input-radius': '0px',
+      '--nvb-control-radius': '0px',
+      '--nvb-control-height': '46px',
+      '--nvb-input-height': '46px',
+      '--nvb-control-font-weight': '700',
+      '--nvb-checkbox-border-width': '2px',
+      '--nvb-checkbox-border-color': '#000000',
+      '--nvb-radio-border-width': '2px',
+      '--nvb-radio-border-color': '#000000',
+      '--nvb-focus-ring': '0 0 0 3px #ffd400',
+    },
+  },
+];

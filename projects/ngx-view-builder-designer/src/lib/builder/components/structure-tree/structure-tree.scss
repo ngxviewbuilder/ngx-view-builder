@@ -1,0 +1,160 @@
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+// Same frame as the library search on the Add tab, so switching tabs does not move it.
+.nvb-layers {
+  --nvb-input-height: 32px;
+  --nvb-input-radius: var(--nvb-radius-md);
+  --nvb-input-font-size: 12px;
+
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.nvb-layers__search-panel {
+  flex: 0 0 auto;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--nvb-color-neutral-200);
+  background: var(--nvb-color-neutral-000);
+}
+
+.nvb-layers__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 6px 16px;
+}
+
+.nvb-layers__summary {
+  padding: 4px 8px 8px;
+  color: var(--nvb-color-neutral-500);
+  font-size: 11px;
+}
+
+.nvb-layers__empty {
+  margin: 0;
+  padding: 12px 8px;
+  color: var(--nvb-color-neutral-500);
+  font-size: 12px;
+}
+
+.nvb-layers__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nvb-layers__row {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  padding-left: calc(var(--nvb-layer-depth, 0) * 14px);
+  border-radius: var(--nvb-radius-md);
+
+  &:hover {
+    background: var(--nvb-color-neutral-050);
+  }
+
+  &--selected,
+  &--selected:hover {
+    background: color-mix(in oklab, var(--nvb-color-primary-500) 12%, var(--nvb-color-neutral-000));
+  }
+
+  &--page {
+    margin-top: 2px;
+  }
+}
+
+.nvb-layers__toggle {
+  /* 24px, the smallest target WCAG 2.5.8 accepts; the margin keeps the row height. */
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  margin-block: -2px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nvb-radius-sm);
+  background: transparent;
+  color: var(--nvb-color-neutral-500);
+  font-size: 16px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--nvb-color-neutral-900);
+  }
+
+  &--empty {
+    cursor: default;
+  }
+}
+
+.nvb-layers__item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 6px 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--nvb-color-neutral-800);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--nvb-color-primary-500);
+    outline-offset: -2px;
+    border-radius: var(--nvb-radius-sm);
+  }
+}
+
+.nvb-layers__icon {
+  flex: 0 0 auto;
+  font-size: 15px;
+  color: var(--nvb-color-neutral-500);
+}
+
+.nvb-layers__row--selected .nvb-layers__icon,
+.nvb-layers__row--selected .nvb-layers__item {
+  color: var(--nvb-color-primary-700);
+}
+
+.nvb-layers__row--page .nvb-layers__item {
+  font-weight: 600;
+  color: var(--nvb-color-neutral-900);
+}
+
+.nvb-layers__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nvb-layers__name {
+  margin-left: auto;
+  padding-left: 8px;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--nvb-color-neutral-600);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+}
+
+// Ancestors shown only to place a match read quieter than the match itself.
+.nvb-layers__row--dimmed .nvb-layers__item {
+  color: var(--nvb-color-neutral-500);
+}

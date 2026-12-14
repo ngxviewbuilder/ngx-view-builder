@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../dist/ngxviewbuilder/plugin-logic-map",
+  "lib": {
+    "entryFile": "src/public-api.ts"
+  },
+  "assets": [
+    "LICENSE.md"
+  ],
+  "allowedNonPeerDependencies": [
+    "@ngxviewbuilder/plugin-shared"
+  ]
+}

@@ -1,0 +1,917 @@
+<div class="nvb-settings" data-testid="form-settings-root">
+  <nav class="nvb-settings__nav" [attr.aria-label]="'settings.sections' | uiT: 'Settings sections'">
+    @for (link of sectionLinks; track link.id; let tidIndex1 = $index) {
+      <button [attr.data-testid]="tid('nav-link', tidIndex1)" type="button" class="nvb-settings__nav-link" (click)="scrollToSection(link.id)">
+        {{ link.key | uiT: link.label }}
+      </button>
+    }
+  </nav>
+  <section class="nvb-settings__panel">
+    <header class="nvb-settings__header">
+      <div>
+        <h2>{{ 'settings.pageTitle' | uiT: 'Settings' }}</h2>
+        <p>
+          {{
+            'settings.pageSubtitleView' | uiT: 'How this view looks, which languages it speaks and how people move through it.'
+          }}
+        </p>
+      </div>
+    </header>
+
+    <section class="nvb-settings__section" id="nvb-settings-layout">
+      <h3>{{ 'settings.layout' | uiT: 'Layout' }}</h3>
+
+      <div class="nvb-settings__row">
+        <label for="settings-width">{{ 'settings.width' | uiT: 'Form width' }}</label>
+        <div class="nvb-settings__dimension-control">
+          <input [attr.data-testid]="tid('width')"
+            id="settings-width"
+            class="nvb-control__text-input"
+            inputmode="decimal"
+            [ngModel]="width()"
+            (ngModelChange)="setWidth($event)"
+            placeholder="1182"
+          />
+          <nvb-select [testId]="tid('width-unit')"
+            id="settings-width-unit"
+            class="nvb-control__text-input nvb-settings__unit-select"
+            [ngModel]="widthUnit()"
+            (ngModelChange)="setWidthUnit($event)"
+            [attr.aria-label]="'settings.widthUnit' | uiT: 'Form width unit'"
+          >
+            <option value="px">px</option>
+            <option value="%">%</option>
+          </nvb-select>
+        </div>
+      </div>
+
+      <div class="nvb-settings__row">
+        <div class="nvb-settings__label">
+          <label for="settings-spacing">{{ 'settings.elementSpacing' | uiT: 'Element spacing' }}</label>
+          <small>{{ 'settings.elementSpacingHelp' | uiT: 'Gap between fields, in px.' }}</small>
+        </div>
+        <input [attr.data-testid]="tid('spacing')"
+          id="settings-spacing"
+          class="nvb-control__text-input"
+          [ngModel]="elementSpacing()"
+          (ngModelChange)="setElementSpacing($event)"
+          placeholder="10"
+        />
+      </div>
+
+      <div class="nvb-settings__row">
+        <div class="nvb-settings__label">
+          <label for="settings-content-padding">{{
+            'settings.contentPadding' | uiT: 'Content padding'
+          }}</label>
+          <small>{{ 'settings.contentPaddingHelp' | uiT: 'Space inside the form frame, in px.' }}</small>
+        </div>
+        <input [attr.data-testid]="tid('content-padding')"
+          id="settings-content-padding"
+          class="nvb-control__text-input"
+          [ngModel]="contentPadding()"
+          (ngModelChange)="setContentPadding($event)"
+          [disabled]="removeContentPadding()"
+          placeholder="12"
+        />
+      </div>
+
+      <label class="nvb-settings__switch-row">
+        <span>
+          <strong>{{ 'settings.removeContentPadding' | uiT: 'No content padding' }}</strong>
+          <small>{{
+            'settings.removeContentPaddingHelp'
+              | uiT: 'The form touches the edges of the page it sits in.'
+          }}</small>
+        </span>
+        <input [attr.data-testid]="tid('remove-content-padding')"
+          type="checkbox"
+          role="switch"
+          class="nvb-control__checkbox-input"
+          [ngModel]="removeContentPadding()"
+          (ngModelChange)="setRemoveContentPadding($event)"
+        />
+      </label>
+
+      <div class="nvb-settings__row">
+        <div class="nvb-settings__label">
+          <span class="nvb-settings__row-label">{{ 'settings.breakpoints' | uiT: 'Breakpoints' }}</span>
+          <small>{{
+            'settings.breakpointsHelp' | uiT: 'Below these widths the tablet and mobile layout is used.'
+          }}</small>
+        </div>
+        <div class="nvb-settings__pair">
+          <label class="nvb-settings__inline-field">
+            <span>{{ 'settings.tablet' | uiT: 'Tablet' }}</span>
+            <input [attr.data-testid]="tid('tablet-breakpoint')"
+              id="settings-tablet-breakpoint"
+              class="nvb-control__text-input"
+              inputmode="numeric"
+              [ngModel]="tabletBreakpoint()"
+              (ngModelChange)="setTabletBreakpoint($event)"
+              [placeholder]="defaultTabletBreakpoint"
+            />
+          </label>
+          <label class="nvb-settings__inline-field">
+            <span>{{ 'settings.mobile' | uiT: 'Mobile' }}</span>
+            <input [attr.data-testid]="tid('mobile-breakpoint')"
+              id="settings-mobile-breakpoint"
+              class="nvb-control__text-input"
+              inputmode="numeric"
+              [ngModel]="mobileBreakpoint()"
+              (ngModelChange)="setMobileBreakpoint($event)"
+              [placeholder]="defaultMobileBreakpoint"
+            />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="nvb-settings__section" id="nvb-settings-language">
+      <h3>{{ 'settings.languageAndFormats' | uiT: 'Language and formats' }}</h3>
+
+      <div class="nvb-settings__row nvb-settings__row--top">
+        <div class="nvb-settings__label">
+          <span class="nvb-settings__row-label">{{ 'settings.languages' | uiT: 'Languages' }}</span>
+          <small>{{
+            'settings.languagesHelp' | uiT: 'The view can be shown in each of these. Texts are translated in the Translations tab.'
+          }}</small>
+        </div>
+        <div class="nvb-settings__languages">
+          <ul class="nvb-settings__language-list" data-testid="settings-language-list">
+            @for (code of languageChoices(); track code; let tidIndex2 = $index) {
+              <li class="nvb-settings__language">
+                <span class="nvb-settings__language-name">{{ languageName(code) }}</span>
+                <span class="nvb-settings__language-code">{{ code }}</span>
+                @if (code === defaultLanguage()) {
+                  <span class="nvb-settings__language-badge">{{ 'settings.source' | uiT: 'source' }}</span>
+                } @else {
+                  <button [attr.data-testid]="tid('remove-language', tidIndex2)"
+                    type="button"
+                    class="nvb-settings__language-remove"
+                    (click)="removeSupportedLanguage(code)"
+                    [attr.aria-label]="('settings.removeLanguage' | uiT: 'Remove') + ' ' + languageName(code)"
+                    [title]="('settings.removeLanguage' | uiT: 'Remove') + ' ' + languageName(code)"
+                  >
+                    &times;
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+          <div class="nvb-settings__language-add">
+            <nvb-select
+              class="nvb-control__text-input"
+              [ngModel]="newLanguage"
+              (ngModelChange)="newLanguage = $event; addSupportedLanguage()"
+              filterable="true"
+              allowCustomValue="true"
+              [placeholder]="'settings.addLanguagePlaceholder' | uiT: 'Add a language…'"
+              [attr.aria-label]="'settings.addLanguage' | uiT: 'Add language'"
+              #addLanguageSelect
+          data-testid="settings-language-new"
+            >
+              @for (option of languageSuggestions(); track option.code) {
+                <option [value]="option.code">{{ option.name }} · {{ option.code }}</option>
+              }
+            </nvb-select>
+          </div>
+        </div>
+      </div>
+
+      <div class="nvb-settings__row">
+        <div class="nvb-settings__label">
+          <label for="settings-default-language">
+            {{ 'settings.sourceLanguage' | uiT: 'Source language' }}
+          </label>
+          <small>{{ 'settings.sourceLanguageHelp' | uiT: 'The language you type texts in here.' }}</small>
+        </div>
+        <nvb-select [testId]="tid('default-language')"
+          id="settings-default-language"
+          class="nvb-control__text-input"
+          [ngModel]="defaultLanguage()"
+          (ngModelChange)="setDefaultLanguage($event)"
+        >
+          @for (code of languageChoices(); track code) {
+            <option [value]="code">{{ languageName(code) }} · {{ code }}</option>
+          }
+        </nvb-select>
+      </div>
+
+      <div class="nvb-settings__row">
+        <div class="nvb-settings__label">
+          <label for="settings-language">{{ 'settings.previewLanguage' | uiT: 'Shown in' }}</label>
+          <small>{{ 'settings.previewLanguageHelp' | uiT: 'The language the canvas and Preview show now.' }}</small>
+        </div>
+        <nvb-select [testId]="tid('language')"
+          id="settings-language"
+          class="nvb-control__text-input"
+          [ngModel]="language()"
+          (ngModelChange)="setLanguage($event)"
+        >
+          @for (code of languageChoices(); track code) {
+            <option [value]="code">{{ languageName(code) }} · {{ code }}</option>
+          }
+        </nvb-select>
+      </div>
+
+      <div class="nvb-settings__row">
+        <div class="nvb-settings__label">
+          <label for="settings-locale">{{ 'settings.numberDateFormat' | uiT: 'Number and date format' }}</label>
+          <small>{{ 'settings.localeHelp' | uiT: 'Decimal separator, date order and currency.' }}</small>
+        </div>
+        <nvb-select [testId]="tid('locale')"
+          id="settings-locale"
+          class="nvb-control__text-input"
+          [ngModel]="locale()"
+          (ngModelChange)="setLocale($event)"
+        >
+          @for (choice of localeChoices; track choice.value) {
+            <option [value]="choice.value">{{ choice.label }}</option>
+          }
+        </nvb-select>
+      </div>
+    </section>
+
+    <section class="nvb-settings__section" id="nvb-settings-behaviour">
+      <h3>{{ 'settings.behaviour' | uiT: 'Behaviour' }}</h3>
+
+      <div class="nvb-settings__row">
+        <div class="nvb-settings__label">
+          <label for="settings-status">{{ 'settings.editing' | uiT: 'Editing' }}</label>
+          <small>
+            @if (status() === 'readonly') {
+              {{ 'settings.status.readonlyHelp' | uiT: 'Every field shows its value but cannot be changed.' }}
+            } @else {
+              {{ 'settings.status.defaultHelp' | uiT: 'People fill in the form; single fields can still be locked.' }}
+            }
+          </small>
+        </div>
+        <nvb-select [testId]="tid('status')"
+          id="settings-status"
+          class="nvb-control__text-input"
+          [ngModel]="status()"
+          (ngModelChange)="setStatus($event)"
+        >
+          <option value="default">{{ 'settings.status.editable' | uiT: 'Editable' }}</option>
+          <option value="readonly">{{ 'settings.status.readonlyAll' | uiT: 'Read only' }}</option>
+        </nvb-select>
+      </div>
+    </section>
+
+    <section class="nvb-settings__section" id="nvb-settings-header">
+      <h3>{{ 'settings.header' | uiT: 'Form header' }}</h3>
+
+      <label class="nvb-settings__switch-row">
+        <span>
+          <strong>{{ 'settings.header.showTitle' | uiT: 'Show title' }}</strong>
+          <small>{{
+            'settings.header.showTitleHelp' | uiT: 'Title is shown above the form.'
+          }}</small>
+        </span>
+        <input [attr.data-testid]="tid('header-show-title')"
+          type="checkbox"
+          role="switch"
+          class="nvb-control__checkbox-input"
+          [ngModel]="headerShowTitle()"
+          (ngModelChange)="setHeaderShowTitle($event)"
+        />
+      </label>
+
+      @if (headerShowTitle()) {
+        <div class="nvb-settings__row">
+          <label for="settings-header-title">{{
+            'settings.header.title' | uiT: 'Title text'
+          }}</label>
+          <input [attr.data-testid]="tid('header-title')"
+            id="settings-header-title"
+            class="nvb-control__text-input"
+            [ngModel]="headerTitle()"
+            (ngModelChange)="setHeaderTitle($event)"
+            [placeholder]="'settings.titlePlaceholder' | uiT: 'Form'"
+          />
+        </div>
+      }
+
+      <label class="nvb-settings__switch-row">
+        <span>
+          <strong>{{ 'settings.header.showDescription' | uiT: 'Show description' }}</strong>
+          <small>{{
+            'settings.header.showDescriptionHelp' | uiT: 'Short explanation below the title.'
+          }}</small>
+        </span>
+        <input [attr.data-testid]="tid('header-show-description')"
+          type="checkbox"
+          role="switch"
+          class="nvb-control__checkbox-input"
+          [ngModel]="headerShowDescription()"
+          (ngModelChange)="setHeaderShowDescription($event)"
+        />
+      </label>
+
+      @if (headerShowDescription()) {
+        <div class="nvb-settings__row">
+          <label for="settings-header-description">
+            {{ 'settings.header.description' | uiT: 'Description text' }}
+          </label>
+          <input [attr.data-testid]="tid('header-description')"
+            id="settings-header-description"
+            class="nvb-control__text-input"
+            [ngModel]="headerDescription()"
+            (ngModelChange)="setHeaderDescription($event)"
+            [placeholder]="'settings.subtitlePlaceholder' | uiT: 'Additional text'"
+          />
+        </div>
+      }
+
+      <label class="nvb-settings__switch-row">
+        <span>
+          <strong>{{ 'settings.header.showLogo' | uiT: 'Show logo' }}</strong>
+          <small>{{
+            'settings.header.showLogoHelp' | uiT: 'Logo can be a URL or a base64 image.'
+          }}</small>
+        </span>
+        <input [attr.data-testid]="tid('header-show-logo')"
+          type="checkbox"
+          role="switch"
+          class="nvb-control__checkbox-input"
+          [ngModel]="headerShowLogo()"
+          (ngModelChange)="setHeaderShowLogo($event)"
+        />
+      </label>
+
+      @if (headerShowLogo()) {
+        <div class="nvb-settings__row">
+          <label for="settings-header-logo">{{
+            'settings.header.logo' | uiT: 'Logo URL or base64'
+          }}</label>
+          <input [attr.data-testid]="tid('header-logo')"
+            id="settings-header-logo"
+            class="nvb-control__text-input"
+            [ngModel]="headerLogo()"
+            (ngModelChange)="setHeaderLogo($event)"
+            placeholder="https://example.com/logo.svg or data:image/..."
+          />
+        </div>
+
+        <div class="nvb-settings__row">
+          <span class="nvb-settings__row-label">{{
+            'settings.header.logoUpload' | uiT: 'Upload logo file as base64'
+          }}</span>
+          <div class="nvb-settings__inline-actions">
+            <input [attr.data-testid]="tid('file-input')"
+              #headerLogoFileInput
+              type="file"
+              accept="image/*"
+              class="nvb-settings__file-input nvb-settings__file-input--hidden"
+              (change)="onHeaderLogoFileChange($event)"
+            />
+            <button [attr.data-testid]="tid('header-logo-upload')"
+              type="button"
+              class="nvb-button nvb-button--sm nvb-button--neutral"
+              (click)="headerLogoFileInput.click()"
+            >
+              {{ 'settings.header.logoUploadButton' | uiT: 'Add file' }}
+            </button>
+            @if (headerLogo()) {
+              <button [attr.data-testid]="tid('clear-header-logo')"
+                type="button"
+                class="nvb-button nvb-button--sm nvb-button--neutral"
+                (click)="clearHeaderLogo()"
+              >
+                {{ 'common.clear' | uiT: 'Clear' }}
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (headerLogo()) {
+          <div class="nvb-settings__row">
+            <span class="nvb-settings__row-label">{{
+              'settings.header.logoPreview' | uiT: 'Logo preview'
+            }}</span>
+            <div class="nvb-settings__logo-preview">
+              <img [src]="headerLogo()" [alt]="'settings.header.logoPreview' | uiT: 'Header logo preview'" />
+            </div>
+          </div>
+        }
+
+        <div class="nvb-settings__row">
+          <label for="settings-header-logo-align">
+            {{ 'settings.header.logoAlign' | uiT: 'Logo alignment' }}
+          </label>
+          <nvb-select [testId]="tid('header-logo-align')"
+            id="settings-header-logo-align"
+            class="nvb-control__text-input"
+            [ngModel]="headerLogoAlign()"
+            (ngModelChange)="setHeaderLogoAlign($event)"
+          >
+            <option value="left">{{ 'settings.alignment.left' | uiT: 'Left' }}</option>
+            <option value="right">{{ 'settings.alignment.right' | uiT: 'Right' }}</option>
+          </nvb-select>
+        </div>
+      }
+    </section>
+
+    <section class="nvb-settings__section" id="nvb-settings-navigation">
+      <h3>{{ 'settings.navigation' | uiT: 'Navigation and actions' }}</h3>
+
+      <label class="nvb-settings__switch-row">
+        <span>
+          <strong>{{ 'settings.showToc' | uiT: 'Show table of contents' }}</strong>
+          <small>{{
+            'settings.showTocHelp' | uiT: 'Shows a table of contents in the preview.'
+          }}</small>
+        </span>
+        <input [attr.data-testid]="tid('show-toc')"
+          type="checkbox"
+          role="switch"
+          class="nvb-control__checkbox-input"
+          [ngModel]="showToc()"
+          (ngModelChange)="setShowToc($event)"
+        />
+      </label>
+
+      @if (pageNavigationMode() === 'stepper') {
+      <label class="nvb-settings__switch-row">
+        <span>
+          <strong>{{
+            'settings.allowStepWithoutValidation' | uiT: 'Allow step without validation'
+          }}</strong>
+          <small>{{
+            'settings.allowStepWithoutValidationHelp'
+              | uiT: 'Stepper navigation will not force validation of the current step.'
+          }}</small>
+        </span>
+        <input [attr.data-testid]="tid('allow-step-without-validation')"
+          type="checkbox"
+          role="switch"
+          class="nvb-control__checkbox-input"
+          [ngModel]="allowStepWithoutValidation()"
+          (ngModelChange)="setAllowStepWithoutValidation($event)"
+        />
+      </label>
+      }
+
+      <div class="nvb-settings__row">
+        <div class="nvb-settings__label">
+          <label for="settings-navigation-mode">
+            {{ 'settings.pageNavigation' | uiT: 'Moving between pages' }}
+          </label>
+          <small>
+            @if (pageNavigationMode() === 'stepper') {
+              {{ 'settings.pageNavigationMode.stepperHelp' | uiT: 'Numbered steps; a step is checked before the next opens.' }}
+            } @else {
+              {{ 'settings.pageNavigationMode.defaultHelp' | uiT: 'Previous and Next buttons, pages in any order.' }}
+            }
+          </small>
+        </div>
+        <nvb-select [testId]="tid('navigation-mode')"
+          id="settings-navigation-mode"
+          class="nvb-control__text-input"
+          [ngModel]="pageNavigationMode()"
+          (ngModelChange)="setPageNavigationMode($event)"
+        >
+          <option value="default">
+            {{ 'settings.pageNavigationMode.buttons' | uiT: 'Previous / Next buttons' }}
+          </option>
+          <option value="stepper">
+            {{ 'settings.pageNavigationMode.steps' | uiT: 'Steps' }}
+          </option>
+        </nvb-select>
+      </div>
+
+      <div class="nvb-settings__row">
+        <label for="settings-page-navigation-position">
+          {{ 'settings.pageButtonsPosition' | uiT: 'Page buttons' }}
+        </label>
+        <nvb-select [testId]="tid('page-navigation-position')"
+          id="settings-page-navigation-position"
+          class="nvb-control__text-input"
+          [ngModel]="pageNavigationPosition()"
+          (ngModelChange)="setPageNavigationPosition($event)"
+        >
+          <option value="top">{{ 'settings.position.top' | uiT: 'Top' }}</option>
+          <option value="bottom">{{ 'settings.position.bottom' | uiT: 'Bottom' }}</option>
+          <option value="both">{{ 'settings.position.both' | uiT: 'Both' }}</option>
+          <option value="none">{{ 'settings.position.none' | uiT: 'Hidden' }}</option>
+        </nvb-select>
+      </div>
+
+      @if (pageNavigationMode() === 'stepper') {
+      <div class="nvb-settings__row">
+        <label for="settings-stepper-position">{{
+          'settings.stepsPosition' | uiT: 'Steps'
+        }}</label>
+        <nvb-select [testId]="tid('stepper-position')"
+          id="settings-stepper-position"
+          class="nvb-control__text-input"
+          [ngModel]="stepperPosition()"
+          (ngModelChange)="setStepperPosition($event)"
+        >
+          <option value="top">{{ 'settings.position.top' | uiT: 'Top' }}</option>
+          <option value="bottom">{{ 'settings.position.bottom' | uiT: 'Bottom' }}</option>
+          <option value="both">{{ 'settings.position.both' | uiT: 'Both' }}</option>
+          <option value="none">{{ 'settings.position.none' | uiT: 'Hidden' }}</option>
+        </nvb-select>
+      </div>
+      }
+
+      <div class="nvb-settings__row">
+        <div class="nvb-settings__label">
+          <label for="settings-action-position">
+            {{ 'settings.validateSubmitPosition' | uiT: 'Validate and Submit buttons' }}
+          </label>
+        </div>
+        <nvb-select [testId]="tid('action-position')"
+          id="settings-action-position"
+          class="nvb-control__text-input"
+          [ngModel]="actionButtonsPosition()"
+          (ngModelChange)="setActionButtonsPosition($event)"
+        >
+          <option value="top">{{ 'settings.position.top' | uiT: 'Top' }}</option>
+          <option value="bottom">{{ 'settings.position.bottom' | uiT: 'Bottom' }}</option>
+          <option value="both">{{ 'settings.position.both' | uiT: 'Both' }}</option>
+          <option value="none">{{ 'settings.position.none' | uiT: 'Hidden' }}</option>
+        </nvb-select>
+      </div>
+
+      <label class="nvb-settings__switch-row">
+        <span>
+          <strong>{{ 'settings.showValidateButton' | uiT: 'Show validate button' }}</strong>
+          <small>{{
+            'settings.showValidateButtonHelp' | uiT: 'User can manually validate the form.'
+          }}</small>
+        </span>
+        <input [attr.data-testid]="tid('show-validate-button')"
+          type="checkbox"
+          role="switch"
+          class="nvb-control__checkbox-input"
+          [ngModel]="showValidateButton()"
+          (ngModelChange)="setShowValidateButton($event)"
+        />
+      </label>
+
+      <label class="nvb-settings__switch-row">
+        <span>
+          <strong>{{ 'settings.showSubmitButton' | uiT: 'Show submit button' }}</strong>
+          <small>{{
+            'settings.showSubmitButtonHelp' | uiT: 'Final submit action is shown in the form.'
+          }}</small>
+        </span>
+        <input [attr.data-testid]="tid('show-submit-button')"
+          type="checkbox"
+          role="switch"
+          class="nvb-control__checkbox-input"
+          [ngModel]="showSubmitButton()"
+          (ngModelChange)="setShowSubmitButton($event)"
+        />
+      </label>
+
+      <label class="nvb-settings__switch-row">
+        <span>
+          <strong>{{
+            'settings.showValidationIssuesModal' | uiT: 'Show validation issues modal'
+          }}</strong>
+          <small>{{
+            'settings.showValidationIssuesModalHelp' | uiT: 'Errors can be shown in a modal window.'
+          }}</small>
+        </span>
+        <input [attr.data-testid]="tid('show-validation-issues-modal')"
+          type="checkbox"
+          role="switch"
+          class="nvb-control__checkbox-input"
+          [ngModel]="showValidationIssuesModal()"
+          (ngModelChange)="setShowValidationIssuesModal($event)"
+        />
+      </label>
+    </section>
+
+    <section class="nvb-settings__section" id="nvb-settings-rendering">
+      <h3>{{ 'settings.dialog' | uiT: 'Rendering and dialog' }}</h3>
+
+      <div class="nvb-settings__row">
+        <div class="nvb-settings__label">
+          <label for="settings-render-mode">{{ 'settings.shownAs' | uiT: 'Shown as' }}</label>
+          <small>
+            @switch (renderMode()) {
+              @case ('dialog') {
+                {{ 'settings.renderMode.dialogHelp' | uiT: 'A window over the host page, with its own header and buttons.' }}
+              }
+              @case ('canvas') {
+                {{ 'settings.renderMode.canvasHelp' | uiT: 'Full width with no frame, for simple web pages.' }}
+              }
+              @default {
+                {{ 'settings.renderMode.pageHelp' | uiT: 'A framed form inside the host page.' }}
+              }
+            }
+          </small>
+        </div>
+        <nvb-select [testId]="tid('render-mode')"
+          id="settings-render-mode"
+          class="nvb-control__text-input"
+          [ngModel]="renderMode()"
+          (ngModelChange)="setRenderMode($event)"
+        >
+          <option value="page">{{ 'settings.renderMode.page' | uiT: 'Page' }}</option>
+          <option value="dialog">{{ 'settings.renderMode.dialog' | uiT: 'Dialog' }}</option>
+          <option value="canvas">
+            {{ 'settings.renderMode.canvas' | uiT: 'Canvas (full width, no frame)' }}
+          </option>
+        </nvb-select>
+      </div>
+
+      @if (renderMode() === 'dialog') {
+        <div class="nvb-settings__row">
+          <label for="settings-dialog-width">{{
+            'settings.dialogWidth' | uiT: 'Dialog width'
+          }}</label>
+          <div class="nvb-settings__dimension-control">
+            <input [attr.data-testid]="tid('dialog-width')"
+              id="settings-dialog-width"
+              class="nvb-control__text-input"
+              inputmode="decimal"
+              [ngModel]="dialogWidth()"
+              (ngModelChange)="setDialogWidth($event)"
+              placeholder="720"
+            />
+            <nvb-select [testId]="tid('dialog-width-unit')"
+              id="settings-dialog-width-unit"
+              class="nvb-control__text-input nvb-settings__unit-select"
+              [ngModel]="dialogWidthUnit()"
+              (ngModelChange)="setDialogWidthUnit($event)"
+              [attr.aria-label]="'settings.dialogWidthUnit' | uiT: 'Dialog width unit'"
+            >
+              <option value="px">px</option>
+              <option value="%">%</option>
+            </nvb-select>
+          </div>
+        </div>
+
+        <div class="nvb-settings__row">
+          <label for="settings-dialog-title">
+            {{ 'settings.dialogHeaderTitle' | uiT: 'Dialog header title' }}
+          </label>
+          <input [attr.data-testid]="tid('dialog-title')"
+            id="settings-dialog-title"
+            class="nvb-control__text-input"
+            [ngModel]="dialogTitle()"
+            (ngModelChange)="setDialogTitle($event)"
+            [placeholder]="'settings.titlePlaceholder' | uiT: 'Form'"
+          />
+        </div>
+
+        <div class="nvb-settings__row">
+          <label for="settings-dialog-description">
+            {{ 'settings.dialogHeaderDescription' | uiT: 'Dialog header description' }}
+          </label>
+          <input [attr.data-testid]="tid('dialog-description')"
+            id="settings-dialog-description"
+            class="nvb-control__text-input"
+            [ngModel]="dialogDescription()"
+            (ngModelChange)="setDialogDescription($event)"
+            [placeholder]="'settings.subtitlePlaceholder' | uiT: 'Additional text'"
+          />
+        </div>
+
+        <div class="nvb-settings__row">
+          <label for="settings-dialog-font-size">
+            {{ 'settings.dialogFontSize' | uiT: 'Dialog font size' }}
+          </label>
+          <input [attr.data-testid]="tid('dialog-font-size')"
+            id="settings-dialog-font-size"
+            class="nvb-control__text-input"
+            [ngModel]="dialogFontSize()"
+            (ngModelChange)="setDialogFontSize($event)"
+            placeholder="14px"
+          />
+        </div>
+
+        <div class="nvb-settings__row">
+          <label for="settings-dialog-max-width">
+            {{ 'settings.dialogMaxWidth' | uiT: 'Dialog max width' }}
+          </label>
+          <input [attr.data-testid]="tid('dialog-max-width')"
+            id="settings-dialog-max-width"
+            class="nvb-control__text-input"
+            [ngModel]="dialogMaxWidth()"
+            (ngModelChange)="setDialogMaxWidth($event)"
+            placeholder="96%"
+          />
+        </div>
+
+        <div class="nvb-settings__row">
+          <label for="settings-dialog-max-height">
+            {{ 'settings.dialogMaxHeight' | uiT: 'Dialog max height' }}
+          </label>
+          <input [attr.data-testid]="tid('dialog-max-height')"
+            id="settings-dialog-max-height"
+            class="nvb-control__text-input"
+            [ngModel]="dialogMaxHeight()"
+            (ngModelChange)="setDialogMaxHeight($event)"
+            placeholder="90vh"
+          />
+        </div>
+
+        <div class="nvb-settings__row">
+          <label for="settings-dialog-padding">
+            {{ 'settings.dialogPadding' | uiT: 'Dialog padding' }}
+          </label>
+          <input [attr.data-testid]="tid('dialog-padding')"
+            id="settings-dialog-padding"
+            class="nvb-control__text-input"
+            [ngModel]="dialogPadding()"
+            (ngModelChange)="setDialogPadding($event)"
+            placeholder="16px"
+          />
+        </div>
+
+        <label class="nvb-settings__switch-row">
+          <span>
+            <strong>{{ 'settings.dialogShowCloseButton' | uiT: 'Show close button' }}</strong>
+            <small>{{
+              'settings.dialogShowCloseButtonHelp' | uiT: 'X close button is shown in the dialog.'
+            }}</small>
+          </span>
+          <input [attr.data-testid]="tid('dialog-show-close-button')"
+            type="checkbox"
+            role="switch"
+            class="nvb-control__checkbox-input"
+            [ngModel]="dialogShowCloseButton()"
+            (ngModelChange)="setDialogShowCloseButton($event)"
+          />
+        </label>
+
+        <label class="nvb-settings__switch-row">
+          <span>
+            <strong>{{ 'settings.dialogDraggable' | uiT: 'Draggable dialog' }}</strong>
+            <small>{{
+              'settings.dialogDraggableHelp'
+                | uiT: 'The dialog can be moved by its header and the dimmed backdrop is not shown.'
+            }}</small>
+          </span>
+          <input [attr.data-testid]="tid('dialog-draggable')"
+            type="checkbox"
+            role="switch"
+            class="nvb-control__checkbox-input"
+            [ngModel]="dialogDraggable()"
+            (ngModelChange)="setDialogDraggable($event)"
+          />
+        </label>
+
+        @if (dialogShowCloseButton()) {
+          <div class="nvb-settings__stack-row">
+            <span class="nvb-settings__row-label">{{
+              'settings.dialogCloseEvents' | uiT: 'Close button actions'
+            }}</span>
+            <event-actions-attribute
+              class="nvb-settings__event-attribute"
+              [attr.data-testid]="tid('dialog-close-actions')"
+              [property]="dialogCloseEventsProperty()"
+              (onValueChange)="onDialogCloseEventsChanged($event)"
+            />
+          </div>
+        }
+
+        <div class="nvb-settings__stack-row">
+          <span class="nvb-settings__row-label">{{
+            'settings.dialogFooterActions' | uiT: 'Dialog footer actions'
+          }}</span>
+          <event-actions-attribute
+            class="nvb-settings__event-attribute"
+            [attr.data-testid]="tid('dialog-footer-actions')"
+            [property]="dialogFooterActionsProperty()"
+            (onValueChange)="onDialogFooterActionsChanged($event)"
+          />
+        </div>
+
+        <div class="nvb-settings__row">
+          <label for="settings-dialog-footer-align">
+            {{ 'settings.dialogFooterActionsAlign' | uiT: 'Dialog footer alignment' }}
+          </label>
+          <nvb-select [testId]="tid('dialog-footer-align')"
+            id="settings-dialog-footer-align"
+            class="nvb-control__text-input"
+            [ngModel]="dialogFooterActionsAlign()"
+            (ngModelChange)="setDialogFooterActionsAlign($event)"
+          >
+            <option value="left">{{ 'settings.alignment.left' | uiT: 'Left' }}</option>
+            <option value="center">{{ 'settings.alignment.center' | uiT: 'Center' }}</option>
+            <option value="right">{{ 'settings.alignment.right' | uiT: 'Right' }}</option>
+          </nvb-select>
+        </div>
+      }
+    </section>
+
+    @if (mcpDisabled()) {
+      <!-- The host switched AI access off. -->
+    } @else if (mcpStatus() === 'off') {
+      <section class="nvb-settings__section" id="nvb-settings-ai" data-testid="nvb-settings-mcp-offer">
+        <h3>{{ 'settings.mcp' | uiT: 'AI access (MCP)' }}</h3>
+        <p class="nvb-settings__mcp-hint">
+          {{
+            'settings.mcp.offer'
+              | uiT
+                : 'Let Claude or another AI client edit this view. You get a pairing key for this tab; it is valid for 24 hours.'
+          }}
+        </p>
+        <button type="button" class="nvb-settings__mcp-connect" data-testid="nvb-settings-mcp-connect" (click)="connectMcp()">
+          {{ 'settings.mcp.connect' | uiT: 'Connect' }}
+        </button>
+      </section>
+    } @else {
+      <section class="nvb-settings__section" id="nvb-settings-ai" data-testid="nvb-settings-mcp">
+        <h3>{{ 'settings.mcp' | uiT: 'AI access (MCP)' }}</h3>
+
+        @if (mcpAccessProblem(); as problem) {
+          <p class="nvb-settings__mcp-problem" data-testid="nvb-settings-mcp-problem">{{ problem }}</p>
+        }
+
+        <p class="nvb-settings__mcp-hint">
+          {{
+            'settings.mcp.howTo'
+              | uiT
+                : 'Add the server URL to your AI client (for Claude: Settings → Connectors → Add custom connector). When it asks for the session key, give it the key below.'
+          }}
+        </p>
+
+        <div class="nvb-settings__row">
+          <span class="nvb-settings__row-label">{{ 'settings.mcp.status' | uiT: 'Status' }}</span>
+          <span
+            class="nvb-settings__mcp-status"
+            [class.nvb-settings__mcp-status--ok]="mcpStatus() === 'connected'"
+            [class.nvb-settings__mcp-status--error]="mcpStatus() === 'error'"
+            data-testid="nvb-settings-mcp-status"
+          >
+            <span class="nvb-settings__mcp-dot" aria-hidden="true"></span>
+            @if (mcpStatus() === 'connecting') {
+              {{ 'settings.mcp.connecting' | uiT: 'Connecting to the MCP server…' }}
+            } @else if (mcpStatus() === 'error') {
+              {{ mcpError() || ('settings.mcp.unreachable' | uiT: 'MCP server unreachable, retrying…') }}
+            } @else if (mcpPairedClients().length > 0) {
+              {{ 'settings.mcp.pairedWith' | uiT: 'Connected:' }}
+              <strong>{{ mcpPairedClientNames() }}</strong>
+            } @else {
+              {{ 'settings.mcp.waiting' | uiT: 'Waiting for an AI client to pair' }}
+            }
+          </span>
+        </div>
+
+        @if (mcpClientUrl()) {
+          <div class="nvb-settings__row">
+            <label for="settings-mcp-url">{{ 'settings.mcp.url' | uiT: 'Server URL' }}</label>
+            <div class="nvb-settings__mcp-control">
+              <input [attr.data-testid]="tid('mcp-url')"
+                id="settings-mcp-url"
+                class="nvb-control__text-input nvb-settings__mcp-value"
+                readonly
+                [value]="mcpClientUrl() ?? ''"
+                (focus)="$any($event.target).select()"
+              />
+              <button [attr.data-testid]="tid('url')" type="button" class="nvb-settings__mcp-copy" (click)="copyMcpValue('url')">
+                {{ mcpCopied() === 'url' ? ('settings.mcp.copied' | uiT: 'Copied') : ('settings.mcp.copy' | uiT: 'Copy') }}
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (showMcpKey()) {
+        <div class="nvb-settings__row">
+          <label for="settings-mcp-key">{{ 'settings.mcp.key' | uiT: 'Session key' }}</label>
+          <div class="nvb-settings__mcp-control">
+            <input
+              id="settings-mcp-key"
+              class="nvb-control__text-input nvb-settings__mcp-value"
+              readonly
+              data-testid="nvb-settings-mcp-key"
+              [value]="mcpSessionKey() ?? ''"
+              (focus)="$any($event.target).select()"
+            />
+            <button [attr.data-testid]="tid('key')" type="button" class="nvb-settings__mcp-copy" (click)="copyMcpValue('key')">
+              {{ mcpCopied() === 'key' ? ('settings.mcp.copied' | uiT: 'Copied') : ('settings.mcp.copy' | uiT: 'Copy') }}
+            </button>
+            @if (!mcpKeyIssuedByHost()) {
+              <button
+                type="button"
+                class="nvb-settings__mcp-copy"
+                data-testid="nvb-settings-mcp-regenerate"
+                [attr.title]="'settings.mcp.regenerateHint' | uiT: 'Disconnects every paired AI client and issues a new key'"
+                (click)="regenerateMcpKey()"
+              >
+                {{ 'settings.mcp.regenerate' | uiT: 'New key' }}
+              </button>
+            }
+          </div>
+        </div>
+
+        }
+
+        @if (mcpStartedFromSettings()) {
+          <button [attr.data-testid]="tid('mcp-copy')" type="button" class="nvb-settings__mcp-copy nvb-settings__mcp-disconnect" (click)="disconnectMcp()">
+            {{ 'settings.mcp.disconnect' | uiT: 'Disconnect' }}
+          </button>
+        }
+      </section>
+    }
+  </section>
+</div>

@@ -1,0 +1,19 @@
+﻿<div class="nvb-size-input">
+  <input [attr.data-testid]="tid('attribute-input')"
+    type="number"
+    class="nvb-control__attribute-input"
+    [spellcheck]="false"
+    [value]="getNumberPart()"
+    (input)="onNumberChange($event)"
+  />
+
+  <nvb-select [testId]="tid('nvb-select')" class="nvb-attribute-select" [value]="getUnitPart()" (change)="onUnitChange($event)">
+    @for (unit of units; track unit) {
+      <option [value]="unit">{{ unit }}</option>
+    }
+  </nvb-select>
+</div>
+
+@if (property().error) {
+  <span class="nvb-error-message">{{ property().error }}</span>
+}

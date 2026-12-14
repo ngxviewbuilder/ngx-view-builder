@@ -1,0 +1,40 @@
+<element-wrapper [model]="model()">
+  <article class="nvb-stats-card" [ngClass]="cardClass()" [attr.data-testid]="tid('root')">
+    <header class="nvb-stats-card__header">
+      <p class="nvb-stats-card__title">{{ model().title | dynamicText: model() }}</p>
+      <span class="nvb-stats-card__icon"><nvb-icon [name]="iconName()"></nvb-icon></span>
+    </header>
+
+    <p class="nvb-stats-card__value">{{ model().valueText | dynamicText: model() }}</p>
+
+    @if (model().trendText) {
+      <p class="nvb-stats-card__trend" [ngClass]="trendClass()">
+        <span class="material-symbols-outlined">{{ trendIcon() }}</span>
+        <span>{{ model().trendText | dynamicText: model() }}</span>
+      </p>
+    }
+
+    @let percent = progressPercent();
+    @if (percent !== null) {
+      <div class="nvb-stats-card__goal" [attr.data-testid]="tid('goal')">
+        <div
+          class="nvb-stats-card__goal-track"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="percent"
+          [attr.aria-label]="model().title | dynamicText: model()"
+        >
+          <span class="nvb-stats-card__goal-fill" [style.width.%]="percent"></span>
+        </div>
+        <span class="nvb-stats-card__goal-text">
+          @if (model().progressText) {
+            {{ model().progressText | dynamicText: model() }}
+          } @else {
+            {{ percent }}%
+          }
+        </span>
+      </div>
+    }
+  </article>
+</element-wrapper>

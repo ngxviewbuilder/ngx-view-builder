@@ -1,0 +1,31 @@
+{
+  "name": "ngx-view-builder-plugin-templates",
+  "version": "0.6.0",
+  "description": "Moved. This package was renamed to @ngxviewbuilder/plugin-templates in 0.6.0.",
+  "license": "MIT",
+  "homepage": "https://ngxviewbuilder.io",
+  "author": "NGX View Builder (https://ngxviewbuilder.io)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ngxviewbuilder/ngx-view-builder.git",
+    "directory": "packages/ngx-view-builder-plugin-templates"
+  },
+  "bugs": {
+    "url": "https://github.com/ngxviewbuilder/ngx-view-builder/issues"
+  },
+  "keywords": [
+    "angular",
+    "view-builder",
+    "form-builder",
+    "deprecated",
+    "moved"
+  ],
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "LICENSE.md"
+  ]
+}

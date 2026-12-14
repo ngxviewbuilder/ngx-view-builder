@@ -1,0 +1,402 @@
+.nvb-action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nvb-action-item {
+  border: 1px solid var(--nvb-card-border-color, var(--nvb-color-neutral-200));
+  border-radius: var(--nvb-control-radius);
+  padding: 8px;
+  background: var(--nvb-card-bg, var(--nvb-color-neutral-000));
+  transition:
+    outline-color 0.14s ease,
+    background-color 0.14s ease,
+    opacity 0.14s ease;
+}
+
+.nvb-action-item--dragging {
+  opacity: 0.55;
+}
+
+.nvb-action-item--drop-target {
+  outline: 1px dashed var(--nvb-color-primary-400);
+  outline-offset: 1px;
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-primary-500) 8%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+}
+
+.nvb-action-item__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--nvb-color-neutral-700);
+  font-size: 12px;
+  gap: 8px;
+}
+
+.nvb-action-item__title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.nvb-action-item__title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--nvb-color-neutral-600);
+  font-size: 11px;
+}
+
+.nvb-action-item__drag {
+  cursor: grab;
+}
+
+.nvb-action-item__expand {
+  font-size: 18px;
+  color: var(--nvb-color-neutral-600);
+}
+
+.nvb-action-item__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.nvb-action-item__label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--nvb-color-neutral-600);
+}
+
+.nvb-action-item__field-hint {
+  color: var(--nvb-color-neutral-500);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.nvb-action-item__label-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.nvb-action-item__field-help {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: 0;
+  line-height: 1;
+  color: transparent;
+  background: var(--nvb-color-neutral-100);
+  cursor: help;
+  flex: 0 0 auto;
+}
+
+.nvb-action-item__field-help::before {
+  content: '?';
+  color: var(--nvb-color-neutral-500);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.nvb-action-item__field-help:hover {
+  border-color: var(--nvb-color-neutral-300);
+  background: var(--nvb-color-neutral-150, var(--nvb-color-neutral-100));
+}
+
+.nvb-action-item__field-help:hover::before {
+  color: var(--nvb-color-neutral-700);
+}
+
+.nvb-action-item__field-help:focus-visible {
+  outline: 2px solid var(--nvb-color-primary-400);
+  outline-offset: 1px;
+}
+
+.nvb-action-item__label--full {
+  grid-column: 1 / -1;
+}
+
+.nvb-action-item__section-title {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--nvb-color-neutral-700);
+}
+
+.nvb-action-item__checkbox {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--nvb-color-neutral-700);
+}
+
+.nvb-action-item__checkbox--inline {
+  grid-column: 1 / -1;
+}
+
+.nvb-action-item__hint {
+  grid-column: 1 / -1;
+  color: var(--nvb-color-neutral-500);
+  font-size: 11px;
+}
+
+.nvb-action-item__subsection {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-control-radius);
+  background: var(--nvb-color-neutral-050);
+}
+
+.nvb-action-item__hint--error {
+  color: var(--nvb-color-risk-700);
+}
+
+.nvb-action-item__params {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+}
+
+.nvb-action-item__params .nvb-action-item__hint {
+  display: block;
+  margin-top: 4px;
+}
+
+.nvb-action-item__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483450;
+  background: rgb(15 23 42 / 36%);
+  backdrop-filter: blur(1px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.nvb-action-item__dialog {
+  width: min(760px, 100%);
+  max-height: min(88vh, 980px);
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--nvb-dialog-radius);
+  border: 1px solid var(--nvb-color-neutral-200);
+  background: var(--nvb-color-neutral-000);
+  box-shadow: var(--nvb-shadow-16);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  outline: 0;
+}
+
+.nvb-action-item__dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 12px;
+  border-bottom: 1px solid var(--nvb-color-neutral-200);
+}
+
+.nvb-action-item__dialog-body {
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 24px 24px;
+}
+
+.nvb-action-item__dialog-title-wrap {
+  display: grid;
+  gap: 2px;
+}
+
+.nvb-action-item__dialog-title-wrap strong {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--nvb-color-neutral-900);
+}
+
+.nvb-action-item__dialog-title-wrap span {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--nvb-color-neutral-500);
+}
+
+.nvb-action-item__dialog-close {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-control-radius);
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.nvb-action-item__dialog-close:hover {
+  background: var(--nvb-color-neutral-050);
+  border-color: var(--nvb-color-neutral-400);
+  color: var(--nvb-color-neutral-900);
+}
+
+.nvb-action-item__dialog-close:focus-visible {
+  outline: 0;
+  box-shadow: var(--nvb-focus-ring);
+}
+
+.nvb-action-item__dialog-close span {
+  font-size: 18px;
+}
+
+.nvb-action-item__params-title {
+  font-size: 11px;
+  color: var(--nvb-color-neutral-600);
+  margin-bottom: 4px;
+}
+
+.nvb-params-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.nvb-params-table th,
+.nvb-params-table td {
+  border: 1px solid var(--nvb-color-neutral-300);
+  padding: 4px 6px;
+  vertical-align: middle;
+}
+
+.nvb-params-table th {
+  color: var(--nvb-color-neutral-600);
+  background: var(--nvb-color-neutral-050);
+  text-align: left;
+}
+
+.nvb-control__add-row-button {
+  margin-top: var(--nvb-space-3);
+}
+
+/* ---------------------------------------------------------------------------
+   Action dialog layout
+
+   The dialog answers two questions first (when does this run, what does it do)
+   and then shows the configuration for the chosen action type. Everything
+   optional sits in sections that stay closed until opened, so a plain
+   "click -> navigate" action is two fields and a path instead of a wall.
+   --------------------------------------------------------------------------- */
+
+.nvb-action-essentials {
+  padding-bottom: 4px;
+}
+
+.nvb-action-config:empty {
+  display: none;
+}
+
+.nvb-action-section {
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-control-radius, var(--nvb-radius-md));
+  background: var(--nvb-color-neutral-000);
+  overflow: hidden;
+}
+
+.nvb-action-section + .nvb-action-section {
+  margin-top: 8px;
+}
+
+.nvb-action-section__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--nvb-color-neutral-800, #1e293b);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.nvb-action-section__header:hover {
+  background: var(--nvb-color-neutral-050);
+}
+
+.nvb-action-section__header:focus-visible {
+  outline: 0;
+  box-shadow: var(--nvb-focus-ring);
+}
+
+.nvb-action-section--open .nvb-action-section__header {
+  border-bottom: 1px solid var(--nvb-color-neutral-200);
+}
+
+.nvb-action-section__chevron,
+.nvb-action-section__icon {
+  flex: 0 0 auto;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--nvb-color-neutral-500);
+}
+
+/* nvb-icon sizes itself from font-size, so keep it level with the chevron. */
+nvb-icon.nvb-action-section__icon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+}
+
+.nvb-action-section__title {
+  flex: 0 0 auto;
+}
+
+/* What the closed section already holds, so nothing configured stays hidden. */
+.nvb-action-section__summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--nvb-color-neutral-500);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.nvb-action-section__body {
+  padding: 12px;
+}

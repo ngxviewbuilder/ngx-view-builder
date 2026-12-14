@@ -1,0 +1,12 @@
+<button
+  type="button"
+  class="nvb-button"
+  [attr.data-testid]="testId()"
+  [attr.aria-label]="name() || null"
+  [attr.title]="name() || null"
+>
+  <nvb-icon class="nvb-button__icon" [name]="icon()"></nvb-icon>
+  @if (text()) {
+    {{ text() }}
+  }
+</button>

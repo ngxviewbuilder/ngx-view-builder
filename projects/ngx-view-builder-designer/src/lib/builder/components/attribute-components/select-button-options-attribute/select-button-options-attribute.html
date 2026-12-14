@@ -1,0 +1,187 @@
+<div class="nvb-select-button-options__header" aria-hidden="true">
+  <div class="nvb-select-button-options__header-spacer"></div>
+  <div class="nvb-select-button-options__header-cell">{{ 'option.label' | uiT: 'Label' }}</div>
+  <div class="nvb-select-button-options__header-cell">{{ 'option.value' | uiT: 'Value' }}</div>
+  <div class="nvb-select-button-options__header-cell">{{ 'option.icon' | uiT: 'Icon' }}</div>
+  <div class="nvb-select-button-options__header-cell">{{ 'option.badge' | uiT: 'Badge' }}</div>
+  <div
+    class="nvb-select-button-options__header-cell nvb-select-button-options__header-cell--center"
+  >
+    {{ 'option.visibleIf' | uiT: 'Condition' }}
+  </div>
+  <div class="nvb-select-button-options__header-spacer"></div>
+</div>
+
+<ul class="nvb-select-button-options" cdkDropList (cdkDropListDropped)="onDrop($event)">
+  @for (option of options(); track $index; let i = $index) {
+    <li class="nvb-select-button-options__item" cdkDrag>
+      <ng-template cdkDragPlaceholder>
+        <div class="nvb-select-button-options__drag-placeholder"></div>
+      </ng-template>
+
+      <button [attr.data-testid]="tid('move', i)"
+        type="button"
+        class="nvb-select-button-options__drag-indicator nvb-icon-button nvb-icon-button--drag"
+        cdkDragHandle
+        [attr.aria-label]="('option.move' | uiT: 'Move option') + ' ' + (i + 1)"
+      >
+        <nvb-icon name="drag_indicator"></nvb-icon>
+      </button>
+
+      <input [attr.data-testid]="tid('option-label', i)"
+        type="text"
+        class="nvb-control__attribute-input"
+        [(ngModel)]="option.label"
+        [spellcheck]="false"
+        [attr.aria-label]="('option.label' | uiT: 'Label') + ' ' + (i + 1)"
+        (ngModelChange)="onOptionChange()"
+      />
+
+      <input [attr.data-testid]="tid('value', i)"
+        type="text"
+        class="nvb-control__attribute-input"
+        [(ngModel)]="option.value"
+        [spellcheck]="false"
+        [attr.aria-label]="('option.value' | uiT: 'Value') + ' ' + (i + 1)"
+        (ngModelChange)="onOptionChange()"
+      />
+
+      <input [attr.data-testid]="tid('icon', i)"
+        type="text"
+        class="nvb-control__attribute-input"
+        [(ngModel)]="option['icon']"
+        [spellcheck]="false"
+        [attr.aria-label]="('option.icon' | uiT: 'Icon') + ' ' + (i + 1)"
+        (ngModelChange)="onOptionChange()"
+      />
+
+      <input [attr.data-testid]="tid('badge', i)"
+        type="text"
+        class="nvb-control__attribute-input"
+        [(ngModel)]="option['badge']"
+        [spellcheck]="false"
+        [attr.aria-label]="('option.badge' | uiT: 'Badge') + ' ' + (i + 1)"
+        (ngModelChange)="onOptionChange()"
+      />
+
+      <button [attr.data-testid]="tid('visible-if', i)"
+        type="button"
+        class="nvb-select-button-options__condition-button nvb-icon-button"
+        [class.nvb-select-button-options__condition-button--active]="hasVisibleIf(i)"
+        [attr.aria-label]="('option.visibleIf' | uiT: 'Condition') + ' ' + (i + 1)"
+        [title]="
+          hasVisibleIf(i)
+            ? ('option.visibleIfConfigured' | uiT: 'Condition configured')
+            : ('option.visibleIfEdit' | uiT: 'Edit condition')
+        "
+        (click)="openVisibleIfEditor(i)"
+      >
+        <nvb-icon name="rule"></nvb-icon>
+      </button>
+
+      <button [attr.data-testid]="tid('remove', i)"
+        type="button"
+        class="nvb-select-button-options__delete-button nvb-icon-button nvb-icon-button--danger"
+        [attr.aria-label]="('option.remove' | uiT: 'Remove option') + ' ' + (i + 1)"
+        (click)="remove(i)"
+      >
+        <nvb-icon name="delete"></nvb-icon>
+      </button>
+    </li>
+  }
+</ul>
+
+<button [attr.data-testid]="tid('add-row-button')" type="button" class="nvb-control__add-row-button" (click)="addOption()">
+  <nvb-icon name="add_circle"></nvb-icon>
+  {{ 'common.add' | uiT: 'Add' }}
+</button>
+
+@if (editingConditionIndex() !== null) {
+  <div
+    class="nvb-option-condition-dialog__backdrop"
+    data-testid="option-condition-dialog-backdrop"
+    nvbFloatingDialog="select-button-option-condition"
+  >
+    <div
+      class="nvb-option-condition-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="option-condition-dialog-title"
+      aria-describedby="option-condition-dialog-description"
+      data-testid="option-condition-dialog"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="nvb-option-condition-dialog__header">
+        <div class="nvb-option-condition-dialog__title-wrap">
+          <span id="option-condition-dialog-title" class="nvb-sr-only">
+            {{ 'option.visibleIf' | uiT: 'Condition' }}
+          </span>
+          <span id="option-condition-dialog-description" class="nvb-sr-only">
+            {{ editingOptionTitle() }}
+          </span>
+          <strong>{{ 'option.visibleIf' | uiT: 'Condition' }}</strong>
+          <span>{{ editingOptionTitle() }}</span>
+        </div>
+        <button
+          type="button"
+          class="nvb-option-condition-dialog__close nvb-icon-button nvb-icon-button--sx"
+          (click)="closeVisibleIfEditor()"
+          [attr.aria-label]="'common.close' | uiT: 'Close'"
+          data-testid="option-condition-dialog-close"
+        >
+          <nvb-icon name="close"></nvb-icon>
+        </button>
+      </div>
+
+      <div class="nvb-option-condition-dialog__body">
+        <div class="nvb-option-condition-dialog__label">
+          {{ 'option.visibleIf' | uiT: 'Condition' }}
+          <div class="nvb-option-condition-dialog__mode-tabs" role="tablist">
+            <button [attr.data-testid]="tid('code')"
+              type="button"
+              class="nvb-option-condition-dialog__mode-tab"
+              [class.nvb-option-condition-dialog__mode-tab--active]="activeEditorMode() === 'code'"
+              [attr.aria-selected]="activeEditorMode() === 'code'"
+              (click)="setConditionEditorMode('code')"
+            >
+              {{ 'code.mode.code' | uiT: 'Code' }}
+            </button>
+            <button [attr.data-testid]="tid('builder')"
+              type="button"
+              class="nvb-option-condition-dialog__mode-tab"
+              [class.nvb-option-condition-dialog__mode-tab--active]="
+                activeEditorMode() === 'builder'
+              "
+              [attr.aria-selected]="activeEditorMode() === 'builder'"
+              (click)="setConditionEditorMode('builder')"
+            >
+              {{ 'code.mode.visualBuilder' | uiT: 'Visual builder' }}
+            </button>
+          </div>
+
+          @if (activeEditorMode() === 'builder') {
+            <div class="nvb-option-condition-dialog__builder" data-testid="option-condition-builder">
+              <nvb-expression-builder
+                [expression]="editingConditionValue()"
+                [extraPaths]="allElementPaths()"
+                [contextLabel]="'option.visibleIfContext' | uiT: 'Show this option'"
+                (expressionChange)="setEditingConditionValue($event)"
+              />
+            </div>
+          } @else {
+            <div class="nvb-option-condition-dialog__editor">
+              <native-code-editor
+                language="expression"
+                [value]="editingConditionValue()"
+                [completions]="getVisibleIfCompletions()"
+                (valueChange)="setEditingConditionValue($event)"
+                (editorBlur)="setEditingConditionValue($event)"
+                data-testid="option-condition-dialog-editor"
+              />
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,107 @@
+/**
+ * Every text of the Documentation plugin in English, by key: the tab, the Properties
+ * panel section, the messages and the copied or downloaded table. To show it in another
+ * language, give the same keys in that language, e.g.
+ * `provideNgxViewBuilderUiTranslations({ lt: { 'docs.copyConfluence': 'Kopijuoti į Confluence' } })`.
+ * The sentences about the rules come from NGX_VIEW_BUILDER_SHARED_UI_EN in
+ * `@ngxviewbuilder/plugin-shared`; property names from the builder's own `property.<key>`.
+ * Placeholders in braces stay as they are.
+ */
+export const NGX_VIEW_BUILDER_DOCS_UI_EN: Record<string, string> = {
+  'docs.addElement': 'Document an element',
+  'docs.addElement.allDone': 'Every element is documented.',
+  'docs.addElement.none': 'No undocumented element matches.',
+  'docs.addElement.search': 'Element name or label',
+  'docs.browserOnly.text':
+    "Give provideNgxViewBuilderDocs() a storage, such as createHttpDocsStorage('/api/view-docs'), and the team shares one copy on your server.",
+  'docs.browserOnly.title': 'Kept in this browser only',
+  'docs.clearSearch': 'Clear search',
+  'docs.clipboardBlocked': 'The browser blocked the clipboard. Use Download HTML instead.',
+  'docs.copied': 'Copied {count} elements. Paste into a Confluence page with Ctrl+V.',
+  'docs.copyConfluence': 'Copy for Confluence',
+  'docs.copyMarkdown': 'Copy Markdown',
+  'docs.done': 'Done',
+  'docs.downloadHtml': 'Download as HTML page',
+  'docs.downloadJson': 'Download the documentation file (JSON)',
+  'docs.edit': 'Edit the description of {name}',
+  'docs.empty.text':
+    'Select an element on the Builder tab and write in Properties → Documentation, or pick one here. Only documented elements appear on this page.',
+  'docs.empty.title': 'No element is documented yet',
+  'docs.emptyRemoves': 'Leave it empty to remove the element from the documentation.',
+  'docs.error.load': 'The documentation could not be loaded.',
+  'docs.error.loadStatus': 'Loading documentation failed ({status}).',
+  'docs.error.save': 'The documentation could not be saved.',
+  'docs.error.saveStatus': 'Saving documentation failed ({status}).',
+  'docs.error.unreadable':
+    'The saved documentation could not be read, so nothing was saved over it. Check the connection and try again.',
+  'docs.export.noCode': 'not set',
+  'docs.export.notInView': '{name} (not in this view)',
+  'docs.export.property': 'Property',
+  'docs.export.summary':
+    'View code: {code} · Documented: {documented} of {total} elements · Generated: {date}',
+  'docs.export.value': 'Value',
+  'docs.groupByPage': 'A heading for each page',
+  'docs.markdownCopied': 'Markdown copied.',
+  'docs.no': 'No',
+  'docs.noMatch.clear': 'Clear search',
+  'docs.noMatch.text': 'No documented element fits the search.',
+  'docs.noMatch.title': 'Nothing matches',
+  'docs.notOnPage': 'Not on a page',
+  'docs.nothingToDownload': 'Nothing is documented yet, so there is no file to download.',
+  'docs.openInBuilder': 'Edit in builder',
+  'docs.orphans': 'Descriptions without an element',
+  'docs.orphans.remove': 'Remove this description',
+  'docs.orphans.text':
+    'These elements were renamed or removed from the view. They are not copied or downloaded. Rename the element back to reuse the text, or remove it here.',
+  'docs.panel.generated': 'Added to the table from the view',
+  'docs.panel.hint':
+    'What this field means, who fills it in and where the value goes. Kept in the documentation, never in the view JSON.',
+  'docs.panel.open': 'Open documentation',
+  'docs.panel.placeholder': 'Describe this field…',
+  'docs.progress': '{documented} of {total} elements documented',
+  'docs.prop.defaultValue': 'Default value',
+  'docs.prop.readOnly': 'Read only',
+  'docs.prop.value': 'Default value',
+  'docs.required.when': 'When',
+  'docs.row.add': 'Add a row',
+  'docs.row.data': 'Data source',
+  'docs.row.empty': 'Not set in the view',
+  'docs.row.emptyHint':
+    'The view has nothing for this any more. Remove the row or put it back in the builder.',
+  'docs.row.events': 'Events',
+  'docs.row.fromLogic': 'From the logic',
+  'docs.row.fromProperties': 'Properties',
+  'docs.row.logic': 'Logic',
+  'docs.row.noMatch': 'Nothing matches.',
+  'docs.row.nothingLeft': 'Everything this element has is already in the table.',
+  'docs.row.remove': 'Remove the row',
+  'docs.row.removeNamed': 'Remove the row {name}',
+  'docs.row.required': 'Required',
+  'docs.row.search': 'Find a property',
+  'docs.row.validation': 'Validation',
+  'docs.search': 'Find in the documentation',
+  'docs.status.browserOnly': 'Kept in this browser',
+  'docs.status.browserOnlyHint':
+    'Pass a storage to provideNgxViewBuilderDocs() so the whole team shares the documentation.',
+  'docs.status.error': 'Not saved.',
+  'docs.status.loading': 'Loading…',
+  'docs.status.retry': 'Try again',
+  'docs.status.savedTo': 'Saved to {storage}',
+  'docs.status.saving': 'Saving…',
+  'docs.status.storedOn': 'Stored on {storage}',
+  'docs.storage.browser': 'this browser',
+  'docs.storage.server': 'server',
+  'docs.summary.add': 'Add a summary of the whole form',
+  'docs.summary.edit': 'Edit the summary',
+  'docs.summary.placeholder':
+    'What is this form for, who uses it and what happens after it is sent?',
+  'docs.title': 'Documentation',
+  'docs.titleField': 'Document title',
+  'docs.untitledView': 'View',
+  'docs.viewCode': 'View code',
+  'docs.viewCode.hint': 'The documentation is stored under this code, apart from the view JSON.',
+  'docs.yes': 'Yes',
+  'propertyCategory.documentation': 'Documentation',
+  'tab.documentation': 'Documentation',
+  'tab.documentation.description': 'Field descriptions, ready for Confluence',
+};

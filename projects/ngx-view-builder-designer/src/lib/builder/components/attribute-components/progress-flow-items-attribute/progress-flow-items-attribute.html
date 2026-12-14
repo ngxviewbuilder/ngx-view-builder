@@ -1,0 +1,143 @@
+<ul class="nvb-progress-flow-items" cdkDropList (cdkDropListDropped)="onDrop($event)">
+  @for (item of items(); track $index; let i = $index) {
+    <li class="nvb-progress-flow-items__item" cdkDrag>
+      <ng-template cdkDragPreview [matchSize]="true">
+        <div class="nvb-progress-flow-items__item nvb-progress-flow-items__item--preview">
+          <div class="nvb-progress-flow-items__preview-title">
+            {{ item.label || 'Step ' + (i + 1) }}
+          </div>
+          <div class="nvb-progress-flow-items__preview-subtitle">
+            {{ item.value || ('progressFlowItem.valueEmpty' | uiT: 'No description') }}
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template cdkDragPlaceholder>
+        <div class="nvb-progress-flow-items__drag-placeholder"></div>
+      </ng-template>
+
+      <div class="nvb-progress-flow-items__item-header">
+        <div class="nvb-progress-flow-items__item-meta">
+          <button [attr.data-testid]="tid('move', i)"
+            type="button"
+            class="nvb-progress-flow-items__drag nvb-icon-button nvb-icon-button--drag"
+            cdkDragHandle
+            [attr.aria-label]="('progressFlowItem.move' | uiT: 'Move step') + ' ' + (i + 1)"
+          >
+            <nvb-icon name="drag_indicator"></nvb-icon>
+          </button>
+          <div class="nvb-progress-flow-items__index">
+            {{ 'progressFlowItem.step' | uiT: 'Step' }} {{ i + 1 }}
+          </div>
+        </div>
+        <button [attr.data-testid]="tid('remove', i)"
+          type="button"
+          class="nvb-progress-flow-items__delete nvb-icon-button nvb-icon-button--danger"
+          [attr.aria-label]="('progressFlowItem.remove' | uiT: 'Remove step') + ' ' + (i + 1)"
+          (click)="remove(i)"
+        >
+          <nvb-icon name="delete"></nvb-icon>
+        </button>
+      </div>
+
+      <div class="nvb-progress-flow-items__content">
+        <div class="nvb-progress-flow-items__field">
+          <label class="nvb-progress-flow-items__label">
+            {{ 'progressFlowItem.label' | uiT: 'Label' }}
+          </label>
+          <input [attr.data-testid]="tid('attribute-input', i)"
+            type="text"
+            class="nvb-control__attribute-input"
+            [(ngModel)]="item.label"
+            [spellcheck]="false"
+            (ngModelChange)="onItemChange()"
+          />
+        </div>
+
+        <div class="nvb-progress-flow-items__field">
+          <label class="nvb-progress-flow-items__label">
+            {{ 'progressFlowItem.value' | uiT: 'Description' }}
+          </label>
+          <input [attr.data-testid]="tid('value', i)"
+            type="text"
+            class="nvb-control__attribute-input"
+            [(ngModel)]="item.value"
+            [spellcheck]="false"
+            (ngModelChange)="onItemChange()"
+          />
+        </div>
+
+        <div class="nvb-progress-flow-items__logic-grid">
+          <div class="nvb-progress-flow-items__field">
+            <label class="nvb-progress-flow-items__label">
+              {{ 'progressFlowItem.visibleIf' | uiT: 'Visible if' }}
+            </label>
+            <input [attr.data-testid]="tid('visible-if', i)"
+              type="text"
+              class="nvb-control__attribute-input"
+              [(ngModel)]="item.visibleIf"
+              [spellcheck]="false"
+              [placeholder]="
+                'progressFlowItem.conditionPlaceholder' | uiT: '{el1} == 1 or {score} > 80'
+              "
+              (ngModelChange)="onItemChange()"
+            />
+          </div>
+
+          <div class="nvb-progress-flow-items__field">
+            <label class="nvb-progress-flow-items__label">
+              {{ 'progressFlowItem.activeIf' | uiT: 'Active if' }}
+            </label>
+            <input [attr.data-testid]="tid('active-if', i)"
+              type="text"
+              class="nvb-control__attribute-input"
+              [(ngModel)]="item.activeIf"
+              [spellcheck]="false"
+              [placeholder]="
+                'progressFlowItem.conditionPlaceholder' | uiT: '{el1} == 1 or {score} > 80'
+              "
+              (ngModelChange)="onItemChange()"
+            />
+          </div>
+
+          <div class="nvb-progress-flow-items__field">
+            <label class="nvb-progress-flow-items__label">
+              {{ 'progressFlowItem.disabledIf' | uiT: 'Disabled if' }}
+            </label>
+            <input [attr.data-testid]="tid('disabled-if', i)"
+              type="text"
+              class="nvb-control__attribute-input"
+              [(ngModel)]="item.disabledIf"
+              [spellcheck]="false"
+              [placeholder]="
+                'progressFlowItem.conditionPlaceholder' | uiT: '{el1} == 1 or {score} > 80'
+              "
+              (ngModelChange)="onItemChange()"
+            />
+          </div>
+
+          <div class="nvb-progress-flow-items__field">
+            <label class="nvb-progress-flow-items__label">
+              {{ 'progressFlowItem.completedIf' | uiT: 'Completed if' }}
+            </label>
+            <input [attr.data-testid]="tid('completed-if', i)"
+              type="text"
+              class="nvb-control__attribute-input"
+              [(ngModel)]="item.completedIf"
+              [spellcheck]="false"
+              [placeholder]="
+                'progressFlowItem.conditionPlaceholder' | uiT: '{el1} == 1 or {score} > 80'
+              "
+              (ngModelChange)="onItemChange()"
+            />
+          </div>
+        </div>
+      </div>
+    </li>
+  }
+</ul>
+
+<button [attr.data-testid]="tid('add-row-button')" type="button" class="nvb-control__add-row-button" (click)="addItem()">
+  <nvb-icon name="add_circle"></nvb-icon>
+  {{ 'common.add' | uiT: 'Add' }}
+</button>

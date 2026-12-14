@@ -1,0 +1,221 @@
+:host {
+  display: block;
+  width: 100%;
+  font-family: var(--nvb-font-family);
+}
+
+.nvb-toast-shell {
+  position: fixed;
+  z-index: 2147483500;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+  display: grid;
+  gap: 16px;
+}
+
+.nvb-toast-shell--editor {
+  position: relative;
+  inset: auto;
+  width: min(360px, 100%);
+  max-width: 100%;
+  margin-top: 8px;
+}
+
+.nvb-toast-shell--top-left {
+  top: 16px;
+  left: 16px;
+}
+
+.nvb-toast-shell--top-center {
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.nvb-toast-shell--top-right {
+  top: 16px;
+  right: 16px;
+}
+
+.nvb-toast-shell--bottom-left {
+  bottom: 16px;
+  left: 16px;
+}
+
+.nvb-toast-shell--bottom-center {
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.nvb-toast-shell--bottom-right {
+  bottom: 16px;
+  right: 16px;
+}
+
+.nvb-toast {
+  --nvb-toast-icon-color: var(--nvb-color-primary-600);
+
+  pointer-events: auto;
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 24px;
+  gap: 4px 12px;
+  align-items: start;
+  min-height: 52px;
+  padding: 12px;
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-toast-radius, var(--nvb-radius-sm));
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-neutral-800);
+  box-shadow:
+    0 8px 16px color-mix(in oklab, var(--nvb-color-neutral-950) 14%, transparent),
+    0 0 2px color-mix(in oklab, var(--nvb-color-neutral-950) 12%, transparent);
+  overflow: hidden;
+}
+
+.nvb-toast__media {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nvb-toast-icon-color);
+  flex: 0 0 auto;
+}
+
+.nvb-toast__icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.nvb-toast__content {
+  grid-column: 2;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.nvb-toast--no-icon .nvb-toast__content,
+.nvb-toast--no-icon .nvb-toast__action {
+  grid-column: 1 / 3;
+}
+
+.nvb-toast__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0;
+  color: var(--nvb-color-neutral-900);
+}
+
+.nvb-toast__description {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--nvb-color-neutral-600);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.nvb-toast__action {
+  grid-column: 2;
+  justify-self: start;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nvb-button-radius, var(--nvb-radius-sm));
+  background: transparent;
+  color: var(--nvb-color-primary-700);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nvb-toast__action:hover {
+  color: var(--nvb-color-primary-800);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.nvb-toast__action:focus-visible,
+.nvb-toast__dismiss:focus-visible {
+  outline: 0;
+  box-shadow: var(--nvb-focus-ring);
+}
+
+.nvb-toast__dismiss {
+  grid-column: 3;
+  grid-row: 1;
+  width: 24px;
+  height: 24px;
+  margin: -2px -2px 0 0;
+  border: 1px solid transparent;
+  border-radius: var(--nvb-button-radius, var(--nvb-radius-sm));
+  background: transparent;
+  color: var(--nvb-color-neutral-600);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.nvb-toast__dismiss:hover {
+  background: var(--nvb-color-neutral-100);
+  color: var(--nvb-color-neutral-900);
+}
+
+.nvb-toast--info {
+  --nvb-toast-icon-color: var(--nvb-color-primary-600);
+}
+
+.nvb-toast--success {
+  --nvb-toast-icon-color: var(--nvb-color-success-700);
+}
+
+.nvb-toast--warning {
+  --nvb-toast-icon-color: var(--nvb-color-warning-700);
+}
+
+.nvb-toast--error {
+  --nvb-toast-icon-color: var(--nvb-color-risk-700);
+}
+
+@media (max-width: 520px) {
+  .nvb-toast-shell {
+    width: min(360px, calc(100vw - 24px));
+  }
+}
+
+// A toast slides a few pixels in from its edge and fades, so it reads as arriving rather
+// than appearing. The editor shows it in place, without motion.
+.nvb-toast-shell:not(.nvb-toast-shell--editor) .nvb-toast {
+  animation: nvb-toast-in var(--nvb-motion-duration, 180ms) var(--nvb-motion-easing, ease-out) backwards;
+}
+
+.nvb-toast-shell--bottom-left:not(.nvb-toast-shell--editor) .nvb-toast,
+.nvb-toast-shell--bottom-center:not(.nvb-toast-shell--editor) .nvb-toast,
+.nvb-toast-shell--bottom-right:not(.nvb-toast-shell--editor) .nvb-toast {
+  --nvb-toast-enter-offset: 8px;
+}
+
+@keyframes nvb-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--nvb-toast-enter-offset, -8px);
+  }
+}

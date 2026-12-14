@@ -1,0 +1,17 @@
+<button
+  type="button"
+  class="nvb-builder-icon-button nvb-icon-button"
+  [ngClass]="resolveClasses()"
+  [disabled]="disabled()"
+  [attr.aria-label]="ariaLabel() || title() || icon()"
+  [attr.aria-pressed]="active() ? 'true' : null"
+  [attr.title]="title() || ariaLabel() || null"
+  [attr.data-testid]="testId() || null"
+  (click)="onClick($event)"
+>
+  @if (iconSet() === 'nvb') {
+    <nvb-icon [name]="icon()"></nvb-icon>
+  } @else {
+    <span class="material-symbols-outlined">{{ icon() }}</span>
+  }
+</button>

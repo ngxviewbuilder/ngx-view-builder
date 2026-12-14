@@ -1,0 +1,312 @@
+<nav class="nvb-header-tabs" [attr.aria-label]="'builder.tabs' | uiT: 'Builder tabs'">
+  <ng-template #tabButton let-tab>
+    <li class="nvb-header-tabs__item" role="presentation">
+      <button
+        type="button"
+        class="nvb-header-tabs__tab-button"
+        [ngClass]="{ 'nvb-header-tabs__tab-button--active': activeCode() === tab.code }"
+        role="tab"
+        [attr.id]="resolveTabId(tab.code)"
+        [attr.aria-selected]="activeCode() === tab.code"
+        [attr.aria-current]="activeCode() === tab.code ? 'page' : null"
+        [attr.aria-controls]="resolvePanelId(tab.code)"
+        [attr.data-testid]="'header-tab-' + tab.code"
+        [attr.title]="tab.description ? (tab.description | uiT: tab.description) : null"
+        (click)="onTabSelected(tab.code)"
+      >
+        {{ tab.label | uiT: tab.label }}
+      </button>
+    </li>
+  </ng-template>
+
+  <ul #list class="nvb-header-tabs__list" role="tablist" [attr.aria-label]="'builder.tabs' | uiT: 'Builder tabs'">
+    @for (tab of inlineCore(); track tab.code) {
+      <ng-container *ngTemplateOutlet="tabButton; context: { $implicit: tab }" />
+    }
+    @if (inlinePlugins().length > 0) {
+      <li class="nvb-header-tabs__divider" role="presentation" aria-hidden="true"></li>
+    }
+    @for (tab of inlinePlugins(); track tab.code) {
+      <ng-container *ngTemplateOutlet="tabButton; context: { $implicit: tab }" />
+    }
+    @if (overflowTabs().length > 0) {
+      <li class="nvb-header-tabs__item" role="presentation">
+        @let activeInMenu = activeOverflowTab();
+        <button
+          #moreButton
+          type="button"
+          class="nvb-header-tabs__tab-button nvb-header-tabs__more"
+          [ngClass]="{ 'nvb-header-tabs__tab-button--active': !!activeInMenu }"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="moreOpen()"
+          aria-controls="nvb-header-tabs-more-menu"
+          [attr.aria-label]="activeInMenu ? null : ('header.more.label' | uiT: 'More tabs')"
+          data-testid="header-tab-more"
+          (click)="toggleMore()"
+          (keydown)="onMoreButtonKeydown($event)"
+        >
+          @if (activeInMenu) {
+            <span class="nvb-header-tabs__more-label">{{ activeInMenu.label | uiT: activeInMenu.label }}</span>
+          } @else {
+            <span class="nvb-header-tabs__more-text">{{ 'header.more' | uiT: 'More' }}</span>
+            <span class="nvb-header-tabs__more-count">{{ overflowTabs().length }}</span>
+          }
+          <nvb-icon class="nvb-header-tabs__more-chevron" [class.nvb-header-tabs__more-chevron--open]="moreOpen()" name="expand_more" />
+        </button>
+      </li>
+    }
+  </ul>
+
+  @if (moreOpen() && menuPosition(); as position) {
+    <div
+      #moreMenu
+      id="nvb-header-tabs-more-menu"
+      class="nvb-header-tabs__menu"
+      role="menu"
+      [attr.aria-label]="'header.more.label' | uiT: 'More tabs'"
+      [style.top.px]="position.top"
+      [style.left.px]="position.left"
+      (keydown)="onMenuKeydown($event)"
+      data-testid="header-more-menu"
+    >
+      @for (tab of overflowTabs(); track tab.code) {
+        <button
+          type="button"
+          class="nvb-header-tabs__menu-item"
+          role="menuitemradio"
+          [attr.aria-checked]="activeCode() === tab.code"
+          tabindex="-1"
+          [attr.data-testid]="'header-more-item-' + tab.code"
+          (click)="selectFromMenu(tab)"
+        >
+          @if (tab.icon?.trim()?.startsWith('<svg')) {
+            <nvb-icon class="nvb-header-tabs__menu-icon" [svg]="tab.icon" />
+          } @else {
+            <nvb-icon class="nvb-header-tabs__menu-icon" [name]="tab.icon || 'extension'" />
+          }
+          <span class="nvb-header-tabs__menu-text">
+            <span class="nvb-header-tabs__menu-label">{{ tab.label | uiT: tab.label }}</span>
+            @if (tab.description) {
+              <span class="nvb-header-tabs__menu-description">{{ tab.description | uiT: tab.description }}</span>
+            }
+          </span>
+          @if (activeCode() === tab.code) {
+            <nvb-icon class="nvb-header-tabs__menu-check" name="check" />
+          }
+        </button>
+      }
+    </div>
+  }
+
+  <!-- An invisible copy of every tab, measured to know how many fit. -->
+  <div #measure class="nvb-header-tabs__measure" aria-hidden="true">
+    @for (tab of tabs(); track tab.code) {
+      @if (!tab.isHidden) {
+        <span class="nvb-header-tabs__tab-button" [attr.data-measure]="tab.code">{{ tab.label | uiT: tab.label }}</span>
+      }
+    }
+    <span class="nvb-header-tabs__tab-button nvb-header-tabs__more-measure" data-measure="__more">{{ 'header.more' | uiT: 'More' }} 00</span>
+  </div>
+
+  <div class="nvb-header-tabs__actions" role="group" [attr.aria-label]="'builder.actions' | uiT: 'Builder actions'">
+    @if (aiClients().length > 0) {
+      <button
+        type="button"
+        class="nvb-header-tabs__ai"
+        [class.nvb-header-tabs__ai--busy]="aiBusy()"
+        data-testid="header-ai-connected"
+        [attr.title]="aiTitle()"
+        [attr.aria-label]="aiTitle()"
+        (click)="openAiSettings()"
+      >
+        <span class="nvb-header-tabs__ai-dot" aria-hidden="true"></span>
+        <span class="nvb-header-tabs__ai-text">
+          {{ aiBusy() ? ('header.ai.busy' | uiT: 'AI is editing…') : ('header.ai.connected' | uiT: 'AI connected') }}
+        </span>
+        <span class="nvb-header-tabs__ai-name">{{ aiClientNames() }}</span>
+      </button>
+      <span class="nvb-divider nvb-header-tabs__wide">|</span>
+    }
+    <builder-icon-button
+      class="nvb-header-tabs__icon-button"
+      [className]="'header-tabs__icon-button'"
+      icon="undo"
+      [disabled]="!canUndo()"
+      [title]="'history.undo' | uiT: 'Undo (Ctrl/Cmd+Z)'"
+      [ariaLabel]="'history.undo' | uiT: 'Undo (Ctrl/Cmd+Z)'"
+      testId="header-undo"
+      (clicked)="requestUndo()"
+    />
+    <builder-icon-button
+      class="nvb-header-tabs__icon-button"
+      [className]="'header-tabs__icon-button'"
+      icon="redo"
+      [disabled]="!canRedo()"
+      [title]="'history.redo' | uiT: 'Redo (Ctrl/Cmd+Y)'"
+      [ariaLabel]="'history.redo' | uiT: 'Redo (Ctrl/Cmd+Y)'"
+      testId="header-redo"
+      (clicked)="requestRedo()"
+    />
+    <span class="nvb-divider nvb-header-tabs__wide">|</span>
+    <builder-icon-button
+      class="nvb-header-tabs__icon-button nvb-header-tabs__wide"
+      [class.nvb-header-tabs__icon-button--selected]="settingsTab() === selectedTab()"
+      [className]="'header-tabs__icon-button'"
+      icon="settings"
+      [title]="'header.formSettings' | uiT: 'Form settings'"
+      [ariaLabel]="'header.formSettings' | uiT: 'Form settings'"
+      testId="header-settings"
+      (click)="onTabSelected(settingsTab())"
+    />
+    <builder-icon-button
+      class="nvb-header-tabs__icon-button nvb-header-tabs__wide"
+      [class.nvb-header-tabs__icon-button--selected]="translateTab() === selectedTab()"
+      [className]="'header-tabs__icon-button'"
+      icon="translate"
+      [title]="'header.translations' | uiT: 'Translations'"
+      [ariaLabel]="'header.translations' | uiT: 'Translations'"
+      testId="header-translations"
+      (click)="onTabSelected(translateTab())"
+    />
+    @if (schemaUpgradeAvailable()) {
+      <builder-action-button
+        class="nvb-header-tabs__action-button nvb-header-tabs__wide"
+        [className]="'header-tabs__action-button'"
+        icon="save"
+        tone="risk"
+        size="sm"
+        [label]="'schema.upgrade' | uiT: 'Upgrade schema'"
+        [title]="schemaUpgradeTitle()"
+        [ariaLabel]="schemaUpgradeTitle()"
+        testId="header-schema-upgrade"
+        (clicked)="requestSchemaUpgrade()"
+      />
+    }
+    @if (!hideSaveAction()) {
+      <builder-action-button
+        class="nvb-header-tabs__action-button"
+        [className]="'header-tabs__action-button'"
+        icon="save"
+        tone="primary"
+        size="sm"
+        [label]="'code.save' | uiT: 'Save'"
+        [title]="'code.save' | uiT: 'Save'"
+        [ariaLabel]="'code.save' | uiT: 'Save'"
+        testId="header-save"
+        (clicked)="requestSave()"
+      />
+    }
+    @for (action of customActions() ?? []; track action.id + ':' + $index) {
+      <builder-action-button
+        class="nvb-header-tabs__action-button"
+        [class.nvb-header-tabs__wide]="action.tone !== 'primary'"
+        [className]="
+          'header-tabs__action-button' + (action.className ? ' ' + action.className : '')
+        "
+        [disabled]="action.disabled"
+        [title]="action.title || action.label"
+        [ariaLabel]="action.title || action.label"
+        [label]="action.label"
+        [icon]="action.icon || ''"
+        [tone]="action.tone || 'neutral'"
+        [size]="action.size || 'sm'"
+        [testId]="'header-custom-' + action.id"
+        (clicked)="onCustomActionSelected(action)"
+      />
+    }
+    <!-- Narrow screens: settings, translations and host actions move into this menu. -->
+    <button
+      #actionsButton
+      type="button"
+      class="nvb-header-tabs__overflow"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="actionsOpen()"
+      aria-controls="nvb-header-actions-menu"
+      [attr.aria-label]="'header.moreActions' | uiT: 'More actions'"
+      [title]="'header.moreActions' | uiT: 'More actions'"
+      data-testid="header-actions-more"
+      (click)="toggleActions()"
+      (keydown)="onActionsButtonKeydown($event)"
+    >
+      <nvb-icon name="more_vert" />
+    </button>
+  </div>
+
+  @if (actionsOpen() && actionsMenuPosition(); as position) {
+    <div
+      #actionsMenu
+      id="nvb-header-actions-menu"
+      class="nvb-header-tabs__menu"
+      role="menu"
+      [attr.aria-label]="'header.moreActions' | uiT: 'More actions'"
+      [style.top.px]="position.top"
+      [style.right.px]="position.right"
+      (keydown)="onActionsMenuKeydown($event)"
+      data-testid="header-actions-menu"
+    >
+      <button
+        type="button"
+        class="nvb-header-tabs__menu-item"
+        role="menuitem"
+        tabindex="-1"
+        data-testid="header-actions-settings"
+        (click)="runAction(settingsTab())"
+      >
+        <nvb-icon class="nvb-header-tabs__menu-icon" name="settings" />
+        <span class="nvb-header-tabs__menu-text">
+          <span class="nvb-header-tabs__menu-label">{{ 'header.formSettings' | uiT: 'Form settings' }}</span>
+        </span>
+      </button>
+      <button
+        type="button"
+        class="nvb-header-tabs__menu-item"
+        role="menuitem"
+        tabindex="-1"
+        data-testid="header-actions-translations"
+        (click)="runAction(translateTab())"
+      >
+        <nvb-icon class="nvb-header-tabs__menu-icon" name="translate" />
+        <span class="nvb-header-tabs__menu-text">
+          <span class="nvb-header-tabs__menu-label">{{ 'header.translations' | uiT: 'Translations' }}</span>
+        </span>
+      </button>
+      @if (schemaUpgradeAvailable()) {
+        <button
+          type="button"
+          class="nvb-header-tabs__menu-item"
+          role="menuitem"
+          tabindex="-1"
+          data-testid="header-actions-schema-upgrade"
+          (click)="closeActions(true); requestSchemaUpgrade()"
+        >
+          <nvb-icon class="nvb-header-tabs__menu-icon" name="save" />
+          <span class="nvb-header-tabs__menu-text">
+            <span class="nvb-header-tabs__menu-label">{{ 'schema.upgrade' | uiT: 'Upgrade schema' }}</span>
+            <span class="nvb-header-tabs__menu-description">{{ schemaUpgradeTitle() }}</span>
+          </span>
+        </button>
+      }
+      @for (action of menuActions(); track action.id + ':' + $index) {
+        <button
+          type="button"
+          class="nvb-header-tabs__menu-item"
+          role="menuitem"
+          tabindex="-1"
+          [disabled]="action.disabled"
+          [attr.data-testid]="'header-actions-custom-' + action.id"
+          (click)="closeActions(true); onCustomActionSelected(action)"
+        >
+          @if (action.icon) {
+            <nvb-icon class="nvb-header-tabs__menu-icon" [name]="action.icon" />
+          }
+          <span class="nvb-header-tabs__menu-text">
+            <span class="nvb-header-tabs__menu-label">{{ action.label }}</span>
+            @if (action.title && action.title !== action.label) {
+              <span class="nvb-header-tabs__menu-description">{{ action.title }}</span>
+            }
+          </span>
+        </button>
+      }
+    </div>
+  }
+</nav>

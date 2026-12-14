@@ -1,0 +1,559 @@
+<div class="nvb-pages nvb-ds" [class.nvb-pages--resizing]="isResizing()" data-testid="data-source-root">
+  <div
+    class="nvb-pages__table-wrapper nvb-ds__list"
+    [style.width.%]="leftWidth()"
+    data-testid="data-source-list"
+  >
+    @if (sources().length > 0) {
+      <ul class="nvb-ds-list" role="listbox" [attr.aria-label]="'sources.table' | uiT: 'Data sources'" data-testid="data-source-table">
+        @for (source of sources(); track $index) {
+          @let badge = typeBadge(source);
+          <li
+            class="nvb-ds-list__row"
+            role="option"
+            tabindex="0"
+            [class.nvb-ds-list__row--selected]="$index === selectedIndex()"
+            [attr.aria-selected]="$index === selectedIndex()"
+            (click)="selectSource(source, $index)"
+            (keydown.enter)="selectSource(source, $index)"
+            [attr.data-testid]="'data-source-select-' + $index"
+          >
+            <span class="nvb-ds-badge" [attr.data-tone]="badge.tone">{{ badge.text }}</span>
+            <span class="nvb-ds-list__text">
+              <span class="nvb-ds-list__title">{{ source.title || source.name }}</span>
+              <span class="nvb-ds-list__meta">
+                <span class="nvb-ds-list__code">{{ source.name }}</span>
+                @if (summaryOf(source); as summary) {
+                  <span class="nvb-ds-list__summary">{{ summary }}</span>
+                }
+              </span>
+            </span>
+            <button
+              type="button"
+              class="nvb-ds-list__delete"
+              (click)="$event.stopPropagation(); deleteSource($index)"
+              [attr.aria-label]="('sources.delete' | uiT: 'Delete source') + ' ' + (source.title || source.name)"
+              [title]="'sources.delete' | uiT: 'Delete source'"
+              [attr.data-testid]="'data-source-delete-' + $index"
+            >
+              <nvb-icon name="delete"></nvb-icon>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="nvb-ds-empty">
+        <p>{{ 'sources.emptyLead' | uiT: 'Data sources load what the form shows: an API, route data or JSON you type in.' }}</p>
+        <button type="button" class="nvb-button nvb-button--neutral nvb-button--sm" (click)="addSource()" data-testid="data-source-empty-add">
+          {{ 'sources.add' | uiT: 'New data source' }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <div
+    class="nvb-pages__resizer nvb-ds__resizer"
+    (mousedown)="onMouseDown($event)"
+    data-testid="data-source-resizer"
+  ></div>
+
+  <div class="nvb-pages__content nvb-ds__editor" data-testid="data-source-editor">
+    @if (selectedSource(); as source) {
+      <div class="nvb-ds-head">
+        <input
+          type="text"
+          class="nvb-ds-head__title"
+          [(ngModel)]="source.title"
+          [placeholder]="getDefaultSourceTitle(selectedIndex() ?? 0)"
+          (blur)="normalizeSourceIdentity(source, selectedIndex() ?? 0)"
+          [attr.aria-label]="'sources.title' | uiT: 'Title'"
+          [attr.data-testid]="'data-source-title-' + selectedIndex()"
+        />
+        <label class="nvb-ds-head__code">
+          <span>{{ 'sources.codeName' | uiT: 'Code' }}</span>
+          <input
+            class="nvb-ds-head__code-input"
+            type="text"
+            [(ngModel)]="source.name"
+            (focus)="rememberSourceName(source)"
+            [placeholder]="getDefaultSourceName(selectedIndex() ?? 0)"
+            (blur)="normalizeSourceIdentity(source, selectedIndex() ?? 0)"
+            [attr.aria-label]="'sources.name' | uiT: 'Name'"
+            [attr.data-testid]="'data-source-name-' + selectedIndex()"
+          />
+        </label>
+      </div>
+
+      <div class="nvb-form-wrapper">
+        <div class="nvb-ds-row">
+          <span class="nvb-ds-row__label">{{ 'sources.loadFrom' | uiT: 'Load from' }}</span>
+          <div class="nvb-segmented" role="radiogroup" [attr.aria-label]="'sources.type' | uiT: 'Type'">
+            @for (option of sourceTypeOptions; track option.value) {
+              @if (isSourceTypeVisible(option.value)) {
+                <button
+                  type="button"
+                  role="radio"
+                  class="nvb-segmented__option"
+                  [class.nvb-segmented__option--active]="source.type === option.value"
+                  [attr.aria-checked]="source.type === option.value"
+                  (click)="setSourceType($any(option.value))"
+                  [attr.data-testid]="'data-source-type-' + option.value"
+                >
+                  {{ option.key | uiT: option.label }}
+                </button>
+              }
+            }
+          </div>
+        </div>
+
+        @for (extension of extensionsFor(source); track extension.id) {
+          <div class="nvb-ds-row nvb-ds-row--top" [attr.data-testid]="'data-source-extension-' + extension.id">
+            <span class="nvb-ds-row__label">{{ extension.label ? (extension.label | uiT: extension.label) : '' }}</span>
+            <div class="nvb-ds-field">
+              <ng-container
+                *ngComponentOutlet="extension.component; inputs: { source: source, context: extensionContext }"
+              />
+            </div>
+          </div>
+        }
+
+        @if (source.type === 'rest') {
+          <div class="nvb-ds-row nvb-ds-row--top">
+            <span class="nvb-ds-row__label">{{ 'sources.request' | uiT: 'Request' }}</span>
+            <div class="nvb-ds-field">
+              <div class="nvb-ds-request" [class.nvb-ds-request--invalid]="showRestUrlError(source)">
+                <nvb-select
+                  class="nvb-ds-request__method"
+                  [attr.data-method]="displayMethod(source)"
+                  [ngModel]="displayMethod(source)"
+                  (ngModelChange)="setMethod($event)"
+                  [attr.aria-label]="'sources.method' | uiT: 'Method'"
+                  data-testid="data-source-method"
+                >
+                  @for (method of restMethods; track method.value) {
+                    <option [value]="method.value">{{ method.label }}</option>
+                  }
+                </nvb-select>
+                <input
+                  type="url"
+                  class="nvb-ds-request__url"
+                  placeholder="https://api.example.com/items/{id}"
+                  [(ngModel)]="source.params['url']"
+                  (blur)="markUrlTouched(source)"
+                  [attr.aria-invalid]="showRestUrlError(source) || null"
+                  [attr.aria-label]="'sources.url' | uiT: 'URL'"
+                  data-testid="data-source-url"
+                />
+              </div>
+              @if (showRestUrlError(source)) {
+                <small class="nvb-field-hint nvb-field-hint--error">
+                  {{ 'sources.urlRequired' | uiT: 'Enter the address the data is loaded from.' }}
+                </small>
+              } @else {
+                <small class="nvb-field-hint">
+                  {{ 'sources.urlHint' | uiT: 'Put field values into the address with {name}, for example /orders/{orderId}.' }}
+                </small>
+              }
+            </div>
+          </div>
+
+          @if (displayMethod(source) === 'POST' && tableConsumers(source).length) {
+            <div class="nvb-ds-row nvb-ds-row--top">
+              <span class="nvb-ds-row__label">{{ 'sources.tableQuery' | uiT: 'Table' }}</span>
+              <div class="nvb-ds-field">
+                <label class="nvb-ds-switch">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    [ngModel]="isTableQuery(source)"
+                    (ngModelChange)="setTableQuery($event)"
+                    data-testid="data-source-table-query"
+                  />
+                  <span>{{ 'sources.tableQueryLabel' | uiT: "Send the table's paging, sorting and filters" }}</span>
+                </label>
+                <small class="nvb-field-hint">
+                  {{ 'sources.tableQueryUsedBy' | uiT: 'Loaded by' }} {{ tableConsumers(source).join(', ') }}.
+                  {{ 'sources.tableQueryHint' | uiT: 'Turn on when the server pages and filters the rows itself.' }}
+                </small>
+              </div>
+            </div>
+          }
+
+          @if (shouldShowBodyEditor(source)) {
+            <div class="nvb-ds-row nvb-ds-row--top">
+              <span class="nvb-ds-row__label" [title]="fieldTooltips['body']">{{ 'sources.body' | uiT: 'Body' }}</span>
+              <div class="nvb-ds-field nvb-ds-field--stack">
+              <div fieldHeaderActions class="nvb-json-builder-toolbar">
+                <button
+                  type="button"
+                  class="nvb-control__add-row-button nvb-control__add-row-button--compact nvb-control__add-row-button--link"
+                  (click)="openBodyJsonObjectCreator()"
+                  data-testid="data-source-body-json-builder-open"
+                >
+                  <nvb-icon name="add_circle"></nvb-icon>
+                  <span>{{ 'objectCreator.openButton' | uiT: 'Build visually' }}</span>
+                </button>
+              </div>
+              <div class="nvb-code-editor-wrapper nvb-code-editor-wrapper--body">
+                @if (showBodyEditorInstance()) {
+                  <native-code-editor
+                    language="json"
+                    [theme]="editorTheme()"
+                    [value]="bodyEditorValue()"
+                    (valueChange)="onBodyTemplateChange($event)"
+                    (editorBlur)="onBodyTemplateBlur($event)"
+                  />
+                }
+              </div>
+              @if (bodyFormatError()) {
+                <small class="nvb-field-hint nvb-field-hint--error">{{ bodyFormatError() }}</small>
+              }
+              <small class="nvb-field-hint">
+                {{
+                  'sources.bodyHint'
+                    | uiT
+                      : 'Use {...} placeholders, e.g. {id} for the URL or {__table.el1.selectedRows} for the body.'
+                }}
+              </small>
+              </div>
+            </div>
+          }
+        }
+
+        @if (source.type === 'route') {
+          <div class="nvb-ds-row nvb-ds-row--top">
+            <span class="nvb-ds-row__label" [title]="fieldTooltips['routeKey']">{{ 'sources.routeKey' | uiT: 'Route data key' }}</span>
+            <div class="nvb-ds-field nvb-ds-field--stack">
+            <input [attr.data-testid]="tid('text-input')"
+              type="text"
+              class="nvb-control__text-input"
+              [(ngModel)]="source.params['routeDataKey']"
+            />
+            </div>
+          </div>
+
+          <div class="nvb-ds-row nvb-ds-row--top">
+            <span class="nvb-ds-row__label" [title]="fieldTooltips['routePath']">{{ 'sources.routePath' | uiT: 'Data path (optional)' }}</span>
+            <div class="nvb-ds-field nvb-ds-field--stack">
+            <input [attr.data-testid]="tid('text-input-2')"
+              type="text"
+              class="nvb-control__text-input"
+              [(ngModel)]="source.params['routeDataPath']"
+            />
+            </div>
+          </div>
+        }
+
+        @if (source.type === 'websocket') {
+          <div class="nvb-ds-row nvb-ds-row--top">
+            <span class="nvb-ds-row__label" [title]="fieldTooltips['url']">{{ 'sources.url' | uiT: 'URL' }}</span>
+            <div class="nvb-ds-field nvb-ds-field--stack">
+            <input [attr.data-testid]="tid('text-input-3')" type="text" class="nvb-control__text-input" [(ngModel)]="source.params['url']" />
+            </div>
+          </div>
+
+          <div class="nvb-ds-row nvb-ds-row--top">
+            <span class="nvb-ds-row__label" [title]="fieldTooltips['websocketProtocols']">{{ 'sources.websocketProtocols' | uiT: 'Protocols (optional)' }}</span>
+            <div class="nvb-ds-field nvb-ds-field--stack">
+            <input [attr.data-testid]="tid('text-input-4')"
+              type="text"
+              class="nvb-control__text-input"
+              [(ngModel)]="source.params['protocols']"
+              [placeholder]="'json, updates'"
+            />
+            </div>
+          </div>
+
+          <div class="nvb-ds-row nvb-ds-row--top">
+            <span class="nvb-ds-row__label" [title]="fieldTooltips['websocketMessage']">{{ 'sources.websocketMessage' | uiT: 'Connect message (optional)' }}</span>
+            <div class="nvb-ds-field nvb-ds-field--stack">
+            <div fieldHeaderActions class="nvb-json-builder-toolbar">
+              <button
+                type="button"
+                class="nvb-control__add-row-button nvb-control__add-row-button--compact nvb-control__add-row-button--link"
+                (click)="openWebsocketMessageJsonObjectCreator()"
+                data-testid="data-source-websocket-message-json-builder-open"
+              >
+                <nvb-icon name="add_circle"></nvb-icon>
+                <span>{{ 'objectCreator.openButton' | uiT: 'Build visually' }}</span>
+              </button>
+            </div>
+            <div class="nvb-code-editor-wrapper nvb-code-editor-wrapper--body">
+              @if (showWebsocketMessageEditorInstance()) {
+                <native-code-editor
+                  language="json"
+                  [theme]="editorTheme()"
+                  [value]="websocketMessageEditorValue()"
+                  (valueChange)="onWebsocketMessageChange($event)"
+                  (editorBlur)="onWebsocketMessageBlur($event)"
+                />
+              }
+            </div>
+            @if (websocketMessageFormatError()) {
+              <small class="nvb-field-hint nvb-field-hint--error">{{
+                websocketMessageFormatError()
+              }}</small>
+            }
+            <small class="nvb-field-hint">
+              {{
+                'sources.websocketMessageHint'
+                  | uiT: 'If the text is JSON, it will be sent as an object. Otherwise as raw text.'
+              }}
+            </small>
+            </div>
+          </div>
+
+          <div class="nvb-ds-row nvb-ds-row--top">
+            <span class="nvb-ds-row__label" [title]="fieldTooltips['websocketMessagePath']">{{ 'sources.websocketMessagePath' | uiT: 'Message path (optional)' }}</span>
+            <div class="nvb-ds-field nvb-ds-field--stack">
+            <input [attr.data-testid]="tid('text-input-5')"
+              type="text"
+              class="nvb-control__text-input"
+              [(ngModel)]="source.params['messagePath']"
+            />
+            </div>
+          </div>
+
+          <div class="nvb-ds-row nvb-ds-row--top">
+            <span class="nvb-ds-row__label" [title]="fieldTooltips['websocketMessageMode']">{{ 'sources.websocketMessageMode' | uiT: 'Update mode' }}</span>
+            <div class="nvb-ds-field nvb-ds-field--stack">
+            <div class="nvb-segmented" role="radiogroup">
+              <button [attr.data-testid]="tid('option')"
+                type="button"
+                role="radio"
+                class="nvb-segmented__option"
+                [class.nvb-segmented__option--active]="(source.params['messageMode'] || 'replaceCurrent') === 'replaceCurrent'"
+                [attr.aria-checked]="(source.params['messageMode'] || 'replaceCurrent') === 'replaceCurrent'"
+                (click)="source.params['messageMode'] = 'replaceCurrent'; onAnyControlChange()"
+              >
+                {{ 'sources.websocketMessageMode.replace' | uiT: 'Replace current value' }}
+              </button>
+              <button [attr.data-testid]="tid('option-2')"
+                type="button"
+                role="radio"
+                class="nvb-segmented__option"
+                [class.nvb-segmented__option--active]="source.params['messageMode'] === 'pushValuesInArray'"
+                [attr.aria-checked]="source.params['messageMode'] === 'pushValuesInArray'"
+                (click)="source.params['messageMode'] = 'pushValuesInArray'; onAnyControlChange()"
+              >
+                {{ 'sources.websocketMessageMode.push' | uiT: 'Push values in array' }}
+              </button>
+            </div>
+            </div>
+          </div>
+        }
+
+        @if (source.type === 'sse') {
+          <div class="nvb-ds-row nvb-ds-row--top">
+            <span class="nvb-ds-row__label" [title]="fieldTooltips['url']">{{ 'sources.url' | uiT: 'URL' }}</span>
+            <div class="nvb-ds-field nvb-ds-field--stack">
+              <input
+                type="text"
+                class="nvb-control__text-input"
+                placeholder="/api/orders/events"
+                [(ngModel)]="source.params['url']"
+                [attr.aria-label]="'sources.url' | uiT: 'URL'"
+                data-testid="data-source-sse-url"
+              />
+              <small class="nvb-field-hint">
+                {{ 'sources.sseUrlHint' | uiT: 'An address that answers with text/event-stream. Put field values into it with {name}.' }}
+              </small>
+            </div>
+          </div>
+
+          <div class="nvb-ds-row nvb-ds-row--top">
+            <span class="nvb-ds-row__label" [title]="fieldTooltips['sseEvents']">{{ 'sources.sseEvents' | uiT: 'Event types (optional)' }}</span>
+            <div class="nvb-ds-field nvb-ds-field--stack">
+              <input
+                type="text"
+                class="nvb-control__text-input"
+                placeholder="order.updated, order.created"
+                [(ngModel)]="source.params['events']"
+                data-testid="data-source-sse-events"
+              />
+              <small class="nvb-field-hint">
+                {{ 'sources.sseEventsHint' | uiT: 'Comma-separated. Empty takes every event the stream sends.' }}
+              </small>
+            </div>
+          </div>
+
+          <div class="nvb-ds-row nvb-ds-row--top">
+            <span class="nvb-ds-row__label" [title]="fieldTooltips['websocketMessagePath']">{{ 'sources.sseMessagePath' | uiT: 'Message path (optional)' }}</span>
+            <div class="nvb-ds-field nvb-ds-field--stack">
+              <input type="text" class="nvb-control__text-input" [(ngModel)]="source.params['messagePath']" data-testid="data-source-sse-message-path" />
+            </div>
+          </div>
+
+          <div class="nvb-ds-row nvb-ds-row--top">
+            <span class="nvb-ds-row__label" [title]="fieldTooltips['websocketMessageMode']">{{ 'sources.sseMessageMode' | uiT: 'Update mode' }}</span>
+            <div class="nvb-ds-field nvb-ds-field--stack">
+              <div class="nvb-segmented" role="radiogroup">
+                <button
+                  type="button"
+                  role="radio"
+                  class="nvb-segmented__option"
+                  [class.nvb-segmented__option--active]="(source.params['messageMode'] || 'replaceCurrent') === 'replaceCurrent'"
+                  [attr.aria-checked]="(source.params['messageMode'] || 'replaceCurrent') === 'replaceCurrent'"
+                  (click)="source.params['messageMode'] = 'replaceCurrent'; onAnyControlChange()"
+                  data-testid="data-source-sse-mode-replace"
+                >
+                  {{ 'sources.websocketMessageMode.replace' | uiT: 'Replace current value' }}
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  class="nvb-segmented__option"
+                  [class.nvb-segmented__option--active]="source.params['messageMode'] === 'pushValuesInArray'"
+                  [attr.aria-checked]="source.params['messageMode'] === 'pushValuesInArray'"
+                  (click)="source.params['messageMode'] = 'pushValuesInArray'; onAnyControlChange()"
+                  data-testid="data-source-sse-mode-push"
+                >
+                  {{ 'sources.websocketMessageMode.push' | uiT: 'Push values in array' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+
+        @if (source.type === 'local') {
+          <div class="nvb-ds-row nvb-ds-row--top">
+            <span class="nvb-ds-row__label" [title]="fieldTooltips['localMode']">{{ 'sources.localMode' | uiT: 'Local mode' }}</span>
+            <div class="nvb-ds-field nvb-ds-field--stack">
+            <div class="nvb-segmented" role="radiogroup">
+              <button [attr.data-testid]="tid('json')"
+                type="button"
+                role="radio"
+                class="nvb-segmented__option"
+                [class.nvb-segmented__option--active]="(source.params['localMode'] || 'json') === 'json'"
+                [attr.aria-checked]="(source.params['localMode'] || 'json') === 'json'"
+                (click)="setLocalMode('json')"
+              >
+                {{ 'sources.localMode.jsonTyped' | uiT: 'JSON typed here' }}
+              </button>
+              <button [attr.data-testid]="tid('data-path')"
+                type="button"
+                role="radio"
+                class="nvb-segmented__option"
+                [class.nvb-segmented__option--active]="source.params['localMode'] === 'dataPath'"
+                [attr.aria-checked]="source.params['localMode'] === 'dataPath'"
+                (click)="setLocalMode('dataPath')"
+              >
+                {{ 'sources.localMode.fieldValue' | uiT: 'Value of a field' }}
+              </button>
+            </div>
+            </div>
+          </div>
+
+          @if ((source.params['localMode'] || 'json') === 'json') {
+            <div class="nvb-ds-row nvb-ds-row--top">
+              <span class="nvb-ds-row__label" [title]="fieldTooltips['localJson']">{{ 'sources.localJson' | uiT: 'JSON data' }}</span>
+              <div class="nvb-ds-field nvb-ds-field--stack">
+              <div fieldHeaderActions class="nvb-json-builder-toolbar">
+                <button
+                  type="button"
+                  class="nvb-control__add-row-button nvb-control__add-row-button--compact nvb-control__add-row-button--link"
+                  (click)="openLocalJsonObjectCreator()"
+                  data-testid="data-source-local-json-builder-open"
+                >
+                  <nvb-icon name="add_circle"></nvb-icon>
+                  <span>{{ 'objectCreator.openButton' | uiT: 'Build visually' }}</span>
+                </button>
+              </div>
+              <div class="nvb-code-editor-wrapper nvb-code-editor-wrapper--local-json">
+                @if (showLocalJsonEditorInstance()) {
+                  <native-code-editor
+                    language="json"
+                    [theme]="editorTheme()"
+                    [value]="localJsonEditorValue()"
+                    (valueChange)="onLocalJsonChange($event)"
+                    (editorBlur)="onLocalJsonBlur($event)"
+                  />
+                }
+              </div>
+              @if (localJsonFormatError()) {
+                <small class="nvb-field-hint nvb-field-hint--error">{{
+                  localJsonFormatError()
+                }}</small>
+              }
+              </div>
+            </div>
+
+            <div class="nvb-ds-row nvb-ds-row--top">
+              <span class="nvb-ds-row__label" [title]="fieldTooltips['localFunction']">{{ 'sources.localFunction' | uiT: 'Data function (optional)' }}</span>
+              <div class="nvb-ds-field nvb-ds-field--stack">
+              <input [attr.data-testid]="tid('text-input-6')"
+                type="text"
+                class="nvb-control__text-input"
+                [(ngModel)]="source.params['dataFunction']"
+                [placeholder]="'{{ collectValuesFrom({orders}, \&quot;id\&quot;, true) }} or data'"
+              />
+              <small class="nvb-field-hint">
+                {{
+                  'sources.localFunctionHint'
+                    | uiT: 'Supports {{ ... }}
+                expressions in JSON fields and a final dataFunction expression. Context: all fields
+                + data.' }}
+              </small>
+              </div>
+            </div>
+          } @else {
+            <div class="nvb-ds-row nvb-ds-row--top">
+              <span class="nvb-ds-row__label" [title]="fieldTooltips['dataPath']">{{ 'sources.dataPath' | uiT: 'Data path' }}</span>
+              <div class="nvb-ds-field nvb-ds-field--stack">
+              <nvb-select [testId]="tid('text-input-7')"
+                class="nvb-control__text-input"
+                [allowCustomValue]="true"
+                [(ngModel)]="source.params['dataPath']"
+              >
+                @for (path of allElementPaths(); track path) {
+                  <option [value]="path">{{ path }}</option>
+                }
+              </nvb-select>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    } @else if (sources().length > 0) {
+      <div class="nvb-ds-empty nvb-ds-empty--editor">
+        <p>{{ 'sources.emptySelect' | uiT: 'Select a data source on the left to edit it.' }}</p>
+      </div>
+    }
+  </div>
+</div>
+
+<nvb-json-object-creator
+  [open]="isBodyJsonObjectCreatorOpen()"
+  [title]="'objectCreator.title.body' | uiT: 'Request body'"
+  [initialJson]="bodyJsonObjectCreatorInitialJson()"
+  [initialRootType]="'object'"
+  [bindingPaths]="jsonObjectCreatorBindingPaths()"
+  [cancelLabel]="'confirm.cancel' | uiT: 'Cancel'"
+  [saveLabel]="'objectCreator.apply.body' | uiT: 'Apply to request body'"
+  (closed)="closeBodyJsonObjectCreator()"
+  (saved)="onBodyJsonObjectCreatorSave($event)"
+></nvb-json-object-creator>
+
+<nvb-json-object-creator
+  [open]="isLocalJsonObjectCreatorOpen()"
+  [title]="'objectCreator.title.localJson' | uiT: 'Local JSON data'"
+  [initialJson]="localJsonObjectCreatorInitialJson()"
+  [initialRootType]="'array'"
+  [bindingPaths]="jsonObjectCreatorBindingPaths()"
+  [cancelLabel]="'confirm.cancel' | uiT: 'Cancel'"
+  [saveLabel]="'objectCreator.apply.localJson' | uiT: 'Apply to JSON data'"
+  (closed)="closeLocalJsonObjectCreator()"
+  (saved)="onLocalJsonObjectCreatorSave($event)"
+></nvb-json-object-creator>
+
+<nvb-json-object-creator
+  [open]="isWebsocketMessageJsonObjectCreatorOpen()"
+  [title]="'objectCreator.title.websocket' | uiT: 'WebSocket message'"
+  [initialJson]="websocketMessageJsonObjectCreatorInitialJson()"
+  [initialRootType]="'object'"
+  [bindingPaths]="jsonObjectCreatorBindingPaths()"
+  [cancelLabel]="'confirm.cancel' | uiT: 'Cancel'"
+  [saveLabel]="'objectCreator.apply.websocket' | uiT: 'Apply to WebSocket message'"
+  (closed)="closeWebsocketMessageJsonObjectCreator()"
+  (saved)="onWebsocketMessageJsonObjectCreatorSave($event)"
+></nvb-json-object-creator>

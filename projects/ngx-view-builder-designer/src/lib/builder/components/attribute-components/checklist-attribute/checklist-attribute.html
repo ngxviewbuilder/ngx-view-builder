@@ -1,0 +1,18 @@
+<div class="nvb-checklist-attribute">
+  @for (choice of property().choices ?? []; track choice.value; let tidIndex1 = $index) {
+    <label
+      class="nvb-checklist-attribute__item"
+      [class.nvb-checklist-attribute__item--checked]="isChecked(choice.value)"
+    >
+      <input [attr.data-testid]="tid('checkbox', tidIndex1)"
+        type="checkbox"
+        class="nvb-checklist-attribute__checkbox nvb-control__checkbox-input"
+        [checked]="isChecked(choice.value)"
+        (change)="toggleValue(choice.value, $event.target.checked)"
+      />
+      <span class="nvb-checklist-attribute__label">
+        {{ 'propertyChoice.' + propertyKey() + '.' + choice.value | uiT: choice.label }}
+      </span>
+    </label>
+  }
+</div>

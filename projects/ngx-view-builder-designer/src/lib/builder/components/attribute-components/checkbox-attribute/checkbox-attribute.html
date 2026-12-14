@@ -1,0 +1,10 @@
+<input [attr.data-testid]="tid('checkbox-input')"
+  type="checkbox"
+  role="switch"
+  class="nvb-switch"
+  [id]="inputId() || null"
+  [checked]="property().value"
+  [attr.aria-checked]="!!property().value"
+  [attr.aria-label]="ariaLabel() || null"
+  (change)="setValue($any($event.target).checked)"
+/>

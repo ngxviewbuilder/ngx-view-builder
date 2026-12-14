@@ -1,0 +1,513 @@
+<div class="lm" [class.lm--with-detail]="selectedNode()" data-testid="logic-map-root">
+  <!-- ── Sidebar: find, filter, issues ─────────────────────────────────── -->
+  <aside class="lm-side" [attr.aria-label]="'logicMap.sidebar' | nvbT">
+    <header class="lm-side__header">
+      <h2 class="lm-side__title">{{ 'logicMap.title' | nvbT }}</h2>
+      <p class="lm-side__meta" data-testid="logic-map-summary">
+        {{ linkedCount() }} {{ 'logicMap.meta.connected' | nvbT }} ·
+        {{ graph().rules.length }} {{ 'logicMap.meta.rules' | nvbT }} ·
+        {{ elementCount() }} {{ 'logicMap.meta.fields' | nvbT }}
+      </p>
+    </header>
+
+    <div class="lm-side__search">
+      <builder-search-input
+        [value]="search()"
+        [placeholder]="'logicMap.search' | nvbT"
+        [ariaLabel]="'logicMap.search' | nvbT"
+        [clearAriaLabel]="'logicMap.clearSearch' | nvbT"
+        testId="logic-map-search"
+        (valueChanged)="search.set($event)"
+        (cleared)="search.set('')"
+      />
+    </div>
+
+    <div class="lm-side__scroll">
+      <section class="lm-section">
+        <header class="lm-section__header">
+          <h3 class="lm-section__title">{{ 'logicMap.kinds' | nvbT }}</h3>
+          @if (hiddenKinds().size > 0) {
+            <button type="button" class="lm-link-button" (click)="showAllKinds()" data-testid="logic-map-kinds-all">
+              {{ 'logicMap.kinds.all' | nvbT }}
+            </button>
+          }
+        </header>
+        <ul class="lm-kinds" role="list">
+          @for (kind of kinds; track kind) {
+            @let count = kindCounts().get(kind) ?? 0;
+            @let shown = !hiddenKinds().has(kind);
+            <li class="lm-kind" [class.lm-kind--off]="!shown" [class.lm-kind--empty]="count === 0">
+              <button
+                type="button"
+                role="checkbox"
+                class="lm-kind__toggle"
+                [attr.aria-checked]="shown"
+                (click)="toggleKind(kind)"
+                [attr.data-testid]="'logic-map-kind-' + kind"
+              >
+                <span class="lm-kind__check" aria-hidden="true">
+                  @if (shown) {
+                    <nvb-icon name="check" />
+                  }
+                </span>
+                <svg class="lm-kind__swatch" width="26" height="8" style="width: 26px; height: 8px" aria-hidden="true">
+                  <line
+                    x1="1"
+                    y1="4"
+                    x2="25"
+                    y2="4"
+                    [style.stroke]="'var(--nvb-logic-' + kind + ')'"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    [attr.stroke-dasharray]="kindDash[kind] || null"
+                  />
+                </svg>
+                <span class="lm-kind__label">{{ 'logicMap.kind.' + kind | nvbT }}</span>
+                <span class="lm-kind__count">{{ count }}</span>
+              </button>
+              @if (count > 0) {
+                <button type="button" class="lm-kind__only" (click)="showOnlyKind(kind)">
+                  {{ 'logicMap.kinds.only' | nvbT }}
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="lm-section">
+        <h3 class="lm-section__title">{{ 'logicMap.show' | nvbT }}</h3>
+        <label class="lm-check">
+          <input
+            type="checkbox"
+            [checked]="showIsolated()"
+            (change)="setShowIsolated($any($event.target).checked)"
+            data-testid="logic-map-show-isolated"
+          />
+          <span>{{ 'logicMap.showIsolated' | nvbT }}</span>
+        </label>
+        @if (pages().length > 1) {
+          <div class="lm-field">
+            <span>{{ 'logicMap.page' | nvbT }}</span>
+            <nvb-select
+              class="nvb-control__attribute-input"
+              [value]="page()"
+              (valueChange)="setPage($event)"
+              [attr.aria-label]="'logicMap.page' | nvbT"
+              testId="logic-map-page"
+            >
+              <option value="">{{ 'logicMap.page.all' | nvbT }}</option>
+              @for (item of pages(); track item.name) {
+                <option [value]="item.name">{{ item.label }}</option>
+              }
+            </nvb-select>
+          </div>
+        }
+      </section>
+
+      @if (graph().issues.length > 0) {
+        <section class="lm-section" data-testid="logic-map-issues">
+          <h3 class="lm-section__title">
+            {{ 'logicMap.issues' | nvbT }}
+            <span class="lm-count lm-count--issue">{{ graph().issues.length }}</span>
+          </h3>
+          <ul class="lm-issues" role="list">
+            @for (issue of graph().issues; track $index) {
+              <li>
+                <button type="button" class="lm-issue" [attr.data-severity]="issue.severity" (click)="focusIssue(issue)">
+                  <nvb-icon [name]="issue.severity === 'error' ? 'error' : 'warning'" class="lm-issue__icon" />
+                  <span>
+                    <span class="lm-issue__level">{{ issue.severity === 'error' ? ('logicMap.issue.error' | nvbT) : ('logicMap.issue.warning' | nvbT) }}</span>
+                    {{ issue.message }}
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <section class="lm-section lm-section--list">
+        <h3 class="lm-section__title">
+          @if (search().trim()) {
+            {{ 'logicMap.results' | nvbT }}
+          } @else {
+            {{ 'logicMap.withLogic' | nvbT }}
+          }
+          <span class="lm-count">{{ searchMatches().length }}</span>
+        </h3>
+        @if (searchMatches().length === 0) {
+          <p class="lm-muted">
+            @if (search().trim()) {
+              {{ 'logicMap.results.none' | nvbT }}
+            } @else {
+              {{ 'logicMap.withLogic.none' | nvbT }}
+            }
+          </p>
+        } @else {
+          <ul class="lm-list" role="list">
+            @for (node of searchMatches(); track node.id) {
+              <li>
+                <button
+                  type="button"
+                  class="lm-list__item"
+                  [class.lm-list__item--active]="state.selectedId() === node.id"
+                  (click)="select(node.id)"
+                  [attr.data-testid]="'logic-map-list-' + node.name"
+                >
+                  <span class="lm-list__label">{{ node.label }}</span>
+                  <span class="lm-list__meta">{{ node.kind === 'element' ? (node.context ? node.context + ' · ' : '') + node.name : ('logicMap.nodeKind.' + node.kind | nvbT) }}</span>
+                  @if (rulesOf(node.id).length > 0) {
+                    <span class="lm-count">{{ rulesOf(node.id).length }}</span>
+                  }
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+  </aside>
+
+  <!-- ── Canvas ────────────────────────────────────────────────────────── -->
+  <section
+    #canvas
+    class="lm-canvas"
+    [class.lm-canvas--panning]="false"
+    (wheel)="onWheel($event)"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerUp($event)"
+    [attr.aria-label]="'logicMap.canvas' | nvbT"
+    tabindex="0"
+    data-testid="logic-map-canvas"
+  >
+    @let view = viewport();
+    @let map = layout();
+    <div
+      class="lm-world"
+      [style.transform]="'translate(' + view.x + 'px, ' + view.y + 'px) scale(' + view.zoom + ')'"
+    >
+      <svg
+        class="lm-links"
+        [attr.width]="map.width + 200"
+        [attr.height]="map.height + 200"
+        [style.width.px]="map.width + 200"
+        [style.height.px]="map.height + 200"
+        aria-hidden="true"
+      >
+        <defs>
+          @for (kind of kinds; track kind) {
+            <marker
+              [attr.id]="'lm-arrow-' + kind"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M0 0 L10 5 L0 10 z" [style.fill]="'var(--nvb-logic-' + kind + ')'" />
+            </marker>
+          }
+        </defs>
+        @for (link of map.links; track link.id) {
+          @let dimmed = isLinkDimmed(link);
+          <g class="lm-link" [class.lm-link--dimmed]="dimmed" [class.lm-link--hot]="hoveredLink() === link">
+            <path
+              class="lm-link__line"
+              [attr.d]="link.path"
+              [style.stroke]="linkColor(link)"
+              [attr.stroke-dasharray]="kindDash[link.kinds[0]] || (link.backward ? '6 4' : null)"
+              [attr.marker-end]="'url(#lm-arrow-' + link.kinds[0] + ')'"
+            />
+            <path
+              class="lm-link__hit"
+              [attr.d]="link.path"
+              (mouseenter)="hoveredLink.set(link)"
+              (mouseleave)="hoveredLink.set(null)"
+              (click)="select(link.to)"
+            />
+          </g>
+        }
+      </svg>
+
+      @if (map.isolatedTop !== null) {
+        <div class="lm-isolated-heading" [style.top.px]="map.isolatedTop - 30">
+          {{ 'logicMap.isolated' | nvbT }}
+        </div>
+      }
+
+      @for (item of map.nodes; track item.node.id) {
+        @let node = item.node;
+        @let ruleCount = rulesOf(node.id).length;
+        @let nodeIssues = issuesOf(node.id);
+        <button
+          type="button"
+          class="lm-node"
+          [attr.data-kind]="node.kind"
+          [class.lm-node--selected]="state.selectedId() === node.id"
+          [class.lm-node--dimmed]="isDimmed(node.id)"
+          [class.lm-node--isolated]="item.isolated"
+          [style.left.px]="item.x"
+          [style.top.px]="item.y"
+          [style.width.px]="nodeWidth"
+          [style.height.px]="nodeHeight"
+          (click)="onNodeClick($event, node.id)"
+          (dblclick)="openInBuilder(node)"
+          (mouseenter)="hoveredNodeId.set(node.id)"
+          (mouseleave)="hoveredNodeId.set(null)"
+          [attr.aria-pressed]="state.selectedId() === node.id"
+          [attr.data-testid]="'logic-map-node-' + node.name"
+          [title]="(node.context ? node.context + ' › ' : '') + node.label"
+        >
+          <span class="lm-node__icon" aria-hidden="true">
+            @switch (node.kind) {
+              @case ('dataSource') { <nvb-icon name="database" /> }
+              @case ('variable') { <nvb-icon [svg]="icons.functions" /> }
+              @case ('rule') { <nvb-icon name="rule" /> }
+              @case ('trigger') { <nvb-icon name="bolt" /> }
+              @case ('missing') { <nvb-icon name="error" /> }
+              @default { <nvb-icon name="edit_note" /> }
+            }
+          </span>
+          <span class="lm-node__text">
+            @if (node.context) {
+              <span class="lm-node__context">{{ node.context }}</span>
+            }
+            <span class="lm-node__label">{{ node.label }}</span>
+            <span class="lm-node__meta">
+              {{ node.typeLabel }}@if (node.kind === 'element' && node.name !== node.label) {<span class="lm-node__name"> · {{ node.name }}</span>}
+            </span>
+          </span>
+          @if (nodeIssues.length > 0) {
+            <span class="lm-node__issue" [attr.data-severity]="nodeIssues[0].severity" [title]="nodeIssues[0].message">
+              <nvb-icon [name]="nodeIssues[0].severity === 'error' ? 'error' : 'warning'" />
+            </span>
+          } @else if (ruleCount > 0) {
+            <span class="lm-node__count" [title]="ruleCount + ' ' + ('logicMap.rulesOnField' | nvbT)">{{ ruleCount }}</span>
+          }
+        </button>
+      }
+    </div>
+
+    @if (map.nodes.length === 0) {
+      <div class="lm-empty lm-overlay" data-testid="logic-map-empty">
+        <nvb-icon [svg]="icons.account_tree" class="lm-empty__icon" />
+        @if (graph().rules.length === 0) {
+          <h3>{{ 'logicMap.empty.title' | nvbT }}</h3>
+          <p>
+            {{
+              'logicMap.empty.text' | nvbT
+            }}
+          </p>
+        } @else {
+          <h3>{{ 'logicMap.empty.filtered' | nvbT }}</h3>
+          <p>{{ 'logicMap.empty.filteredText' | nvbT }}</p>
+          <button type="button" class="nvb-button nvb-button--neutral nvb-button--sm" (click)="showAllKinds(); setPage('')">
+            {{ 'logicMap.empty.reset' | nvbT }}
+          </button>
+        }
+        @if (!showIsolated() && elementCount() > 0) {
+          <button type="button" class="nvb-button nvb-button--neutral nvb-button--sm" (click)="setShowIsolated(true)">
+            {{ 'logicMap.empty.showAll' | nvbT }}
+          </button>
+        }
+      </div>
+    }
+
+    @if (hoveredLink(); as link) {
+      <div
+        class="lm-tooltip lm-overlay"
+        role="tooltip"
+        [style.left.px]="link.midX * view.zoom + view.x"
+        [style.top.px]="link.midY * view.zoom + view.y"
+      >
+        <div class="lm-tooltip__route">{{ labelOf(link.from) }} → {{ labelOf(link.to) }}</div>
+        @for (rule of linkRules(link); track rule.id) {
+          <div class="lm-tooltip__rule">
+            <span class="lm-dot" [style.background]="'var(--nvb-logic-' + rule.kind + ')'"></span>
+            <span>{{ rule.summary }}</span>
+          </div>
+        }
+      </div>
+    }
+
+    <div class="lm-toolbar lm-overlay" role="toolbar" [attr.aria-label]="'logicMap.view' | nvbT">
+      <builder-icon-button icon="zoom_out" size="sm" [ghost]="true" [ariaLabel]="'logicMap.zoomOut' | nvbT" [title]="'logicMap.zoomOut' | nvbT" (clicked)="zoomBy(1 / 1.2)" testId="logic-map-zoom-out" />
+      <button type="button" class="lm-toolbar__zoom" (click)="resetZoom()" [title]="'logicMap.zoomReset' | nvbT" data-testid="logic-map-zoom-value">{{ zoomPercent() }}%</button>
+      <builder-icon-button icon="zoom_in" size="sm" [ghost]="true" [ariaLabel]="'logicMap.zoomIn' | nvbT" [title]="'logicMap.zoomIn' | nvbT" (clicked)="zoomBy(1.2)" testId="logic-map-zoom-in" />
+      <builder-icon-button icon="fit_screen" size="sm" [ghost]="true" [ariaLabel]="'logicMap.fit' | nvbT" [title]="'logicMap.fit' | nvbT" (clicked)="fitToScreen()" testId="logic-map-fit" />
+      <span class="lm-toolbar__divider" aria-hidden="true"></span>
+      <builder-icon-button icon="download" size="sm" [ghost]="true" [ariaLabel]="'logicMap.download' | nvbT" [title]="'logicMap.download' | nvbT" (clicked)="downloadSvg()" testId="logic-map-download" />
+    </div>
+
+    @if (map.nodes.length > 0) {
+      <div
+        class="lm-minimap lm-overlay"
+        [style.width.px]="minimapWidth"
+        [style.height.px]="minimapHeight"
+        (pointerdown)="onMinimapPointer($event)"
+        (pointermove)="onMinimapPointer($event)"
+        aria-hidden="true"
+      >
+        <svg [attr.width]="minimapWidth" [attr.height]="minimapHeight" [style.width.px]="minimapWidth" [style.height.px]="minimapHeight">
+          @let scale = minimapScale();
+          @for (item of map.nodes; track item.node.id) {
+            <rect
+              class="lm-minimap__node"
+              [class.lm-minimap__node--selected]="state.selectedId() === item.node.id"
+              [attr.x]="6 + item.x * scale"
+              [attr.y]="6 + item.y * scale"
+              [attr.width]="nodeWidth * scale"
+              [attr.height]="nodeHeight * scale"
+              rx="1"
+            />
+          }
+          @let frame = minimapViewport();
+          <rect class="lm-minimap__frame" [attr.x]="frame.x" [attr.y]="frame.y" [attr.width]="frame.width" [attr.height]="frame.height" rx="2" />
+        </svg>
+      </div>
+    }
+
+    @if (hiddenKinds().size > 0 && map.nodes.length > 0) {
+      <div class="lm-filter-note lm-overlay" role="status" data-testid="logic-map-filter-note">
+        <nvb-icon [svg]="icons.filter_list" />
+        {{ (hiddenKinds().size === 1 ? 'logicMap.hiddenOne' : 'logicMap.hiddenMany') | nvbT: { count: hiddenKinds().size } }}
+        <button type="button" (click)="showAllKinds()">{{ 'logicMap.kinds.all' | nvbT }}</button>
+      </div>
+    }
+
+    <p class="lm-hint lm-overlay">
+      {{ 'logicMap.hint' | nvbT }}
+    </p>
+  </section>
+
+  <!-- ── Detail ────────────────────────────────────────────────────────── -->
+  @if (selectedNode(); as node) {
+    <aside class="lm-detail" data-testid="logic-map-detail" [attr.aria-label]="node.label">
+      <header class="lm-detail__header">
+        <div class="lm-detail__heading">
+          <p class="lm-detail__eyebrow">
+            @if (node.context) {
+              {{ node.context }} ·
+            }
+            {{ node.typeLabel || ('logicMap.nodeKind.' + node.kind | nvbT) }}
+          </p>
+          <h3 class="lm-detail__title">{{ node.label }}</h3>
+          @if (node.kind === 'element') {
+            <p class="lm-detail__meta">
+              <code>{{ node.name }}</code>
+              @if (node.pageLabel) {
+                · {{ node.pageLabel }}
+              }
+            </p>
+          }
+        </div>
+        <builder-icon-button icon="close" size="sm" [ghost]="true" [ariaLabel]="'logicMap.close' | nvbT" [title]="'logicMap.closeEsc' | nvbT" (clicked)="select(null)" testId="logic-map-detail-close" />
+      </header>
+
+      <div class="lm-detail__body">
+        @if (node.kind === 'element') {
+          <button type="button" class="nvb-button nvb-button--neutral nvb-button--sm lm-detail__open" (click)="openInBuilder(node)" data-testid="logic-map-open-in-builder">
+            <nvb-icon name="edit" />
+            {{ 'logicMap.openInBuilder' | nvbT }}
+          </button>
+        }
+
+        @for (issue of issuesOf(node.id); track $index) {
+          <p class="lm-callout" [attr.data-severity]="issue.severity" role="note">
+            <nvb-icon [name]="issue.severity === 'error' ? 'error' : 'warning'" />
+            <span>{{ issue.message }}</span>
+          </p>
+        }
+
+        <section class="lm-detail__section">
+          <h4 class="lm-detail__section-title">{{ 'logicMap.behaviour' | nvbT }}</h4>
+          @if (rulesOf(node.id).length === 0) {
+            <p class="lm-muted">
+              @if (node.kind === 'missing') {
+                {{ 'logicMap.behaviour.missing' | nvbT }}
+              } @else {
+                {{ 'logicMap.behaviour.none' | nvbT }}
+              }
+            </p>
+          } @else {
+            <ol class="lm-rules" role="list">
+              @for (rule of rulesOf(node.id); track rule.id) {
+                <li class="lm-rule" [attr.data-testid]="'logic-map-rule-' + rule.property">
+                  <span class="lm-rule__kind">
+                    <svg width="18" height="6" style="width: 18px; height: 6px" aria-hidden="true"><line x1="1" y1="3" x2="17" y2="3" [style.stroke]="'var(--nvb-logic-' + rule.kind + ')'" stroke-width="2.5" stroke-linecap="round" [attr.stroke-dasharray]="kindDash[rule.kind] || null" /></svg>
+                    {{ 'logicMap.kind.' + rule.kind | nvbT }}
+                  </span>
+                  <p class="lm-rule__text">
+                    @for (segment of rule.segments; track $index) {
+                      @if (isRef(segment)) {
+                        <button type="button" class="lm-ref" (click)="select(segment.ref)">{{ segment.label }}</button>
+                      } @else {
+                        {{ segment.text }}
+                      }
+                    }
+                  </p>
+                  @if (rule.expression) {
+                    <code class="lm-rule__code">{{ rule.expression }}</code>
+                  }
+                </li>
+              }
+            </ol>
+          }
+        </section>
+
+        @if (trace(); as nodeTrace) {
+          <label class="lm-check lm-detail__direct">
+            <input type="checkbox" [checked]="directOnly()" (change)="directOnly.set($any($event.target).checked)" />
+            <span>{{ 'logicMap.directOnly' | nvbT }}</span>
+          </label>
+
+          <section class="lm-detail__section">
+            <h4 class="lm-detail__section-title">
+              {{ 'logicMap.dependsOn' | nvbT }}
+              <span class="lm-count">{{ nodeTrace.upstream.length }}</span>
+            </h4>
+            @if (nodeTrace.upstream.length === 0) {
+              <p class="lm-muted">{{ 'logicMap.dependsOn.none' | nvbT }}</p>
+            } @else {
+              <ul class="lm-trace" role="list">
+                @for (item of nodeTrace.upstream; track item.id) {
+                  <li>
+                    <button type="button" class="lm-trace__item" (click)="select(item.id)">
+                      <span class="lm-trace__label">{{ labelOf(item.id) }}</span>
+                      <span class="lm-trace__depth">{{ depthLabel(item.depth) }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          <section class="lm-detail__section">
+            <h4 class="lm-detail__section-title">
+              {{ 'logicMap.affects' | nvbT }}
+              <span class="lm-count">{{ nodeTrace.downstream.length }}</span>
+            </h4>
+            @if (nodeTrace.downstream.length === 0) {
+              <p class="lm-muted">{{ 'logicMap.affects.none' | nvbT }}</p>
+            } @else {
+              <ul class="lm-trace" role="list">
+                @for (item of nodeTrace.downstream; track item.id) {
+                  <li>
+                    <button type="button" class="lm-trace__item" (click)="select(item.id)">
+                      <span class="lm-trace__label">{{ labelOf(item.id) }}</span>
+                      <span class="lm-trace__depth">{{ depthLabel(item.depth) }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      </div>
+    </aside>
+  }
+</div>

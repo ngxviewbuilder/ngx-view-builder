@@ -1,0 +1,300 @@
+﻿:host {
+  display: inline-block;
+  width: 100%;
+  min-width: 0;
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  --nvb-select-trigger-border-width: var(--nvb-input-border-width, 1px);
+  --nvb-select-trigger-border-color: var(--nvb-input-border-color, var(--nvb-color-neutral-300));
+  --nvb-select-trigger-bg: var(--nvb-input-bg, var(--nvb-color-neutral-000));
+  --nvb-select-trigger-color: var(--nvb-input-text-color, var(--nvb-color-neutral-700));
+  --nvb-select-trigger-placeholder-color: var(
+    --nvb-input-placeholder-color,
+    var(--nvb-color-neutral-500)
+  );
+  --nvb-select-trigger-focus-border-color: var(
+    --nvb-input-focus-border-color,
+    var(--nvb-color-primary-500)
+  );
+  --nvb-select-trigger-focus-ring: var(
+    --nvb-focus-ring,
+    0 0 0 2px color-mix(in oklch, var(--nvb-color-primary-500) 28%, transparent)
+  );
+  --nvb-select-trigger-padding-inline-start: 10px;
+  --nvb-select-trigger-padding-inline-end: 30px;
+  --nvb-select-trigger-hover-bg: var(--nvb-select-trigger-bg);
+  --nvb-select-arrow-inset-inline-end: 10px;
+  --nvb-select-menu-bg: var(--nvb-color-neutral-000);
+  --nvb-select-menu-border: var(--nvb-color-neutral-300);
+  --nvb-select-menu-border-width: 1px;
+  --nvb-select-menu-radius: var(--nvb-input-radius, var(--nvb-radius-md));
+  --nvb-select-menu-padding: 4px;
+  --nvb-select-option-color: var(--nvb-color-neutral-700);
+  --nvb-select-option-hover-bg: var(--nvb-color-primary-050);
+  --nvb-select-option-hover-color: var(--nvb-color-primary-700);
+  --nvb-select-option-selected-bg: color-mix(
+    in oklch,
+    var(--nvb-color-primary-500) 14%,
+    var(--nvb-color-neutral-000)
+  );
+  --nvb-select-option-selected-color: var(--nvb-color-primary-700);
+  --nvb-select-menu-shadow: 0 12px 24px
+    color-mix(in oklab, var(--nvb-color-neutral-900) 10%, transparent);
+  --nvb-select-option-radius: var(--nvb-radius-sm);
+  --nvb-select-option-min-height: 30px;
+  --nvb-select-option-padding-block: 6px;
+  --nvb-select-option-padding-inline: 10px;
+}
+
+:host(.nvb-select--fit-content) {
+  width: fit-content;
+  max-width: 100%;
+}
+
+:host-context([data-theme='dark']),
+:host-context(.nvb-root.nvb-dark),
+:host-context(.nvb-root[data-theme='dark']),
+:host-context(.nvb-dark) {
+  --nvb-select-menu-bg: color-mix(in oklch, var(--nvb-color-neutral-900) 82%, var(--nvb-color-neutral-800));
+  --nvb-select-menu-border: color-mix(
+    in oklch,
+    var(--nvb-color-neutral-600) 70%,
+    var(--nvb-color-neutral-700)
+  );
+  --nvb-select-option-color: var(--nvb-color-neutral-100);
+  --nvb-select-option-hover-bg: color-mix(
+    in oklch,
+    var(--nvb-color-primary-400) 22%,
+    var(--nvb-color-neutral-900)
+  );
+  --nvb-select-option-hover-color: var(--nvb-color-neutral-000);
+  --nvb-select-option-selected-bg: color-mix(
+    in oklch,
+    var(--nvb-color-primary-500) 30%,
+    var(--nvb-color-neutral-900)
+  );
+  --nvb-select-option-selected-color: var(--nvb-color-neutral-000);
+  --nvb-select-menu-shadow: none;
+}
+
+.nvb-select__control {
+  position: relative;
+  width: 100%;
+}
+
+.nvb-select__control--open {
+  z-index: var(--nvb-floating-overlay-container-z-index, 2147482990);
+}
+
+:host(.nvb-select--fit-content) .nvb-select__control,
+:host(.nvb-select--fit-content) .nvb-select__trigger {
+  width: fit-content;
+  min-width: var(--nvb-select-fit-min-width, 84px);
+  max-width: 100%;
+}
+
+:host(.nvb-select--fit-content) .nvb-select__trigger {
+  padding-inline: 8px 24px;
+}
+
+.nvb-select__native {
+  position: absolute;
+  inset: 0;
+  width: 0;
+  height: 0;
+  min-height: 0;
+  opacity: 0;
+  pointer-events: none;
+  appearance: none;
+  border: 0;
+  padding: 0;
+}
+
+.nvb-select__trigger {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: var(--nvb-input-height, 40px);
+  border: var(--nvb-select-trigger-border-width) solid var(--nvb-select-trigger-border-color);
+  border-radius: var(--nvb-input-radius, var(--nvb-radius-sm));
+  background: var(--nvb-select-trigger-bg);
+  color: var(--nvb-select-trigger-color);
+  font: inherit;
+  line-height: 1.2;
+  padding: 0 var(--nvb-select-trigger-padding-inline-end) 0
+    var(--nvb-select-trigger-padding-inline-start);
+  text-align: left;
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+  transition:
+    border-color 0.14s ease,
+    box-shadow 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.nvb-select__trigger:hover:not(:disabled) {
+  background: var(--nvb-select-trigger-hover-bg);
+}
+
+.nvb-select__trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.nvb-select__trigger:focus-visible {
+  border-color: var(--nvb-select-trigger-focus-border-color);
+  box-shadow: var(--nvb-select-trigger-focus-ring);
+  outline: 0;
+}
+
+.nvb-select__value {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nvb-select__value--placeholder {
+  color: var(--nvb-select-trigger-placeholder-color);
+}
+
+.nvb-select__arrow {
+  position: absolute;
+  inset-inline-end: var(--nvb-select-arrow-inset-inline-end);
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--nvb-color-neutral-500);
+  font-size: 11px;
+  line-height: 1;
+  transition: transform 0.14s ease;
+}
+
+.nvb-select__control--open .nvb-select__arrow {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.nvb-select__menu {
+  position: fixed;
+  inset-inline: auto;
+  top: 0;
+  left: 0;
+  z-index: var(--nvb-floating-overlay-z-index, 2147483000);
+  width: auto;
+  min-width: 0;
+  max-height: min(280px, 45vh);
+  overflow: auto;
+  padding: var(--nvb-select-menu-padding);
+  border-radius: var(--nvb-select-menu-radius);
+  border: var(--nvb-select-menu-border-width) solid var(--nvb-select-menu-border);
+  background: var(--nvb-select-menu-bg);
+  box-shadow: var(--nvb-select-menu-shadow);
+  overflow: auto;
+  transform-origin: top left;
+}
+
+:host(.nvb-select--fit-content) .nvb-select__menu,
+.nvb-select__menu--top {
+  inset-inline: auto;
+}
+
+.nvb-select__menu--top {
+  transform: translateY(calc(-100% - 6px));
+  transform-origin: bottom left;
+}
+
+:host(.nvb-select--fit-content) .nvb-select__menu {
+  min-width: 0;
+  max-width: min(var(--nvb-select-fit-menu-max-width, 320px), calc(100vw - 16px));
+}
+
+.nvb-select__option {
+  width: 100%;
+  border: 0;
+  border-radius: var(--nvb-select-option-radius);
+  background: transparent;
+  color: var(--nvb-select-option-color);
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.25;
+  min-height: var(--nvb-select-option-min-height);
+  padding: var(--nvb-select-option-padding-block) var(--nvb-select-option-padding-inline);
+  cursor: pointer;
+}
+
+:host(.nvb-select--fit-content) .nvb-select__option {
+  white-space: nowrap;
+}
+
+.nvb-select__option:hover:not(:disabled),
+.nvb-select__option--active:not(:disabled) {
+  background: var(--nvb-select-option-hover-bg);
+  color: var(--nvb-select-option-hover-color);
+}
+
+.nvb-select__option--selected:not(:disabled) {
+  background: var(--nvb-select-option-selected-bg);
+  color: var(--nvb-select-option-selected-color);
+}
+
+.nvb-select__option:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.nvb-select__menu::-webkit-scrollbar {
+  width: 9px;
+}
+
+.nvb-select__menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.nvb-select__menu::-webkit-scrollbar-thumb {
+  background: color-mix(in oklch, var(--nvb-color-neutral-500) 36%, transparent);
+  border-radius: var(--nvb-radius-full);
+}
+
+.nvb-select__menu::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklch, var(--nvb-color-neutral-500) 54%, transparent);
+}
+
+/* ── Filter row ─────────────────────────────────────────────────── */
+.nvb-select__filter {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px;
+  border-bottom: 1px solid var(--nvb-color-neutral-200);
+  background: var(--nvb-color-neutral-000);
+}
+
+.nvb-select__filter-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-radius-sm);
+  font: inherit;
+  font-size: 12px;
+  color: var(--nvb-color-neutral-800);
+  background: var(--nvb-color-neutral-000);
+  outline: none;
+}
+
+.nvb-select__filter-input:focus {
+  border-color: var(--nvb-color-primary-500);
+}
+
+.nvb-select__empty {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--nvb-color-neutral-500);
+}

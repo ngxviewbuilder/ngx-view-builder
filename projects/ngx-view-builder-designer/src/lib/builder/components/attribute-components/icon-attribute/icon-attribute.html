@@ -1,0 +1,140 @@
+<div class="nvb-icon-attr__row">
+  <button
+    type="button"
+    class="nvb-icon-attr__preview"
+    [class.nvb-icon-attr__preview--empty]="!value()"
+    [attr.data-testid]="tid('toggle')"
+    [attr.aria-expanded]="open()"
+    [attr.aria-label]="'icon.choose' | uiT: 'Choose an icon'"
+    [title]="'icon.choose' | uiT: 'Choose an icon'"
+    (click)="toggle()"
+  >
+    @if (value()) {
+      <nvb-icon [name]="value()"></nvb-icon>
+    } @else {
+      <nvb-icon name="add"></nvb-icon>
+    }
+  </button>
+
+  @if (isSvg()) {
+    <button
+      type="button"
+      class="nvb-icon-attr__svg-chip"
+      [attr.data-testid]="tid('svg-chip')"
+      (click)="toggle()"
+    >
+      {{ 'icon.customSvg' | uiT: 'Custom SVG' }}
+    </button>
+  } @else {
+    <input
+      type="text"
+      class="nvb-control__attribute-input"
+      [attr.data-testid]="tid('attribute-input')"
+      [spellcheck]="false"
+      [value]="value()"
+      [placeholder]="'icon.namePlaceholder' | uiT: 'Icon name, e.g. delete'"
+      (input)="onNameInput($event)"
+    />
+  }
+
+  @if (value()) {
+    <button
+      type="button"
+      class="nvb-icon-attr__clear"
+      [attr.data-testid]="tid('clear')"
+      [attr.aria-label]="'icon.remove' | uiT: 'Remove icon'"
+      [title]="'icon.remove' | uiT: 'Remove icon'"
+      (click)="clear()"
+    >
+      <nvb-icon name="close"></nvb-icon>
+    </button>
+  }
+</div>
+
+@if (isUnknown()) {
+  <span class="nvb-icon-attr__warning" [attr.data-testid]="tid('unknown')">
+    {{ 'icon.unknown' | uiT: 'No icon has this name, so a question mark is shown. Pick one from the list.' }}
+  </span>
+}
+
+@if (open()) {
+  <div class="nvb-icon-attr__panel" [attr.data-testid]="tid('panel')">
+    <input
+      type="search"
+      class="nvb-control__attribute-input"
+      [attr.data-testid]="tid('search')"
+      [placeholder]="'icon.search' | uiT: 'Search icons'"
+      [value]="query()"
+      (input)="onQueryInput($event)"
+    />
+
+    @if (registered().length) {
+      <div class="nvb-icon-attr__group">{{ 'icon.fromHost' | uiT: 'This application' }} · {{ registered().length }}</div>
+      <div class="nvb-icon-attr__grid">
+        @for (name of registered(); track name) {
+          <button
+            type="button"
+            class="nvb-icon-attr__item"
+            [class.nvb-icon-attr__item--active]="name === value()"
+            [attr.data-testid]="tid('item-' + name)"
+            [title]="name"
+            [attr.aria-label]="name"
+            (click)="pick(name)"
+          >
+            <nvb-icon [name]="name"></nvb-icon>
+          </button>
+        }
+      </div>
+    }
+
+    <div class="nvb-icon-attr__group">{{ 'icon.builtIn' | uiT: 'Built in' }} · {{ builtIn().length }}</div>
+    @if (builtIn().length) {
+      <div class="nvb-icon-attr__grid">
+        @for (name of builtIn(); track name) {
+          <button
+            type="button"
+            class="nvb-icon-attr__item"
+            [class.nvb-icon-attr__item--active]="name === value()"
+            [attr.data-testid]="tid('item-' + name)"
+            [title]="name"
+            [attr.aria-label]="name"
+            (click)="pick(name)"
+          >
+            <nvb-icon [name]="name"></nvb-icon>
+          </button>
+        }
+      </div>
+    } @else {
+      <span class="nvb-icon-attr__empty">{{ 'icon.noMatch' | uiT: 'No icon matches the search.' }}</span>
+    }
+
+    <div class="nvb-icon-attr__group">{{ 'icon.customSvg' | uiT: 'Custom SVG' }}</div>
+    <textarea
+      class="nvb-control__attribute-input nvb-icon-attr__svg"
+      rows="4"
+      [attr.data-testid]="tid('svg-input')"
+      [spellcheck]="false"
+      [placeholder]="'icon.svgPlaceholder' | uiT: 'Paste <svg ...>...</svg>'"
+      [value]="svgDraft()"
+      (input)="onSvgInput($event)"
+    ></textarea>
+    <div class="nvb-icon-attr__svg-actions">
+      <span class="nvb-icon-attr__hint">
+        {{ 'icon.svgHint' | uiT: 'For an icon used once. One used often is better registered by the application under a name.' }}
+      </span>
+      <button
+        type="button"
+        class="nvb-icon-attr__apply"
+        [attr.data-testid]="tid('svg-apply')"
+        [disabled]="!canApplySvg()"
+        (click)="applySvg()"
+      >
+        {{ 'icon.useSvg' | uiT: 'Use SVG' }}
+      </button>
+    </div>
+  </div>
+}
+
+@if (property()?.error) {
+  <span class="nvb-error-message">{{ property()?.error }}</span>
+}

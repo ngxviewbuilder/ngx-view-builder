@@ -1,0 +1,54 @@
+.nvb-root,
+.nvb-root *,
+.nvb-root *::before,
+.nvb-root *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.nvb-root {
+  height: 100%;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-size-adjust: 100%;
+  font-family: sans-serif;
+}
+
+.nvb-root ul,
+.nvb-root ol {
+  list-style: none;
+}
+
+.nvb-root a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.nvb-root img,
+.nvb-root picture,
+.nvb-root video,
+.nvb-root canvas,
+.nvb-root svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.nvb-root input,
+.nvb-root button,
+.nvb-root textarea,
+.nvb-root select {
+  font: inherit;
+}
+
+.nvb-root button {
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.nvb-root table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}

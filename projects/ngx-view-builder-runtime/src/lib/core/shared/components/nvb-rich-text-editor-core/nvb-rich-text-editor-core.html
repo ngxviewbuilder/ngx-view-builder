@@ -1,0 +1,1128 @@
+<section
+  #rootRef
+  class="nvb-rich-text-editor"
+  [class.nvb-rich-text-editor--minimal-viewer]="minimalViewer() && readOnly()"
+  data-testid="rich-text-editor-root"
+>
+  @if (showToolbar() && hasAnyToolbarTool()) {
+    <div
+      #toolbarRef
+      class="nvb-rich-text-editor__toolbar"
+      role="toolbar"
+      [attr.aria-label]="'richText.toolbar' | uiT: 'Formatting'"
+    >
+      @if (hasAnyTool('undo', 'redo')) {
+        <div class="nvb-rich-text-editor__toolbar-group">
+          @if (isToolEnabled('undo')) {
+            <button [attr.data-testid]="tid('undo')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly() || !canUndo()"
+              title="{{ 'richText.undo' | uiT: 'Undo' }}"
+              (mousedown)="undo($event)"
+            >
+              <nvb-icon [svg]="undoIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('redo')) {
+            <button [attr.data-testid]="tid('redo')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly() || !canRedo()"
+              title="{{ 'richText.redo' | uiT: 'Redo' }}"
+              (mousedown)="redo($event)"
+            >
+              <nvb-icon [svg]="redoIconSvg"></nvb-icon>
+            </button>
+          }
+        </div>
+
+        <span class="nvb-rich-text-editor__toolbar-divider" aria-hidden="true"></span>
+      }
+
+      @if (hasAnyTool('heading', 'font', 'size')) {
+        <div
+          class="nvb-rich-text-editor__toolbar-group nvb-rich-text-editor__toolbar-group--selects"
+        >
+          @if (isToolEnabled('heading')) {
+            <nvb-select [testId]="tid('heading-select')"
+              class="nvb-rich-text-editor__select nvb-rich-text-editor__select--heading nvb-select--fit-content"
+              [value]="heading"
+              [disabled]="readOnly()"
+              (mousedown)="onToolbarControlMouseDown($event)"
+              (change)="onHeadingChange($event)"
+            >
+              @for (option of headingOptions; track option.value) {
+                <option [value]="option.value">{{ option.key | uiT: option.fallback }}</option>
+              }
+            </nvb-select>
+          }
+
+          @if (isToolEnabled('font')) {
+            <nvb-select [testId]="tid('font-select')"
+              class="nvb-rich-text-editor__select nvb-rich-text-editor__select--font nvb-select--fit-content"
+              [value]="font"
+              [disabled]="readOnly()"
+              (mousedown)="onToolbarControlMouseDown($event)"
+              (change)="onFontChange($event)"
+            >
+              @for (option of fontOptions; track option.value) {
+                <option [value]="option.value">{{ option.key | uiT: option.fallback }}</option>
+              }
+            </nvb-select>
+          }
+
+          @if (isToolEnabled('size')) {
+            <nvb-select [testId]="tid('size-select')"
+              class="nvb-rich-text-editor__select nvb-rich-text-editor__select--size nvb-select--fit-content"
+              [value]="size"
+              [disabled]="readOnly()"
+              (mousedown)="onToolbarControlMouseDown($event)"
+              (change)="onSizeChange($event)"
+            >
+              @for (option of sizeOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </nvb-select>
+          }
+        </div>
+
+        <span class="nvb-rich-text-editor__toolbar-divider" aria-hidden="true"></span>
+      }
+
+      @if (isToolEnabled('lineHeight')) {
+        <div class="nvb-rich-text-editor__toolbar-group">
+          <nvb-icon
+            class="nvb-rich-text-editor__select-icon"
+            [svg]="lineSpacingIconSvg"
+            [attr.title]="'richText.lineHeight' | uiT: 'Line spacing'"
+          ></nvb-icon>
+          <nvb-select [testId]="tid('line-height')"
+            class="nvb-rich-text-editor__select nvb-rich-text-editor__select--line-height nvb-select--fit-content"
+            [value]="lineHeight"
+            [disabled]="readOnly()"
+            [attr.aria-label]="'richText.lineHeight' | uiT: 'Line spacing'"
+            (mousedown)="onToolbarControlMouseDown($event)"
+            (change)="onLineHeightChange($event)"
+          >
+            @for (option of lineHeightOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </nvb-select>
+        </div>
+
+        <span class="nvb-rich-text-editor__toolbar-divider" aria-hidden="true"></span>
+      }
+
+      @if (hasAnyTool('inlineCode', 'subscript', 'superscript')) {
+        <div class="nvb-rich-text-editor__toolbar-group">
+          @if (isToolEnabled('inlineCode')) {
+            <button [attr.data-testid]="tid('inline-code')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="isInlineCode"
+              title="{{ 'richText.inlineCode' | uiT: 'Inline code' }}"
+              (mousedown)="toggleTag('code', $event)"
+            >
+              <nvb-icon [svg]="inlineCodeIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('subscript')) {
+            <button [attr.data-testid]="tid('subscript')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="isSubscript"
+              title="{{ 'richText.subscript' | uiT: 'Subscript' }}"
+              (mousedown)="toggleTag('sub', $event)"
+            >
+              <nvb-icon [svg]="subscriptIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('superscript')) {
+            <button [attr.data-testid]="tid('superscript')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="isSuperscript"
+              title="{{ 'richText.superscript' | uiT: 'Superscript' }}"
+              (mousedown)="toggleTag('sup', $event)"
+            >
+              <nvb-icon [svg]="superscriptIconSvg"></nvb-icon>
+            </button>
+          }
+        </div>
+
+        <span class="nvb-rich-text-editor__toolbar-divider" aria-hidden="true"></span>
+      }
+
+      @if (hasAnyTool('bold', 'italic', 'underline', 'strikeThrough')) {
+        <div class="nvb-rich-text-editor__toolbar-group">
+          @if (isToolEnabled('bold')) {
+            <button [attr.data-testid]="tid('bold')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="isBold"
+              title="{{ 'richText.bold' | uiT: 'Bold' }}"
+              (mousedown)="toggleInline('bold', $event)"
+            >
+              <nvb-icon [svg]="boldIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('italic')) {
+            <button [attr.data-testid]="tid('italic')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="isItalic"
+              title="{{ 'richText.italic' | uiT: 'Italic' }}"
+              (mousedown)="toggleInline('italic', $event)"
+            >
+              <nvb-icon [svg]="italicIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('underline')) {
+            <button [attr.data-testid]="tid('underline')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="isUnderline"
+              title="{{ 'richText.underline' | uiT: 'Underline' }}"
+              (mousedown)="toggleInline('underline', $event)"
+            >
+              <nvb-icon [svg]="underlineIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('strikeThrough')) {
+            <button [attr.data-testid]="tid('strike-through')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="isStrike"
+              title="{{ 'richText.strikeThrough' | uiT: 'Strikethrough' }}"
+              (mousedown)="toggleInline('strikeThrough', $event)"
+            >
+              <nvb-icon [svg]="strikeIconSvg"></nvb-icon>
+            </button>
+          }
+        </div>
+
+        <span class="nvb-rich-text-editor__toolbar-divider" aria-hidden="true"></span>
+      }
+
+      @if (hasAnyTool('orderedList', 'unorderedList')) {
+        <div class="nvb-rich-text-editor__toolbar-group">
+          @if (isToolEnabled('orderedList')) {
+            <button [attr.data-testid]="tid('ordered-list')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              title="{{ 'richText.orderedList' | uiT: 'Ordered list' }}"
+              (mousedown)="insertOrderedList($event)"
+            >
+              <nvb-icon name="lists"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('unorderedList')) {
+            <button [attr.data-testid]="tid('unordered-list')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              title="{{ 'richText.unorderedList' | uiT: 'Unordered list' }}"
+              (mousedown)="insertUnorderedList($event)"
+            >
+              <nvb-icon name="format_list_bulleted"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('taskList')) {
+            <button [attr.data-testid]="tid('task-list')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="isTaskList"
+              title="{{ 'richText.taskList' | uiT: 'Task list' }}"
+              (mousedown)="toggleTaskList($event)"
+            >
+              <nvb-icon [svg]="taskListIconSvg"></nvb-icon>
+            </button>
+          }
+        </div>
+      }
+
+      @if (hasAnyTool('outdent', 'indent')) {
+        <div class="nvb-rich-text-editor__toolbar-group">
+          @if (isToolEnabled('outdent')) {
+            <button [attr.data-testid]="tid('outdent')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              title="{{ 'richText.outdent' | uiT: 'Decrease indent' }}"
+              (mousedown)="outdent($event)"
+            >
+              <nvb-icon [svg]="outdentIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('indent')) {
+            <button [attr.data-testid]="tid('indent')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              title="{{ 'richText.indent' | uiT: 'Increase indent' }}"
+              (mousedown)="indent($event)"
+            >
+              <nvb-icon [svg]="indentIconSvg"></nvb-icon>
+            </button>
+          }
+        </div>
+      }
+
+      @if (hasAnyTool('blockquote', 'horizontalRule', 'textColor')) {
+        <div class="nvb-rich-text-editor__toolbar-group">
+          @if (isToolEnabled('blockquote')) {
+            <button [attr.data-testid]="tid('blockquote')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="isBlockquote"
+              title="{{ 'richText.blockquote' | uiT: 'Quote' }}"
+              (mousedown)="toggleBlockquote($event)"
+            >
+              <nvb-icon [svg]="blockquoteIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('horizontalRule')) {
+            <button [attr.data-testid]="tid('horizontal-rule')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              title="{{ 'richText.horizontalRule' | uiT: 'Horizontal rule' }}"
+              (mousedown)="insertHorizontalRule($event)"
+            >
+              <nvb-icon [svg]="horizontalRuleIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('textColor')) {
+            <label
+              class="nvb-rich-text-editor__color"
+              title="{{ 'richText.textColor' | uiT: 'Text color' }}"
+              (mousedown)="onToolbarControlMouseDown($event)"
+            >
+              <nvb-icon [svg]="textColorIconSvg"></nvb-icon>
+              <input [attr.data-testid]="tid('color-input')"
+                type="color"
+                [value]="textColor"
+                [disabled]="readOnly()"
+                (input)="onTextColorChange($event)"
+              />
+            </label>
+          }
+
+          @if (isToolEnabled('highlight')) {
+            <button [attr.data-testid]="tid('highlight')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="isHighlighted"
+              title="{{ 'richText.highlight' | uiT: 'Highlight' }}"
+              (mousedown)="onToolbarControlMouseDown($event)"
+              (click)="openHighlightPopup($event)"
+            >
+              <nvb-icon [svg]="highlightIconSvg"></nvb-icon>
+              <span
+                class="nvb-rich-text-editor__button-swatch"
+                [style.background]="highlightColor"
+              ></span>
+            </button>
+          }
+        </div>
+
+        <span class="nvb-rich-text-editor__toolbar-divider" aria-hidden="true"></span>
+      }
+
+      @if (hasAnyTool('alignLeft', 'alignCenter', 'alignRight', 'alignJustify')) {
+        <div class="nvb-rich-text-editor__toolbar-group">
+          @if (isToolEnabled('alignLeft')) {
+            <button [attr.data-testid]="tid('align-left')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="align === 'left'"
+              title="{{ 'richText.alignLeft' | uiT: 'Align left' }}"
+              (mousedown)="setAlignment('left', $event)"
+            >
+              <nvb-icon [svg]="alignLeftIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('alignCenter')) {
+            <button [attr.data-testid]="tid('align-center')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="align === 'center'"
+              title="{{ 'richText.alignCenter' | uiT: 'Align center' }}"
+              (mousedown)="setAlignment('center', $event)"
+            >
+              <nvb-icon [svg]="alignCenterIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('alignRight')) {
+            <button [attr.data-testid]="tid('align-right')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="align === 'right'"
+              title="{{ 'richText.alignRight' | uiT: 'Align right' }}"
+              (mousedown)="setAlignment('right', $event)"
+            >
+              <nvb-icon [svg]="alignRightIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('alignJustify')) {
+            <button [attr.data-testid]="tid('align-justify')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="align === 'justify'"
+              title="{{ 'richText.alignJustify' | uiT: 'Justify' }}"
+              (mousedown)="setAlignment('justify', $event)"
+            >
+              <nvb-icon [svg]="alignJustifyIconSvg"></nvb-icon>
+            </button>
+          }
+        </div>
+
+        <span class="nvb-rich-text-editor__toolbar-divider" aria-hidden="true"></span>
+      }
+
+      @if (hasAnyTool('link', 'image', 'unlink', 'clearFormatting')) {
+        <div class="nvb-rich-text-editor__toolbar-group">
+          @if (isToolEnabled('link')) {
+            <button [attr.data-testid]="tid('link')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              title="{{ 'richText.link' | uiT: 'Link' }}"
+              (mousedown)="onToolbarControlMouseDown($event)"
+              (click)="openLinkPopup($event)"
+            >
+              <nvb-icon [svg]="linkIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('image')) {
+            <button [attr.data-testid]="tid('image')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              title="{{ 'richText.image' | uiT: 'Image' }}"
+              (mousedown)="onToolbarControlMouseDown($event)"
+              (click)="openMediaPopup('image', $event)"
+            >
+              <nvb-icon [svg]="imageIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('video')) {
+            <button [attr.data-testid]="tid('video')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              title="{{ 'richText.video' | uiT: 'Video' }}"
+              (mousedown)="onToolbarControlMouseDown($event)"
+              (click)="openMediaPopup('video', $event)"
+            >
+              <nvb-icon [svg]="videoIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('embed')) {
+            <button [attr.data-testid]="tid('embed')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              title="{{ 'richText.embed' | uiT: 'Embed' }}"
+              (mousedown)="onToolbarControlMouseDown($event)"
+              (click)="openMediaPopup('embed', $event)"
+            >
+              <nvb-icon [svg]="embedIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('table')) {
+            <button
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="showTablePicker || !!activeTableCell"
+              title="{{ 'richText.table' | uiT: 'Table' }}"
+              (mousedown)="onToolbarControlMouseDown($event)"
+              (click)="openTablePicker($event)"
+              data-testid="rich-text-table-button"
+            >
+              <nvb-icon [svg]="tableIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('specialCharacter')) {
+            <button [attr.data-testid]="tid('special-character')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              title="{{ 'richText.specialCharacter' | uiT: 'Special character' }}"
+              (mousedown)="onToolbarControlMouseDown($event)"
+              (click)="openSpecialCharacterPopup($event)"
+            >
+              <nvb-icon [svg]="specialCharacterIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('findReplace')) {
+            <button [attr.data-testid]="tid('find-replace')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="showFindPopup"
+              title="{{ 'richText.findReplace' | uiT: 'Find and replace' }}"
+              (mousedown)="onToolbarControlMouseDown($event)"
+              (click)="openFindPopup($event)"
+            >
+              <nvb-icon [svg]="findReplaceIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('sourceCode')) {
+            <button
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              [class.nvb-rich-text-editor__button--active]="isSourceMode"
+              title="{{ 'richText.sourceCode' | uiT: 'Source code' }}"
+              (mousedown)="toggleSourceMode($event)"
+              data-testid="rich-text-source-button"
+            >
+              <nvb-icon [svg]="sourceCodeIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('unlink')) {
+            <button [attr.data-testid]="tid('unlink')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              title="{{ 'richText.unlink' | uiT: 'Remove link' }}"
+              (mousedown)="unlinkSelection($event)"
+            >
+              <nvb-icon [svg]="unlinkIconSvg"></nvb-icon>
+            </button>
+          }
+
+          @if (isToolEnabled('clearFormatting')) {
+            <button [attr.data-testid]="tid('clear-formatting')"
+              type="button"
+              class="nvb-rich-text-editor__button"
+              [disabled]="readOnly()"
+              title="{{ 'richText.clearFormatting' | uiT: 'Clear formatting' }}"
+              (mousedown)="clearFormatting($event)"
+            >
+              <nvb-icon name="ink_eraser"></nvb-icon>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <div [attr.data-testid]="tid('edit')"
+    #editableRef
+    class="nvb-rich-text-editor__editable"
+    [class.nvb-rich-text-editor__editable--hidden]="isSourceMode"
+    contenteditable="true"
+    dir="ltr"
+    role="textbox"
+    aria-multiline="true"
+    [attr.aria-label]="'richText.edit' | uiT: 'Edit'"
+    [attr.data-placeholder]="placeholder()"
+    (input)="onEditorInput()"
+    (click)="onEditorClick($event)"
+    (paste)="onEditorPaste($event)"
+    (blur)="onEditorBlur()"
+    (focus)="onEditorFocus()"
+    (keyup)="onEditorCursorChange()"
+    (mouseup)="onEditorCursorChange()"
+    (scroll)="onEditorScroll()"
+    (keydown)="onEditorKeyDown($event)"
+    (dragstart)="onEditorDragStart($event)"
+    (dragover)="onEditorDragOver($event)"
+    (drop)="onEditorDrop($event)"
+    (dragend)="onEditorDragEnd()"
+  ></div>
+
+  @if (isSourceMode) {
+    <textarea
+      #sourceTextareaRef
+      class="nvb-rich-text-editor__source"
+      spellcheck="false"
+      [value]="sourceDraft"
+      [attr.aria-label]="'richText.sourceCode' | uiT: 'Source code'"
+      (input)="onSourceInput($event)"
+      data-testid="rich-text-source-editor"
+    ></textarea>
+  }
+
+  @if (activeTableCell && !readOnly() && !isSourceMode) {
+    <div
+      class="nvb-rich-text-editor__table-overlay"
+      [style.top.px]="tableOverlayTop"
+      [style.left.px]="tableOverlayLeft"
+      (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+      data-testid="rich-text-table-toolbar"
+    >
+      <div class="nvb-rich-text-editor__table-toolbar">
+        <button [attr.data-testid]="tid('table-row-above')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          title="{{ 'richText.tableRowAbove' | uiT: 'Insert row above' }}"
+          (mousedown)="addTableRow('above', $event)"
+        >
+          <nvb-icon [svg]="tableRowAboveIconSvg"></nvb-icon>
+        </button>
+        <button [attr.data-testid]="tid('table-row-below')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          title="{{ 'richText.tableRowBelow' | uiT: 'Insert row below' }}"
+          (mousedown)="addTableRow('below', $event)"
+        >
+          <nvb-icon [svg]="tableRowBelowIconSvg"></nvb-icon>
+        </button>
+        <button [attr.data-testid]="tid('table-delete-row')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          title="{{ 'richText.tableDeleteRow' | uiT: 'Delete row' }}"
+          (mousedown)="removeTableRow($event)"
+        >
+          <nvb-icon [svg]="tableDeleteRowIconSvg"></nvb-icon>
+        </button>
+
+        <span class="nvb-rich-text-editor__toolbar-divider" aria-hidden="true"></span>
+
+        <button [attr.data-testid]="tid('table-column-left')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          title="{{ 'richText.tableColumnLeft' | uiT: 'Insert column left' }}"
+          (mousedown)="addTableColumn('left', $event)"
+        >
+          <nvb-icon [svg]="tableColumnLeftIconSvg"></nvb-icon>
+        </button>
+        <button [attr.data-testid]="tid('table-column-right')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          title="{{ 'richText.tableColumnRight' | uiT: 'Insert column right' }}"
+          (mousedown)="addTableColumn('right', $event)"
+        >
+          <nvb-icon [svg]="tableColumnRightIconSvg"></nvb-icon>
+        </button>
+        <button [attr.data-testid]="tid('table-delete-column')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          title="{{ 'richText.tableDeleteColumn' | uiT: 'Delete column' }}"
+          (mousedown)="removeTableColumn($event)"
+        >
+          <nvb-icon [svg]="tableDeleteColumnIconSvg"></nvb-icon>
+        </button>
+
+        <span class="nvb-rich-text-editor__toolbar-divider" aria-hidden="true"></span>
+
+        <button [attr.data-testid]="tid('table-merge-right')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          [disabled]="!canMergeRight"
+          title="{{ 'richText.tableMergeRight' | uiT: 'Merge cell right' }}"
+          (mousedown)="mergeCells('right', $event)"
+        >
+          <nvb-icon [svg]="tableMergeCellsIconSvg"></nvb-icon>
+        </button>
+        <button [attr.data-testid]="tid('table-merge-down')"
+          type="button"
+          class="nvb-rich-text-editor__button nvb-rich-text-editor__button--rotated"
+          [disabled]="!canMergeDown"
+          title="{{ 'richText.tableMergeDown' | uiT: 'Merge cell down' }}"
+          (mousedown)="mergeCells('down', $event)"
+        >
+          <nvb-icon [svg]="tableMergeCellsIconSvg"></nvb-icon>
+        </button>
+        <button [attr.data-testid]="tid('table-split-horizontally')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          [disabled]="!canSplitHorizontally"
+          title="{{ 'richText.tableSplitHorizontally' | uiT: 'Split cell horizontally' }}"
+          (mousedown)="splitCell('horizontal', $event)"
+        >
+          <nvb-icon [svg]="tableSplitCellIconSvg"></nvb-icon>
+        </button>
+        <button [attr.data-testid]="tid('table-split-vertically')"
+          type="button"
+          class="nvb-rich-text-editor__button nvb-rich-text-editor__button--rotated"
+          [disabled]="!canSplitVertically"
+          title="{{ 'richText.tableSplitVertically' | uiT: 'Split cell vertically' }}"
+          (mousedown)="splitCell('vertical', $event)"
+        >
+          <nvb-icon [svg]="tableSplitCellIconSvg"></nvb-icon>
+        </button>
+
+        <span class="nvb-rich-text-editor__toolbar-divider" aria-hidden="true"></span>
+
+        <button [attr.data-testid]="tid('table-header-row')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          [class.nvb-rich-text-editor__button--active]="hasTableHeaderRow"
+          title="{{ 'richText.tableHeaderRow' | uiT: 'Header row' }}"
+          (mousedown)="toggleHeaderRow($event)"
+        >
+          <nvb-icon [svg]="tableHeaderRowIconSvg"></nvb-icon>
+        </button>
+        <button [attr.data-testid]="tid('table-header-column')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          [class.nvb-rich-text-editor__button--active]="hasTableHeaderColumn"
+          title="{{ 'richText.tableHeaderColumn' | uiT: 'Header column' }}"
+          (mousedown)="toggleHeaderColumn($event)"
+        >
+          <nvb-icon [svg]="tableHeaderColumnIconSvg"></nvb-icon>
+        </button>
+
+        <span class="nvb-rich-text-editor__toolbar-divider" aria-hidden="true"></span>
+
+        <button [attr.data-testid]="tid('table-cell-background')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          [class.nvb-rich-text-editor__button--active]="showTableCellColorPopup"
+          title="{{ 'richText.tableCellBackground' | uiT: 'Cell background' }}"
+          (mousedown)="openTableCellColorPopup($event)"
+        >
+          <nvb-icon [svg]="tableCellBackgroundIconSvg"></nvb-icon>
+        </button>
+        <button [attr.data-testid]="tid('table-border-all')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          [class.nvb-rich-text-editor__button--active]="tableBorder === 'all'"
+          title="{{ 'richText.tableBorderAll' | uiT: 'All borders' }}"
+          (mousedown)="setTableBorderStyle('all', $event)"
+        >
+          <nvb-icon [svg]="tableIconSvg"></nvb-icon>
+        </button>
+        <button [attr.data-testid]="tid('table-border-none')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          [class.nvb-rich-text-editor__button--active]="tableBorder === 'none'"
+          title="{{ 'richText.tableBorderNone' | uiT: 'No borders' }}"
+          (mousedown)="setTableBorderStyle('none', $event)"
+        >
+          <nvb-icon name="check_box_outline_blank"></nvb-icon>
+        </button>
+        <button [attr.data-testid]="tid('table-delete')"
+          type="button"
+          class="nvb-rich-text-editor__button nvb-rich-text-editor__button--danger"
+          title="{{ 'richText.tableDelete' | uiT: 'Delete table' }}"
+          (mousedown)="removeTable($event)"
+        >
+          <nvb-icon [svg]="tableDeleteIconSvg"></nvb-icon>
+        </button>
+      </div>
+
+      @if (showTableCellColorPopup) {
+        <div class="nvb-rich-text-editor__swatches nvb-rich-text-editor__swatches--table">
+          @for (swatch of tableCellBackgroundSwatches; track swatch; let tidIndex1 = $index) {
+            <button [attr.data-testid]="tid('swatch', tidIndex1)"
+              type="button"
+              class="nvb-rich-text-editor__swatch"
+              [class.nvb-rich-text-editor__swatch--clear]="swatch === 'transparent'"
+              [style.background]="swatch"
+              [title]="swatch"
+              (mousedown)="applyTableCellColor(swatch, $event)"
+            ></button>
+          }
+        </div>
+      }
+    </div>
+
+    @for (handle of tableColumnHandles; track handle.index) {
+      <div
+        class="nvb-rich-text-editor__column-handle"
+        [style.left.px]="handle.left"
+        [style.top.px]="handle.top"
+        [style.height.px]="handle.height"
+        (mousedown)="startTableColumnResize(handle.index, $event)"
+      ></div>
+    }
+  }
+
+  @if (showHighlightPopup) {
+    <div
+      class="nvb-rich-text-editor__popup"
+      [style.top.px]="popupTop"
+      [style.left.px]="popupLeft"
+      (mousedown)="$event.stopPropagation()"
+    >
+      <div class="nvb-rich-text-editor__swatches">
+        @for (swatch of highlightSwatches; track swatch; let tidIndex2 = $index) {
+          <button [attr.data-testid]="tid('swatch', tidIndex2)"
+            type="button"
+            class="nvb-rich-text-editor__swatch"
+            [style.background]="swatch"
+            [title]="swatch"
+            (mousedown)="applyHighlight(swatch, $event)"
+          ></button>
+        }
+      </div>
+      <div class="nvb-rich-text-editor__popup-row">
+        <label class="nvb-rich-text-editor__popup-color">
+          <input [attr.data-testid]="tid('color-input-2')" type="color" [value]="highlightColor" (input)="onHighlightColorInput($event)" />
+          <span>{{ 'richText.customColor' | uiT: 'Custom' }}</span>
+        </label>
+        <button [attr.data-testid]="tid('highlight-none')"
+          type="button"
+          class="nvb-rich-text-editor__link-button"
+          (mousedown)="clearHighlight($event)"
+        >
+          {{ 'richText.removeHighlight' | uiT: 'None' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (showTablePicker) {
+    <div
+      class="nvb-rich-text-editor__popup"
+      [style.top.px]="popupTop"
+      [style.left.px]="popupLeft"
+      (mousedown)="$event.stopPropagation()"
+      data-testid="rich-text-table-picker"
+    >
+      <div class="nvb-rich-text-editor__table-grid" (mouseleave)="onTablePickerLeave()">
+        @for (row of tablePickerRowRange; track row; let tidIndex3 = $index) {
+          <div class="nvb-rich-text-editor__table-grid-row">
+            @for (column of tablePickerColumnRange; track column; let tidIndex4 = $index) {
+              <button [attr.data-testid]="tid('table-grid-cell', tidIndex3, tidIndex4)"
+                type="button"
+                class="nvb-rich-text-editor__table-grid-cell"
+                [class.nvb-rich-text-editor__table-grid-cell--active]="
+                  row < tablePickerRows && column < tablePickerColumns
+                "
+                (mouseenter)="onTablePickerHover(row, column)"
+                (mousedown)="confirmTablePicker(row, column, $event)"
+              ></button>
+            }
+          </div>
+        }
+      </div>
+      <div class="nvb-rich-text-editor__popup-row">
+        <span class="nvb-rich-text-editor__popup-hint">
+          {{ tablePickerRows || 0 }} &times; {{ tablePickerColumns || 0 }}
+        </span>
+        <button [attr.data-testid]="tid('table-picker-header')"
+          type="button"
+          class="nvb-rich-text-editor__link-button"
+          [class.nvb-rich-text-editor__link-button--primary]="tablePickerWithHeader"
+          (mousedown)="toggleTablePickerHeader($event)"
+        >
+          {{ 'richText.tableHeaderRow' | uiT: 'Header row' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (showSpecialCharacterPopup) {
+    <div
+      class="nvb-rich-text-editor__popup nvb-rich-text-editor__popup--characters"
+      [style.top.px]="popupTop"
+      [style.left.px]="popupLeft"
+      (mousedown)="$event.stopPropagation()"
+    >
+      @for (character of specialCharacters; track character; let tidIndex5 = $index) {
+        <button [attr.data-testid]="tid('character', tidIndex5)"
+          type="button"
+          class="nvb-rich-text-editor__character"
+          (mousedown)="insertSpecialCharacter(character, $event)"
+        >
+          {{ character }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (showMediaPopup) {
+    <div
+      class="nvb-rich-text-editor__popup nvb-rich-text-editor__popup--media"
+      [style.top.px]="popupTop"
+      [style.left.px]="popupLeft"
+      (mousedown)="$event.stopPropagation()"
+      data-testid="rich-text-media-popup"
+    >
+      @if (mediaKind === 'image') {
+        <div class="nvb-rich-text-editor__popup-row">
+          <button [attr.data-testid]="tid('upload')"
+            type="button"
+            class="nvb-rich-text-editor__link-button"
+            [class.nvb-rich-text-editor__link-button--primary]="mediaSource === 'upload'"
+            (mousedown)="setMediaSource('upload', $event)"
+          >
+            {{ 'richText.mediaUpload' | uiT: 'Upload' }}
+          </button>
+          <button [attr.data-testid]="tid('url')"
+            type="button"
+            class="nvb-rich-text-editor__link-button"
+            [class.nvb-rich-text-editor__link-button--primary]="mediaSource === 'url'"
+            (mousedown)="setMediaSource('url', $event)"
+          >
+            {{ 'richText.mediaUrl' | uiT: 'By URL' }}
+          </button>
+        </div>
+      }
+
+      <input [attr.data-testid]="tid('media-url')"
+        #mediaUrlInputRef
+        type="url"
+        class="nvb-rich-text-editor__link-input"
+        [value]="mediaUrl"
+        [placeholder]="
+          mediaKind === 'image'
+            ? ('richText.imagePrompt' | uiT: 'Enter image URL or data:image base64')
+            : mediaKind === 'video'
+              ? ('richText.videoPrompt' | uiT: 'Enter video or YouTube URL')
+              : ('richText.embedPrompt' | uiT: 'Enter page URL to embed')
+        "
+        (input)="onMediaUrlInput($event)"
+        (keydown.enter)="applyMediaFromPopup($event)"
+        (keydown.escape)="closeMediaPopup()"
+      />
+
+      @if (mediaKind === 'image') {
+        <input [attr.data-testid]="tid('media-alt')"
+          type="text"
+          class="nvb-rich-text-editor__link-input"
+          [value]="mediaAlt"
+          [placeholder]="'richText.imageAlt' | uiT: 'Alternative text'"
+          (input)="onMediaAltInput($event)"
+        />
+      }
+
+      <div class="nvb-rich-text-editor__popup-row">
+        <button [attr.data-testid]="tid('media-apply')"
+          type="button"
+          class="nvb-rich-text-editor__link-button nvb-rich-text-editor__link-button--primary"
+          (mousedown)="applyMediaFromPopup($event)"
+        >
+          {{ 'richText.apply' | uiT: 'Apply' }}
+        </button>
+        <button [attr.data-testid]="tid('media-cancel')"
+          type="button"
+          class="nvb-rich-text-editor__link-button"
+          (mousedown)="closeMediaPopup($event)"
+        >
+          {{ 'richText.cancel' | uiT: 'Cancel' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (showFindPopup) {
+    <div
+      class="nvb-rich-text-editor__popup nvb-rich-text-editor__popup--find"
+      [style.top.px]="popupTop"
+      [style.left.px]="popupLeft"
+      (mousedown)="$event.stopPropagation()"
+      data-testid="rich-text-find-popup"
+    >
+      <input [attr.data-testid]="tid('find-input')"
+        #findInputRef
+        type="text"
+        class="nvb-rich-text-editor__link-input"
+        [value]="findQuery"
+        [placeholder]="'richText.find' | uiT: 'Find'"
+        (input)="onFindQueryInput($event)"
+        (keydown.enter)="findNext($event)"
+        (keydown.escape)="closeFindPopup()"
+      />
+      <input [attr.data-testid]="tid('replace-input')"
+        type="text"
+        class="nvb-rich-text-editor__link-input"
+        [value]="replaceValue"
+        [placeholder]="'richText.replaceWith' | uiT: 'Replace with'"
+        (input)="onReplaceValueInput($event)"
+      />
+      <div class="nvb-rich-text-editor__popup-row">
+        <button [attr.data-testid]="tid('find-match-case')"
+          type="button"
+          class="nvb-rich-text-editor__link-button"
+          [class.nvb-rich-text-editor__link-button--primary]="findMatchCase"
+          (mousedown)="toggleFindMatchCase($event)"
+        >
+          {{ 'richText.matchCase' | uiT: 'Aa' }}
+        </button>
+        <button [attr.data-testid]="tid('find-previous')"
+          type="button"
+          class="nvb-rich-text-editor__link-button"
+          (mousedown)="findPrevious($event)"
+        >
+          {{ 'richText.findPrevious' | uiT: 'Previous' }}
+        </button>
+        <button [attr.data-testid]="tid('find-next')"
+          type="button"
+          class="nvb-rich-text-editor__link-button"
+          (mousedown)="findNext($event)"
+        >
+          {{ 'richText.findNext' | uiT: 'Next' }}
+        </button>
+      </div>
+      <div class="nvb-rich-text-editor__popup-row">
+        <span class="nvb-rich-text-editor__popup-hint">{{ findStatus }}</span>
+        <button [attr.data-testid]="tid('replace-current')"
+          type="button"
+          class="nvb-rich-text-editor__link-button"
+          (mousedown)="replaceCurrent($event)"
+        >
+          {{ 'richText.replace' | uiT: 'Replace' }}
+        </button>
+        <button [attr.data-testid]="tid('replace-all')"
+          type="button"
+          class="nvb-rich-text-editor__link-button nvb-rich-text-editor__link-button--primary"
+          (mousedown)="replaceAll($event)"
+        >
+          {{ 'richText.replaceAll' | uiT: 'Replace all' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (selectedMediaNode && !readOnly()) {
+    <div
+      class="nvb-rich-text-editor__media-overlay"
+      [style.top.px]="mediaOverlayTop - 36"
+      [style.left.px]="mediaOverlayLeft"
+      [style.width.px]="mediaOverlayWidth"
+    >
+      <div class="nvb-rich-text-editor__media-toolbar">
+        <button [attr.data-testid]="tid('align-left-2')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          title="{{ 'richText.alignLeft' | uiT: 'Align left' }}"
+          (mousedown)="setSelectedMediaAlignment('left', $event)"
+        >
+          <nvb-icon [svg]="alignLeftIconSvg"></nvb-icon>
+        </button>
+        <button [attr.data-testid]="tid('align-center-2')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          title="{{ 'richText.alignCenter' | uiT: 'Align center' }}"
+          (mousedown)="setSelectedMediaAlignment('center', $event)"
+        >
+          <nvb-icon [svg]="alignCenterIconSvg"></nvb-icon>
+        </button>
+        <button [attr.data-testid]="tid('align-right-2')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          title="{{ 'richText.alignRight' | uiT: 'Align right' }}"
+          (mousedown)="setSelectedMediaAlignment('right', $event)"
+        >
+          <nvb-icon [svg]="alignRightIconSvg"></nvb-icon>
+        </button>
+        <button [attr.data-testid]="tid('align-justify-2')"
+          type="button"
+          class="nvb-rich-text-editor__button"
+          title="{{ 'richText.alignJustify' | uiT: 'Justify' }}"
+          (mousedown)="setSelectedMediaAlignment('justify', $event)"
+        >
+          <nvb-icon [svg]="alignJustifyIconSvg"></nvb-icon>
+        </button>
+      </div>
+    </div>
+
+    <button [attr.data-testid]="tid('media-resize-handle')"
+      type="button"
+      class="nvb-rich-text-editor__media-resize-handle"
+      [style.left.px]="mediaResizeHandleLeft"
+      [style.top.px]="mediaResizeHandleTop"
+      (mousedown)="startMediaResizeDrag($event)"
+      [attr.aria-label]="'richText.resizeMedia' | uiT: 'Resize media'"
+    ></button>
+  }
+
+  @if (showMediaDropCaret && !readOnly()) {
+    <div
+      class="nvb-rich-text-editor__drop-caret"
+      [style.left.px]="mediaDropCaretLeft"
+      [style.top.px]="mediaDropCaretTop"
+      [style.height.px]="mediaDropCaretHeight"
+    ></div>
+  }
+
+  @if (showLinkPopup) {
+    <div
+      #linkPopupRef
+      class="nvb-rich-text-editor__link-popup"
+      [style.top.px]="linkPopupTop"
+      [style.left.px]="linkPopupLeft"
+      (mousedown)="$event.stopPropagation()"
+    >
+      <input [attr.data-testid]="tid('link-url')"
+        #linkUrlInputRef
+        type="url"
+        class="nvb-rich-text-editor__link-input"
+        [value]="linkUrl"
+        [placeholder]="'richText.linkPlaceholder' | uiT: 'https://example.com'"
+        (input)="onLinkUrlInput($event)"
+        (keydown.enter)="applyLinkFromKeyboard($event)"
+        (keydown.escape)="closeLinkPopup()"
+      />
+      <button [attr.data-testid]="tid('link-apply')"
+        #linkButtonRef
+        type="button"
+        class="nvb-rich-text-editor__link-button nvb-rich-text-editor__link-button--primary"
+        (mousedown)="$event.preventDefault()"
+        (click)="applyLink($event)"
+      >
+        {{ 'richText.apply' | uiT: 'Apply' }}
+      </button>
+      <button [attr.data-testid]="tid('link-cancel')"
+        type="button"
+        class="nvb-rich-text-editor__link-button"
+        (mousedown)="$event.preventDefault()"
+        (click)="closeLinkPopup($event)"
+      >
+        {{ 'richText.cancel' | uiT: 'Cancel' }}
+      </button>
+    </div>
+  }
+
+  @if (showWordCount() && !readOnly()) {
+    <div class="nvb-rich-text-editor__status" data-testid="rich-text-status">
+      <span>{{ 'richText.words' | uiT: 'Words' }}: {{ wordCount() }}</span>
+      <span>{{ 'richText.characters' | uiT: 'Characters' }}: {{ characterCount() }}</span>
+    </div>
+  }
+
+  <input [attr.data-testid]="tid('image-input')"
+    #imageInputRef
+    class="nvb-rich-text-editor__image-input"
+    type="file"
+    accept="image/*"
+    hidden
+    (change)="onImageFileSelected($event)"
+  />
+</section>

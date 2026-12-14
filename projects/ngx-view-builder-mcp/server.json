@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.ngxviewbuilder/mcp",
+  "title": "NGX View Builder",
+  "description": "Build and check Angular forms and views in a live NGX View Builder designer: pair with the open builder, edit it, validate, screenshot and test it, answer requests sent from the builder.",
+  "version": "0.9.0",
+  "websiteUrl": "https://ngxviewbuilder.io/developers/ai-command-api",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.ngxviewbuilder.io/mcp"
+    }
+  ]
+}

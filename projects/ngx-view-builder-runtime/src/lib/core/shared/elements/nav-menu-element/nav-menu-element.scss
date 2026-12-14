@@ -1,0 +1,188 @@
+/* Every value goes through an --nvb-nav-menu-* token first, so a host restyles the menu
+   with cssVariables instead of selectors. */
+:host {
+  display: block;
+  width: 100%;
+}
+
+.nvb-nav-menu {
+  --_item-height: var(--nvb-nav-menu-item-height, 36px);
+  --_item-radius: var(--nvb-nav-menu-item-radius, var(--nvb-radius-md));
+  --_item-color: var(--nvb-nav-menu-item-color, var(--nvb-color-neutral-700));
+  --_item-hover-bg: var(--nvb-nav-menu-item-hover-bg, var(--nvb-color-neutral-100));
+  --_active-color: var(--nvb-nav-menu-active-color, var(--nvb-color-primary-700));
+  --_active-bg: var(
+    --nvb-nav-menu-active-bg,
+    color-mix(in oklab, var(--nvb-color-primary-500) 12%, var(--nvb-color-surface-mix-target, white))
+  );
+  font-size: var(--nvb-nav-menu-font-size, var(--nvb-text-sm, 14px));
+}
+
+.nvb-nav-menu__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nvb-nav-menu-gap, 2px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nvb-nav-menu--horizontal .nvb-nav-menu__list {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.nvb-nav-menu__heading {
+  padding: var(--nvb-space-3, 12px) var(--nvb-space-3, 12px) var(--nvb-space-1, 4px);
+  font-size: var(--nvb-nav-menu-heading-size, 11px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--nvb-nav-menu-heading-color, var(--nvb-color-neutral-500));
+}
+
+.nvb-nav-menu__divider {
+  height: 1px;
+  margin: var(--nvb-space-2, 8px) 0;
+  background: var(--nvb-nav-menu-divider-color, var(--nvb-color-neutral-200));
+}
+
+.nvb-nav-menu--horizontal .nvb-nav-menu__divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--nvb-space-2, 8px);
+}
+
+.nvb-nav-menu__link {
+  display: flex;
+  align-items: center;
+  gap: var(--nvb-space-3, 12px);
+  min-height: var(--_item-height);
+  padding: 0 var(--nvb-space-3, 12px);
+  border-radius: var(--_item-radius);
+  color: var(--_item-color);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--nvb-motion-duration-fast, 0.12s) var(--nvb-motion-easing, ease);
+}
+
+.nvb-nav-menu__link:hover {
+  background: var(--_item-hover-bg);
+}
+
+.nvb-nav-menu__link:focus-visible {
+  outline: 2px solid var(--nvb-color-primary-500);
+  outline-offset: 1px;
+}
+
+.nvb-nav-menu__link--active,
+.nvb-nav-menu__link--active:hover {
+  background: var(--_active-bg);
+  color: var(--_active-color);
+  font-weight: 600;
+}
+
+.nvb-nav-menu__icon {
+  flex: none;
+  font-size: 20px;
+}
+
+.nvb-nav-menu__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nvb-nav-menu__badge {
+  flex: none;
+  min-width: 20px;
+  padding: 1px 7px;
+  border-radius: var(--nvb-radius-full);
+  background: var(--nvb-nav-menu-badge-bg, var(--nvb-color-neutral-100));
+  color: var(--nvb-nav-menu-badge-color, var(--nvb-color-neutral-700));
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.nvb-nav-menu__link--active .nvb-nav-menu__badge {
+  background: var(--nvb-nav-menu-active-badge-bg, var(--nvb-color-primary-500));
+  color: var(--nvb-nav-menu-active-badge-color, var(--nvb-color-neutral-000));
+}
+
+/* Groups: a link with sub-links opens and closes instead of navigating. */
+.nvb-nav-menu__toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+
+.nvb-nav-menu__link--within {
+  color: var(--_active-color);
+  font-weight: 600;
+}
+
+.nvb-nav-menu__chevron {
+  flex: none;
+  font-size: 18px;
+  color: var(--nvb-nav-menu-chevron-color, var(--nvb-color-neutral-500));
+  transition: transform var(--nvb-motion-duration-fast, 0.12s) var(--nvb-motion-easing, ease);
+}
+
+.nvb-nav-menu__group--open > .nvb-nav-menu__toggle .nvb-nav-menu__chevron {
+  transform: rotate(180deg);
+}
+
+.nvb-nav-menu__submenu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nvb-nav-menu-gap, 2px);
+  margin: var(--nvb-nav-menu-gap, 2px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Sub-links have no icon; they line up with the text of the link above them. */
+.nvb-nav-menu__sublink {
+  --_item-height: var(--nvb-nav-menu-subitem-height, 32px);
+  padding-left: var(--nvb-nav-menu-subitem-indent, 44px);
+  font-size: var(--nvb-nav-menu-subitem-font-size, 0.95em);
+}
+
+/* In a top bar a group is a dropdown under its button. */
+.nvb-nav-menu--horizontal .nvb-nav-menu__group {
+  position: relative;
+}
+
+.nvb-nav-menu--horizontal .nvb-nav-menu__toggle {
+  width: auto;
+}
+
+.nvb-nav-menu--horizontal .nvb-nav-menu__submenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  min-width: 200px;
+  margin: 0;
+  padding: var(--nvb-space-1, 4px);
+  border: 1px solid var(--nvb-card-border-color, var(--nvb-color-neutral-200));
+  border-radius: var(--nvb-menu-radius, var(--nvb-radius-md));
+  background: var(--nvb-nav-menu-dropdown-bg, var(--nvb-color-neutral-000));
+  box-shadow: var(--nvb-card-shadow, 0 8px 24px rgb(0 0 0 / 12%));
+}
+
+.nvb-nav-menu--no-icons .nvb-nav-menu__sublink {
+  padding-left: var(--nvb-nav-menu-subitem-indent-compact, 24px);
+}
+
+.nvb-nav-menu--horizontal .nvb-nav-menu__sublink {
+  padding-left: var(--nvb-space-3, 12px);
+}

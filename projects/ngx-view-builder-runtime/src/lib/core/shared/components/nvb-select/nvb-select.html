@@ -1,0 +1,98 @@
+<div class="nvb-select__control" [class.nvb-select__control--open]="isOpen()">
+  <select
+    #nativeSelect
+    class="nvb-select__native"
+    tabindex="-1"
+    aria-hidden="true"
+    (change)="onNativeChange($event)"
+  >
+    <ng-content />
+  </select>
+
+  <button
+    #triggerButton
+    type="button"
+    class="nvb-select__trigger"
+    [attr.data-testid]="testId ? testId + '-trigger' : null"
+    [attr.aria-haspopup]="'listbox'"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="menuId"
+    [attr.aria-activedescendant]="activeDescendantId()"
+    (click)="onTriggerClick($event)"
+    (keydown)="onTriggerKeydown($event)"
+    (focus)="onTriggerFocus($event)"
+    (blur)="onTriggerBlur($event)"
+  >
+    @if (hostAriaLabel()) {
+      <span class="nvb-sr-only">{{ hostAriaLabel() }}</span>
+    }
+    <span class="nvb-select__value" [class.nvb-select__value--placeholder]="isPlaceholder()">
+      {{ selectedLabel() }}
+    </span>
+    <span class="nvb-select__arrow" aria-hidden="true">&#9662;</span>
+  </button>
+
+  @if (isOpen()) {
+    <div
+      #menuRef
+      class="nvb-select__menu"
+      [class.nvb-select__menu--top]="menuPlacement() === 'top'"
+      [id]="menuId"
+      role="listbox"
+      [style.left.px]="menuLeft()"
+      [style.top.px]="menuTop()"
+      [style.width.px]="menuWidth()"
+      [style.maxHeight.px]="menuMaxHeight()"
+    >
+      @if (isFilterVisible()) {
+        <div class="nvb-select__filter">
+          <input
+            #filterInput
+            type="text"
+            class="nvb-select__filter-input"
+            [attr.data-testid]="testId ? testId + '-search' : null"
+            autocomplete="off"
+            spellcheck="false"
+            [value]="filterQuery()"
+            [attr.placeholder]="
+              allowCustomValue
+                ? placeholder || ('select.typeOrPick' | uiT: 'Type or pick')
+                : ('select.filter' | uiT: 'Filter')
+            "
+            (input)="onFilterInput($event)"
+            (keydown)="onFilterKeydown($event)"
+            (blur)="onFilterBlur()"
+            (mousedown)="$event.stopPropagation()"
+          />
+        </div>
+      }
+
+      @for (option of visibleOptions(); track option.value + ':' + $index; let i = $index) {
+        <button
+          #optionButton
+          type="button"
+          class="nvb-select__option"
+          role="option"
+          [id]="optionId(i)"
+          [attr.data-testid]="optionTestId(option)"
+          [disabled]="option.disabled"
+          [attr.aria-selected]="option.value === value"
+          [class.nvb-select__option--selected]="option.value === value"
+          [class.nvb-select__option--active]="i === activeIndex()"
+          (mousedown)="onOptionMouseDown(i, $event)"
+          (click)="onOptionClick(i, $event)"
+        >
+          {{ option.label }}
+        </button>
+      } @empty {
+        <p class="nvb-select__empty">
+          {{
+            allowCustomValue
+              ? ('select.pressEnterToUse' | uiT: 'Press Enter to use what you typed')
+              : ('select.noMatches' | uiT: 'No matches')
+          }}
+        </p>
+      }
+    </div>
+  }
+</div>

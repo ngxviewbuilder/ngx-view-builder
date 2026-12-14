@@ -1,0 +1,53 @@
+{
+  "name": "@ngxviewbuilder/designer",
+  "version": "1.2.0",
+  "description": "Visual designer (drag-and-drop builder) for NGX View Builder. Requires @ngxviewbuilder/runtime.",
+  "license": "MIT",
+  "homepage": "https://ngxviewbuilder.io",
+  "author": "NGX View Builder (https://ngxviewbuilder.io)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ngxviewbuilder/ngx-view-builder.git",
+    "directory": "projects/ngx-view-builder-designer"
+  },
+  "bugs": {
+    "url": "https://github.com/ngxviewbuilder/ngx-view-builder/issues"
+  },
+  "keywords": [
+    "angular",
+    "form-builder",
+    "view-builder",
+    "drag-and-drop",
+    "json-forms",
+    "low-code"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/cdk": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@ngxviewbuilder/runtime": "1.2.0"
+  },
+  "dependencies": {
+    "tslib": "^2.6.0",
+    "lodash-es": "^4.17.21",
+    "prettier": "^3.6.2",
+    "@codemirror/autocomplete": "^6.20.0",
+    "@codemirror/commands": "^6.9.0",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.11",
+    "@codemirror/lang-javascript": "^6.2.4",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/merge": "^6.12.2",
+    "@codemirror/language": "^6.11.2",
+    "@codemirror/state": "^6.5.4",
+    "@codemirror/view": "^6.39.12",
+    "@lezer/highlight": "^1.2.0"
+  },
+  "devDependencies": {
+    "@types/lodash-es": "^4.17.12"
+  }
+}

@@ -1,0 +1,47 @@
+@if (state()?.isVisible) {
+  <div
+    class="nvb-confirm-backdrop"
+    data-testid="nvb-confirm-dialog-backdrop"
+    #confirmBackdrop
+    [class.nvb-confirm-backdrop--closing]="isClosing()"
+    (click)="onBackdropClick()"
+  >
+    <section
+      class="nvb-confirm-dialog"
+      [class.nvb-confirm-dialog--closing]="isClosing()"
+      role="alertdialog"
+      data-testid="nvb-confirm-dialog"
+      aria-modal="true"
+      aria-labelledby="nvb-confirm-dialog-title"
+      aria-describedby="nvb-confirm-dialog-message"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="nvb-confirm-dialog__header" id="nvb-confirm-dialog-title">
+        {{ state()?.title || ('confirm.title' | uiT: 'Confirmation') }}
+      </header>
+
+      <div class="nvb-confirm-dialog__body" id="nvb-confirm-dialog-message">
+        {{ state()?.message || ('confirm.message' | uiT: 'Are you sure you want to continue?') }}
+      </div>
+
+      <footer class="nvb-confirm-dialog__actions">
+        <button
+          type="button"
+          class="nvb-confirm-dialog__button"
+          data-testid="nvb-confirm-dialog-cancel"
+          (click)="onCancelClick()"
+        >
+          {{ state()?.cancelLabel || ('confirm.cancel' | uiT: 'Cancel') }}
+        </button>
+        <button
+          type="button"
+          class="nvb-confirm-dialog__button nvb-confirm-dialog__button--primary"
+          data-testid="nvb-confirm-dialog-confirm"
+          (click)="onConfirmClick()"
+        >
+          {{ state()?.confirmLabel || ('confirm.confirm' | uiT: 'Continue') }}
+        </button>
+      </footer>
+    </section>
+  </div>
+}

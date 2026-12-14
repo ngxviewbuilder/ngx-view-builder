@@ -1,0 +1,24 @@
+{
+  "name": "@ngxviewbuilder/plugin-shared",
+  "version": "1.2.0",
+  "description": "Shared pieces of the NGX View Builder plugins (view logic analysis, license gate, icons). Installed with the plugins that need it; not meant to be added on its own.",
+  "license": "MIT",
+  "homepage": "https://ngxviewbuilder.io",
+  "author": "NGX View Builder (https://ngxviewbuilder.io)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ngxviewbuilder/ngx-view-builder.git",
+    "directory": "projects/ngx-view-builder-plugin-shared"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@ngxviewbuilder/designer": "^1.2.0"
+  },
+  "dependencies": {
+    "tslib": "^2.6.0"
+  }
+}

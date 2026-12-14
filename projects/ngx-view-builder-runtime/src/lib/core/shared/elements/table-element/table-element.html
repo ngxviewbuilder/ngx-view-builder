@@ -1,0 +1,2527 @@
+<element-wrapper [model]="model()">
+  @if (templateCss()) {
+    <nvb-style-outlet
+      [cssText]="templateCss()"
+      [renderInPlace]="true"
+      [styleKey]="styleOutletKey()"
+    ></nvb-style-outlet>
+  }
+  <div
+    #tableShellRef
+    class="nvb-table-shell"
+    [class.nvb-table-shell--editor]="isEditor()"
+    [class.nvb-table-shell--sticky-header]="stickyHeaderEnabled()"
+    [style.--nvb-table-sticky-header-offset]="stickyHeaderActiveOffset() + 'px'"
+    [attr.aria-busy]="loading()"
+  >
+    @if (
+      stickyHeaderEnabled() ||
+      showToolbar() ||
+      (detailedSearchEnabled() && showDetailedSearchPanel())
+    ) {
+      <div
+        #stickyHeaderRef
+        class="nvb-table-sticky-header"
+        [class.nvb-table-sticky-header--enabled]="stickyHeaderEnabled()"
+        [class.nvb-table-sticky-header--pinned]="stickyHeaderPinned()"
+      >
+        @if (showToolbar()) {
+          <div
+            class="nvb-table-toolbar"
+            role="toolbar"
+            [class.nvb-table-toolbar--flat]="flatHeaderSurface()"
+            [attr.aria-label]="'table.toolbar.label' | uiT: 'Table actions'"
+          >
+            <div class="nvb-table-toolbar__left">
+              @if (quickSearchEnabled()) {
+                <div
+                  class="nvb-table-quick-search"
+                  role="search"
+                  [attr.aria-label]="'table.search.quick' | uiT: 'Quick search'"
+                >
+                  <button
+                    type="button"
+                    class="nvb-table-quick-search__apply"
+                    (click)="applyQuickSearch()"
+                    [attr.data-testid]="tid('search-apply')"
+                    [attr.aria-label]="'table.search.apply' | uiT: 'Search'"
+                  >
+                    <span class="material-symbols-outlined">search</span>
+                  </button>
+                  <input
+                    type="text"
+                    [ngModel]="quickSearchDraft()"
+                    (ngModelChange)="onQuickSearchValueChange($event)"
+                    (keydown.enter)="applyQuickSearch(); $event.preventDefault()"
+                    [attr.data-testid]="tid('search')"
+                    [placeholder]="quickSearchPlaceholder() | uiT: quickSearchPlaceholder()"
+                    [attr.aria-label]="quickSearchPlaceholder() | uiT: quickSearchPlaceholder()"
+                  />
+                  @if (quickSearchDraft() || quickSearchTerm()) {
+                    <button
+                      type="button"
+                      class="nvb-table-quick-search__clear"
+                      (click)="clearQuickSearch()"
+                      [attr.data-testid]="tid('search-clear')"
+                      [attr.aria-label]="'table.search.clearQuick' | uiT: 'Clear quick search'"
+                    >
+                      <span class="material-symbols-outlined">close</span>
+                    </button>
+                  }
+                </div>
+              }
+
+              @if (detailedSearchEnabled()) {
+                <button
+                  type="button"
+                  class="nvb-table-toolbar__button nvb-table-toolbar__button--detailed-toggle"
+                  (click)="toggleDetailedSearch()"
+                  [attr.data-testid]="tid('filters-toggle')"
+                  [attr.aria-expanded]="showDetailedSearchPanel()"
+                >
+                  <span class="material-symbols-outlined">tune</span>
+                  <span>
+                    {{
+                      showDetailedSearchPanel()
+                        ? ('table.search.hideDetailed' | uiT: 'Hide detailed search')
+                        : ('table.search.showDetailed' | uiT: 'Detailed search')
+                    }}
+                  </span>
+                  @if (detailedFiltersCount() > 0) {
+                    <span class="nvb-table-toolbar__badge">{{ detailedFiltersCount() }}</span>
+                  }
+                </button>
+              }
+
+              @if (showHeaderCenterInLeft()) {
+                <ng-container [ngTemplateOutlet]="headerCenterControlsTemplate"></ng-container>
+              }
+
+              @if (renderHeaderActionsAtStart()) {
+                <ng-container [ngTemplateOutlet]="headerActionsTemplate"></ng-container>
+              }
+            </div>
+
+            @if (showHeaderCenterArea()) {
+              <div
+                class="nvb-table-toolbar__center"
+                [class.nvb-table-toolbar__center--controls-only]="
+                  !hasCustomHeaderTemplate() && showHeaderCenterInCenter()
+                "
+              >
+                @if (hasCustomHeaderTemplate()) {
+                  <div [attr.data-testid]="tid('header-template')"
+                    class="nvb-table-toolbar__custom"
+                    [attr.data-nvb-template-scope]="templateScopeId"
+                    [innerHTML]="customHeaderTemplateHtml() | nvbTemplateHtml"
+                    (click)="onHeaderTemplateClick($event)"
+                  ></div>
+                }
+
+                @if (showHeaderCenterInCenter()) {
+                  <ng-container [ngTemplateOutlet]="headerCenterControlsTemplate"></ng-container>
+                }
+
+                @if (renderHeaderActionsAtCenter()) {
+                  <ng-container [ngTemplateOutlet]="headerActionsTemplate"></ng-container>
+                }
+              </div>
+            }
+
+            <div class="nvb-table-toolbar__right">
+              @if (columnSettingsEnabled()) {
+                <button [attr.data-testid]="tid('column-settings')"
+                  type="button"
+                  class="nvb-table-toolbar__button nvb-table-toolbar__button--icon-only"
+                  (click)="openColumnSettings()"
+                  [attr.aria-expanded]="openColumnSettingsDialog()"
+                  [attr.aria-label]="'table.columns.settings.button' | uiT: 'Column settings'"
+                  [attr.title]="'table.columns.settings.button' | uiT: 'Column settings'"
+                >
+                  <nvb-icon class="nvb-table-action-icon" name="settings"></nvb-icon>
+                </button>
+              }
+
+              @if (exportEnabled()) {
+                <div class="nvb-table-export">
+                  <button
+                    type="button"
+                    class="nvb-table-toolbar__button"
+                    [disabled]="exportBusy()"
+                    aria-haspopup="dialog"
+                    [attr.aria-expanded]="openExportDialog()"
+                    (click)="toggleExportMenu($event)"
+                    [attr.data-testid]="tid('export-open')"
+                  >
+                    <nvb-icon class="nvb-table-action-icon" name="upload"></nvb-icon>
+                    <span>{{ 'table.export.open' | uiT: 'Export' }}</span>
+                  </button>
+                </div>
+              }
+
+              @if (showHeaderCenterInRight()) {
+                <ng-container [ngTemplateOutlet]="headerCenterControlsTemplate"></ng-container>
+              }
+
+              @if (renderHeaderActionsAtEnd()) {
+                <ng-container [ngTemplateOutlet]="headerActionsTemplate"></ng-container>
+              }
+            </div>
+          </div>
+
+          <ng-template #headerCenterControlsTemplate>
+            <div
+              class="nvb-table-toolbar__dropzone"
+              [class.nvb-table-toolbar__dropzone--left]="headerCenterElementsPosition() === 'left'"
+              [class.nvb-table-toolbar__dropzone--center]="headerCenterElementsPosition() === 'center'"
+              [class.nvb-table-toolbar__dropzone--right]="headerCenterElementsPosition() === 'right'"
+            >
+              @if (isEditor()) {
+                <div [attr.data-testid]="tid('header-add-element')" class="nvb-table-toolbar__add-element" (click)="$event.stopPropagation()">
+                  <button [attr.data-testid]="tid('header-add-element-toggle')"
+                    type="button"
+                    class="nvb-table-toolbar__button nvb-table-toolbar__button--add-element"
+                    (click)="toggleHeaderCenterAddMenu($event)"
+                    [attr.aria-expanded]="headerCenterAddMenuOpen()"
+                    [attr.aria-label]="'table.header.addElement' | uiT: 'Add element'"
+                    [title]="'table.header.addElement' | uiT: 'Add element'"
+                  >
+                    <span class="material-symbols-outlined">add</span>
+                  </button>
+
+                  @if (headerCenterAddMenuOpen()) {
+                    <div
+                      class="nvb-table-toolbar__add-menu"
+                      [style.top.px]="headerAddMenuPosition()?.top"
+                      [style.left.px]="headerAddMenuPosition()?.left"
+                      [style.max-height.px]="headerAddMenuPosition()?.maxHeight"
+                    >
+                      @for (option of headerCenterAddOptions; track option.type; let tidIndex1 = $index) {
+                        <button [attr.data-testid]="tid('add-menu-item', tidIndex1)"
+                          type="button"
+                          class="nvb-table-toolbar__add-menu-item"
+                          (click)="addHeaderCenterElementByType(option.type, $event)"
+                        >
+                          {{ option.labelKey | uiT: option.fallbackLabel }}
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+
+              @if (hasHeaderCenterElements()) {
+                <div class="nvb-table-toolbar__drop-items">
+                  @for (headerElement of headerCenterElements(); track headerElement.name; let tidIndex2 = $index) {
+                    <div
+                      class="nvb-table-toolbar__drop-item"
+                      [class.nvb-table-toolbar__drop-item--editor]="isEditor()"
+                      [class.nvb-table-toolbar__drop-item--focused]="
+                        isHeaderCenterElementFocused(headerElement.name)
+                      "
+                      [attr.data-nvb-header-center-name]="headerElement.name"
+                      (mousedown)="focusHeaderCenterElementByName(headerElement.name, $event)"
+                    >
+                      <runtime-lazy-element-outlet [model]="headerElement" />
+                      @if (isEditor()) {
+                        <button [attr.data-testid]="tid('remove-center-element', tidIndex2)"
+                          type="button"
+                          class="nvb-table-toolbar__drop-remove"
+                          (click)="removeHeaderCenterElement(headerElement.name, $event)"
+                          [attr.aria-label]="
+                            'table.header.removeCenterElement' | uiT: 'Remove center element'
+                          "
+                        >
+                          <span class="material-symbols-outlined">close</span>
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </ng-template>
+
+          <ng-template #headerActionsTemplate>
+            @if (visibleHeaderActions(); as headerActions) {
+              @if (headerActions.length > 0) {
+                @if (renderHeaderActionsAsDropdown()) {
+                  <nvb-select [testId]="tid('header-actions-select')"
+                    class="nvb-table-toolbar__select"
+                    [ngModel]="headerActionDropdownValue()"
+                    (ngModelChange)="onHeaderActionDropdownChange($event)"
+                    (blur)="onHeaderActionDropdownBlur()"
+                    [attr.aria-label]="headerActionsDropdownPlaceholder()"
+                  >
+                    <option value="">{{ headerActionsDropdownPlaceholder() }}</option>
+                    @for (option of headerActionDropdownOptions(); track option.value) {
+                      <option [value]="option.value">{{ option.label }}</option>
+                    }
+                  </nvb-select>
+                } @else {
+                  <div class="nvb-table-toolbar__actions">
+                    @for (action of headerActions; track action.id || $index; let tidIndex3 = $index) {
+                      <button [attr.data-testid]="tid('run-header-action', tidIndex3)"
+                        type="button"
+                        class="nvb-table-toolbar__button"
+                        [class.nvb-table-toolbar__button--icon-only]="actionHidesText(action)"
+                        [attr.title]="resolveActionLabel(action)"
+                        [attr.aria-label]="resolveActionLabel(action)"
+                        (click)="runHeaderAction(action, $event)"
+                      >
+                        @if (resolveActionIcon(action); as actionIcon) {
+                          <nvb-icon class="nvb-table-action-icon" [name]="actionIcon"></nvb-icon>
+                        }
+                        @if (!actionHidesText(action)) {
+                          <span>{{ resolveActionLabel(action) }}</span>
+                        }
+                      </button>
+                    }
+                  </div>
+                }
+              }
+            }
+          </ng-template>
+        }
+
+        @if (detailedSearchEnabled() && showDetailedSearchPanel()) {
+          <div class="nvb-table-detailed-search" [attr.data-testid]="tid('filters')">
+            <div class="nvb-table-detailed-search__rows">
+              @for (filter of detailedFilters(); track filter.id; let filterIndex = $index) {
+                <div
+                  class="nvb-table-detailed-search__row"
+                  [attr.data-testid]="tid('filter', filterIndex)"
+                >
+                  <nvb-select
+                    [ngModel]="filter.key"
+                    (ngModelChange)="updateDetailedFilterKey(filter.id, $event)"
+                    [attr.data-testid]="tid('filter-field', filterIndex)"
+                    [attr.aria-label]="'table.search.field' | uiT: 'Field'"
+                  >
+                    @for (column of dataColumns(); track column.id || column.key) {
+                      <option [value]="column.key">{{ resolveColumnLabel(column) }}</option>
+                    }
+                  </nvb-select>
+
+                  <nvb-select
+                    [ngModel]="filter.operator"
+                    (ngModelChange)="updateDetailedFilterOperator(filter.id, $event)"
+                    [attr.data-testid]="tid('filter-operator', filterIndex)"
+                    [attr.aria-label]="'table.search.operator' | uiT: 'Operator'"
+                  >
+                    @for (operator of getFilterOperators(filter); track operator.value) {
+                      <option [value]="operator.value">
+                        {{ operator.label | uiT: operator.value }}
+                      </option>
+                    }
+                  </nvb-select>
+
+                  @if (isSelectFilter(filter)) {
+                    <nvb-select
+                      [ngModel]="filter.value"
+                      (ngModelChange)="updateDetailedFilterValue(filter.id, $event)"
+                      [attr.data-testid]="tid('filter-value', filterIndex)"
+                      [attr.aria-label]="'table.search.value' | uiT: 'Value'"
+                    >
+                      <option value="">
+                        {{
+                          resolveDetailedFilterOptions(filter).length > 0
+                            ? ('table.search.value' | uiT: 'Value')
+                            : ('table.search.emptyOptions' | uiT: 'No options')
+                        }}
+                      </option>
+                      @for (option of resolveDetailedFilterOptions(filter); track option.value) {
+                        <option [value]="option.value">{{ option.label }}</option>
+                      }
+                    </nvb-select>
+                  } @else if (isMultiSelectFilter(filter)) {
+                    <div [attr.data-testid]="tid('multi-select', filterIndex)"
+                      class="nvb-table-detailed-search__multi-select"
+                      (click)="$event.stopPropagation()"
+                    >
+                      <button [attr.data-testid]="tid('value', filterIndex)"
+                        type="button"
+                        class="nvb-table-detailed-search__multi-select-trigger"
+                        [attr.aria-label]="'table.search.value' | uiT: 'Value'"
+                        [attr.aria-expanded]="isDetailedFilterMultiSelectOpen(filter.id)"
+                        (click)="toggleDetailedFilterMultiSelectMenu(filter.id, $event)"
+                      >
+                        @if (hasDetailedFilterSelectedOptions(filter)) {
+                          <span>{{ resolveDetailedFilterMultiSelectLabel(filter) }}</span>
+                        } @else {
+                          <span class="nvb-table-detailed-search__multi-select-placeholder">{{
+                            resolveDetailedFilterOptions(filter).length > 0
+                              ? ('table.search.value' | uiT: 'Value')
+                              : ('table.search.emptyOptions' | uiT: 'No options')
+                          }}</span>
+                        }
+                        <span class="material-symbols-outlined">
+                          {{
+                            isDetailedFilterMultiSelectOpen(filter.id)
+                              ? 'expand_less'
+                              : 'expand_more'
+                          }}
+                        </span>
+                      </button>
+
+                      @if (isDetailedFilterMultiSelectOpen(filter.id)) {
+                        <div class="nvb-table-detailed-search__multi-select-menu">
+                          @if (resolveDetailedFilterOptions(filter).length === 0) {
+                            <div class="nvb-table-detailed-search__multi-select-empty">
+                              {{ 'table.search.emptyOptions' | uiT: 'No options' }}
+                            </div>
+                          } @else {
+                            @for (
+                              option of resolveDetailedFilterOptions(filter);
+                              track option.value
+                            ; let tidIndex4 = $index) {
+                              <label class="nvb-table-detailed-search__multi-select-option">
+                                <input [attr.data-testid]="tid('checkbox-input', filterIndex, tidIndex4)"
+                                  type="checkbox"
+                                  class="nvb-control__checkbox-input"
+                                  [checked]="isFilterOptionSelected(filter, option.value)"
+                                  (change)="
+                                    onDetailedFilterMultiSelectOptionToggle(
+                                      filter.id,
+                                      option.value,
+                                      $any($event.target).checked
+                                    )
+                                  "
+                                />
+                                <span>{{ option.label }}</span>
+                              </label>
+                            }
+                          }
+                        </div>
+                      }
+                    </div>
+                  } @else if (isToggleFilter(filter)) {
+                    <label
+                      class="nvb-table-detailed-search__toggle nvb-table-interactive-control nvb-table-interactive-control--toggle nvb-toggle-switch"
+                    >
+                      <input [attr.data-testid]="tid('checkbox-input', filterIndex)"
+                        type="checkbox"
+                        class="nvb-toggle-switch__input"
+                        [checked]="isToggleFilterValueTrue(filter)"
+                        (change)="
+                          updateDetailedToggleFilterValue(
+                            filter.id,
+                            $any($event.target).checked
+                          )
+                        "
+                      />
+                      <span class="nvb-toggle-switch__track">
+                        <span class="nvb-toggle-switch__thumb"></span>
+                      </span>
+                      <span>{{ filterValueAsString(filter.value) }}</span>
+                    </label>
+                  } @else if (isCheckboxFilter(filter) || isBooleanFilter(filter)) {
+                    <label class="nvb-table-detailed-search__boolean-toggle">
+                      <input [attr.data-testid]="tid('checkbox-input-2', filterIndex)"
+                        type="checkbox"
+                        class="nvb-control__checkbox-input"
+                        [checked]="isFilterValueTrue(filter)"
+                        (change)="
+                          updateDetailedFilterValue(
+                            filter.id,
+                            $any($event.target).checked ? 'true' : 'false'
+                          )
+                        "
+                      />
+                      <span>{{
+                        isFilterValueTrue(filter)
+                          ? ('table.search.boolean.true' | uiT: 'True')
+                          : ('table.search.boolean.false' | uiT: 'False')
+                      }}</span>
+                    </label>
+                  } @else if (isNumericFilter(filter)) {
+                    <input
+                      type="number"
+                      [ngModel]="filter.value"
+                      (ngModelChange)="updateDetailedFilterValue(filter.id, $event)"
+                      [attr.data-testid]="tid('filter-value', filterIndex)"
+                      [placeholder]="'table.search.value' | uiT: 'Value'"
+                      [attr.aria-label]="'table.search.value' | uiT: 'Value'"
+                    />
+                  } @else if (isDateFilter(filter)) {
+                    <div [attr.data-testid]="tid('date', filterIndex)" class="nvb-table-detailed-search__date" (click)="$event.stopPropagation()">
+                      <button [attr.data-testid]="tid('value-2', filterIndex)"
+                        type="button"
+                        class="nvb-table-detailed-search__date-trigger"
+                        [attr.aria-label]="'table.search.value' | uiT: 'Value'"
+                        [attr.aria-expanded]="isDetailedFilterDatePickerOpen(filter.id)"
+                        (click)="toggleDetailedFilterDatePicker(filter, $event)"
+                      >
+                        @if (resolveDetailedFilterDateLabel(filter)) {
+                          <span>{{ resolveDetailedFilterDateLabel(filter) }}</span>
+                        } @else {
+                          <span class="nvb-table-detailed-search__date-placeholder">0000-00-00</span>
+                        }
+                        <span class="material-symbols-outlined">calendar_month</span>
+                      </button>
+
+                      @if (isDetailedFilterDatePickerOpen(filter.id)) {
+                        <div class="nvb-table-detailed-search__date-menu">
+                          <div class="nvb-table-detailed-search__date-header">
+                            <button [attr.data-testid]="tid('previous-detailed-filter-date-month', filterIndex)" type="button" (click)="previousDetailedFilterDateMonth($event)">
+                              <span class="material-symbols-outlined">chevron_left</span>
+                            </button>
+                            <span>{{ resolveDetailedFilterDateMonthLabel() }}</span>
+                            <button [attr.data-testid]="tid('next-detailed-filter-date-month', filterIndex)" type="button" (click)="nextDetailedFilterDateMonth($event)">
+                              <span class="material-symbols-outlined">chevron_right</span>
+                            </button>
+                          </div>
+
+                          <div class="nvb-table-detailed-search__date-weekdays">
+                            @for (
+                              weekday of resolveDetailedFilterDateWeekdays();
+                              track weekday + $index
+                            ) {
+                              <span>{{ weekday }}</span>
+                            }
+                          </div>
+
+                          <div class="nvb-table-detailed-search__date-days">
+                            @for (day of resolveDetailedFilterDateDays(filter); track day.key; let tidIndex5 = $index) {
+                              <button [attr.data-testid]="tid('date-day', filterIndex, tidIndex5)"
+                                type="button"
+                                class="nvb-table-detailed-search__date-day"
+                                [class.nvb-table-detailed-search__date-day--outside]="day.outsideMonth"
+                                [class.nvb-table-detailed-search__date-day--today]="day.isToday"
+                                [class.nvb-table-detailed-search__date-day--selected]="day.isSelected"
+                                (click)="selectDetailedFilterDate(filter.id, day.iso, $event)"
+                              >
+                                {{ day.day }}
+                              </button>
+                            }
+                          </div>
+
+                          <div class="nvb-table-detailed-search__date-actions">
+                            <button [attr.data-testid]="tid('clear-detailed-filter-date', filterIndex)"
+                              type="button"
+                              (click)="clearDetailedFilterDate(filter.id, $event)"
+                            >
+                              {{ 'datePicker.clear' | uiT: 'Clear' }}
+                            </button>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  } @else if (isDateTimeFilter(filter)) {
+                    <input
+                      type="datetime-local"
+                      [ngModel]="filter.value"
+                      (ngModelChange)="updateDetailedFilterValue(filter.id, $event)"
+                      [attr.data-testid]="tid('filter-value', filterIndex)"
+                      [attr.aria-label]="'table.search.value' | uiT: 'Value'"
+                    />
+                  } @else {
+                    <input
+                      type="text"
+                      [ngModel]="filter.value"
+                      (ngModelChange)="updateDetailedFilterValue(filter.id, $event)"
+                      [attr.data-testid]="tid('filter-value', filterIndex)"
+                      [placeholder]="'table.search.value' | uiT: 'Value'"
+                      [attr.aria-label]="'table.search.value' | uiT: 'Value'"
+                    />
+                  }
+
+                  <button
+                    type="button"
+                    class="nvb-table-detailed-search__remove"
+                    (click)="removeDetailedFilter(filter.id)"
+                    [attr.data-testid]="tid('filter-remove', filterIndex)"
+                    [attr.aria-label]="'table.search.removeFilter' | uiT: 'Remove filter'"
+                  >
+                    <span class="material-symbols-outlined">delete</span>
+                  </button>
+                </div>
+              }
+            </div>
+
+            <div class="nvb-table-detailed-search__actions">
+              <button
+                type="button"
+                class="nvb-table-toolbar__button"
+                (click)="addDetailedFilter()"
+                [attr.data-testid]="tid('filter-add')"
+              >
+                <span class="material-symbols-outlined">add</span>
+                <span>{{ 'table.search.addFilter' | uiT: 'Add filter' }}</span>
+              </button>
+              <button
+                type="button"
+                class="nvb-table-toolbar__button"
+                (click)="clearDetailedSearch()"
+                [attr.data-testid]="tid('filters-clear')"
+              >
+                <span class="material-symbols-outlined">ink_eraser</span>
+                <span>{{ 'table.search.clear' | uiT: 'Clear' }}</span>
+              </button>
+              <button
+                type="button"
+                class="nvb-table-toolbar__button nvb-table-toolbar__button--primary"
+                (click)="applyDetailedSearch()"
+                [attr.data-testid]="tid('filters-apply')"
+              >
+                <span class="material-symbols-outlined">check</span>
+                <span>{{ 'table.search.apply' | uiT: 'Apply' }}</span>
+              </button>
+              @if (savedFiltersEnabled()) {
+                <button [attr.data-testid]="tid('open-saved-filters')" type="button" class="nvb-table-toolbar__button" (click)="openSavedFilters()">
+                  <span class="material-symbols-outlined">bookmark</span>
+                  <span>{{ 'table.search.saved' | uiT: 'Saved filters' }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (stickyHeaderCloneVisible()) {
+          <div class="nvb-table-sticky-clone">
+            <div class="nvb-table-sticky-clone__viewport">
+              <table
+                class="nvb-table nvb-table-sticky-clone__table"
+                [class.nvb-table--grid]="tableStyle() === 'grid'"
+                [class.nvb-table--striped]="tableStyle() === 'striped'"
+                [style.width.px]="stickyHeaderTableWidth() || null"
+                [style.transform]="'translateX(' + -stickyHeaderScrollLeft() + 'px)'"
+              >
+                <thead>
+                  <tr class="nvb-table-sticky-clone__row">
+                    @if (showExpandChevronColumn()) {
+                      <th
+                        class="nvb-expand-column"
+                        [style.width.px]="stickyHeaderCellWidthAt(0)"
+                        [style.min-width.px]="stickyHeaderCellWidthAt(0)"
+                      ></th>
+                    }
+                    @if (selectionEnabled()) {
+                      <th
+                        class="nvb-select-column"
+                        [style.width.px]="
+                          stickyHeaderCellWidthAt(showExpandChevronColumn() ? 1 : 0)
+                        "
+                        [style.min-width.px]="
+                          stickyHeaderCellWidthAt(showExpandChevronColumn() ? 1 : 0)
+                        "
+                      >
+                        <input [attr.data-testid]="tid('sticky-select-all')"
+                          type="checkbox"
+                          class="nvb-control__checkbox-input"
+                          [checked]="allVisibleSelected()"
+                          (click)="$event.stopPropagation()"
+                          (change)="toggleSelectAllVisible($event)"
+                          [attr.aria-label]="
+                            model().selectAllLabel || ('table.selectAll' | uiT: 'Select all')
+                          "
+                        />
+                      </th>
+                    }
+
+                    @for (
+                      column of dataColumns();
+                      track column.id || column.key;
+                      let columnIndex = $index
+                    ) {
+                      <th [attr.data-testid]="tid('column-header', columnIndex)"
+                        [class]="columnAlignClass(column)"
+                        [class.nvb-sortable]="column.sortable"
+                        [class.nvb-sorted-active]="isSortedColumn(column)"
+                        [style.width.px]="
+                          stickyHeaderCellWidthAt(stickyHeaderDataColumnStartIndex() + columnIndex)
+                        "
+                        [style.min-width.px]="
+                          stickyHeaderCellWidthAt(stickyHeaderDataColumnStartIndex() + columnIndex)
+                        "
+                        (click)="onColumnHeaderClick(column, columnIndex, $event)"
+                      >
+                        @if (showColumnHeaderLabel(column)) {
+                          <span>{{ resolveColumnLabel(column) }}</span>
+                        }
+                        @if (column.sortable) {
+                          <span
+                            class="material-symbols-outlined nvb-sort-icon"
+                            [class.nvb-sort-icon--active]="isSortedColumn(column)"
+                          >
+                            {{ sortIndicator(column) }}
+                          </span>
+                        }
+                      </th>
+                    }
+
+                    @if (hasRowActions()) {
+                      <th
+                        class="nvb-action-column"
+                        [style.width.px]="stickyHeaderCellWidthAt(stickyHeaderActionColumnIndex())"
+                        [style.min-width.px]="
+                          stickyHeaderCellWidthAt(stickyHeaderActionColumnIndex())
+                        "
+                      >
+                        <div class="nvb-action-header">
+                          @if (showActionsHeaderLabel()) {
+                            <span class="nvb-action-header__label">{{
+                              model().actionsLabel || ('table.actions' | uiT: 'Actions')
+                            }}</span>
+                          }
+                        </div>
+                      </th>
+                    }
+                  </tr>
+                </thead>
+              </table>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <div
+      class="nvb-table-frame"
+      [class.nvb-table-frame--with-toolbar]="showToolbar() && !flatHeaderSurface()"
+      [class.nvb-table-frame--with-paginator]="model().paginator && !flatFooterSurface()"
+      [class.nvb-table-frame--with-detail-panel]="activeExpandedPanelContext() !== null"
+    >
+      <div
+        #tableScrollerRef
+        class="nvb-table-frame__scroller"
+        [class.nvb-table-frame__scroller--virtual]="virtualScrollEnabled()"
+        [style.max-height.px]="virtualScrollEnabled() ? virtualScrollViewportHeight() : null"
+        (scroll)="onTableScroll($event)"
+      >
+        <table
+          class="nvb-table"
+          [class.nvb-table--auto-stack]="model().responsiveMode === 'auto'"
+          [class.nvb-table--force-stack]="model().responsiveMode === 'stack'"
+          [class.nvb-table--grid]="tableStyle() === 'grid'"
+          [class.nvb-table--striped]="tableStyle() === 'striped'"
+          [class.nvb-table--row-hover]="rowHoverEnabled()"
+          [class.nvb-table--sticky-header]="stickyHeaderEnabled()"
+          [class.nvb-table--virtual-scroll]="virtualScrollEnabled()"
+          [attr.data-testid]="tid('root')"
+        >
+          <thead>
+            <tr #mainHeaderRowRef>
+              @if (showExpandChevronColumn()) {
+                <th class="nvb-expand-column"></th>
+              }
+              @if (selectionEnabled()) {
+                <th class="nvb-select-column">
+                  <input
+                    type="checkbox"
+                    class="nvb-control__checkbox-input"
+                    [checked]="allVisibleSelected()"
+                    (click)="$event.stopPropagation()"
+                    (change)="toggleSelectAllVisible($event)"
+                    [attr.data-testid]="tid('select-all')"
+                    [attr.aria-label]="
+                      model().selectAllLabel || ('table.selectAll' | uiT: 'Select all')
+                    "
+                  />
+                </th>
+              }
+
+              @for (
+                column of dataColumns();
+                track column.id || column.key;
+                let columnIndex = $index
+              ) {
+                <th
+                  [class]="columnAlignClass(column)"
+                  [class.nvb-sortable]="column.sortable"
+                  [class.nvb-column-focused]="isColumnFocused(column, columnIndex)"
+                  [class.nvb-sorted-active]="isSortedColumn(column)"
+                  [style.width]="columnWidthStyle(column)"
+                  [tabIndex]="isEditor() ? 0 : -1"
+                  (focus)="onColumnHeaderFocus(column, columnIndex)"
+                  (click)="onColumnHeaderClick(column, columnIndex, $event)"
+                  [attr.data-testid]="tid('header', columnTestToken(column, columnIndex))"
+                >
+                  @if (showColumnHeaderLabel(column)) {
+                    <span>{{ resolveColumnLabel(column) }}</span>
+                  }
+                  @if (column.sortable) {
+                    <span
+                      class="material-symbols-outlined nvb-sort-icon"
+                      [class.nvb-sort-icon--active]="isSortedColumn(column)"
+                    >
+                      {{ sortIndicator(column) }}
+                    </span>
+                  }
+                </th>
+              }
+              @if (hasRowActions()) {
+                <th class="nvb-action-column">
+                  <div class="nvb-action-header">
+                    @if (showActionsHeaderLabel()) {
+                      <span class="nvb-action-header__label">{{
+                        model().actionsLabel || ('table.actions' | uiT: 'Actions')
+                      }}</span>
+                    }
+
+                    @if (hasSelectionActions() && selectedRowsCount() > 0) {
+                      @if (visibleSelectionActions(); as selectionActions) {
+                        @if (selectionActions.length > 0) {
+                          <div class="nvb-selection-actions">
+                            <button [attr.data-testid]="tid('selection-actions-toggle')"
+                              type="button"
+                              class="nvb-selection-actions__toggle"
+                              (click)="toggleSelectionActionMenu(selectionActions.length, $event)"
+                              [attr.aria-label]="
+                                selectionActionsLabel() | uiT: selectionActionsLabel()
+                              "
+                            >
+                              <span class="material-symbols-outlined">checklist</span>
+                              <span class="nvb-selection-actions__count">{{
+                                selectedRowsCount()
+                              }}</span>
+                            </button>
+
+                            @if (openSelectionActionMenu()) {
+                              <div [attr.data-testid]="tid('selection-actions-menu')"
+                                class="nvb-selection-actions__menu"
+                                [class.nvb-selection-actions__menu--top]="
+                                  selectionActionMenuPosition() === 'top'
+                                "
+                                [ngStyle]="selectionActionMenuStyle()"
+                                (click)="$event.stopPropagation()"
+                              >
+                                @for (action of selectionActions; track action.id || $index; let tidIndex6 = $index) {
+                                  <button [attr.data-testid]="tid('run-selection-action', tidIndex6)"
+                                    type="button"
+                                    (click)="runSelectionAction(action, $event)"
+                                  >
+                                    @if (resolveActionIcon(action); as actionIcon) {
+                                      <nvb-icon
+                                        class="nvb-table-action-icon"
+                                        [name]="actionIcon"
+                                      ></nvb-icon>
+                                    }
+                                    <span>{{ resolveActionLabel(action) }}</span>
+                                  </button>
+                                }
+                              </div>
+                            }
+                          </div>
+                        }
+                      }
+                    }
+                  </div>
+                </th>
+              }
+            </tr>
+          </thead>
+
+          <tbody>
+            @if (showInitialSkeleton()) {
+              @for (rowIndex of initialSkeletonRows(); track rowIndex) {
+                <tr
+                  class="nvb-table-skeleton__row"
+                  aria-hidden="true"
+                  [attr.data-testid]="tid('skeleton-row', rowIndex)"
+                >
+                  @if (showExpandChevronColumn()) {
+                    <td class="nvb-expand-cell">
+                      <span class="nvb-table-skeleton__dot"></span>
+                    </td>
+                  }
+                  @if (selectionEnabled()) {
+                    <td class="nvb-select-cell">
+                      <span class="nvb-table-skeleton__dot"></span>
+                    </td>
+                  }
+                  @for (
+                    column of dataColumns();
+                    track column.id || column.key;
+                    let columnIndex = $index
+                  ) {
+                    <td [class]="columnAlignClass(column)">
+                      <span
+                        class="nvb-table-skeleton__line"
+                        [style.width]="initialSkeletonCellWidth(rowIndex, columnIndex)"
+                      ></span>
+                    </td>
+                  }
+                  @if (hasRowActions()) {
+                    <td class="nvb-action-cell">
+                      <span class="nvb-table-skeleton__dot nvb-table-skeleton__dot--action"></span>
+                    </td>
+                  }
+                </tr>
+              }
+            } @else {
+              @if (!loading() && visibleRows().length === 0) {
+                <tr>
+                  <td
+                    class="nvb-empty-cell"
+                    [attr.data-testid]="tid('empty')"
+                    [attr.colspan]="
+                      dataColumns().length +
+                      (hasRowActions() ? 1 : 0) +
+                      (selectionEnabled() ? 1 : 0) +
+                      (showExpandChevronColumn() ? 1 : 0)
+                    "
+                  >
+                    {{ model().emptyMessage ? (model().emptyMessage | dynamicText: model()) : ('table.empty' | uiT: 'No data') }}
+                  </td>
+                </tr>
+                @if (expandedUsesInline() && editorExpandedPreviewContext(); as expandedContext) {
+                  <tr
+                    class="nvb-table-expanded-inline-row nvb-table-expanded-inline-row--preview"
+                    [attr.data-row-key]="expandedContext.key"
+                  >
+                    <td
+                      class="nvb-table-expanded-inline-row__cell"
+                      [attr.colspan]="expandedInlineColspan()"
+                    >
+                      <div class="nvb-table-expanded-inline-row__content">
+                        <ng-container
+                          [ngTemplateOutlet]="expandedContentTemplate"
+                          [ngTemplateOutletContext]="{ expandedContext: expandedContext }"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+
+              @if (virtualScrollEnabled() && virtualTopSpacerHeight() > 0) {
+                <tr class="nvb-table-virtual-spacer-row" aria-hidden="true">
+                  <td
+                    class="nvb-table-virtual-spacer-cell"
+                    [attr.colspan]="expandedInlineColspan()"
+                    [style.height.px]="virtualTopSpacerHeight()"
+                  ></td>
+                </tr>
+              }
+
+              @for (
+                renderedRow of renderedRows();
+                track rowTrackKey(renderedRow.row, renderedRow.visibleIndex)
+              ) {
+                @let row = renderedRow.row;
+                @let rowIndex = renderedRow.visibleIndex;
+                <tr
+                  [class.nvb-table__row--active]="isRowActive(row, rowIndex)"
+                  [class.nvb-table__row--expanded]="isRowExpanded(row, rowIndex)"
+                  [class.nvb-table__row--editing]="isInlineEditRow(row, rowIndex)"
+                  (click)="onRowClick(row, rowIndex, $event)"
+                  (dblclick)="onRowDoubleClick(row, rowIndex, $event)"
+                  [attr.data-testid]="tid('row', rowIndex)"
+                >
+                  @if (showExpandChevronColumn()) {
+                    <td class="nvb-expand-cell">
+                      @if (showExpandToggle(row, rowIndex)) {
+                        <button
+                          type="button"
+                          class="nvb-expand-toggle"
+                          [class.nvb-expand-toggle--expanded]="isRowExpanded(row, rowIndex)"
+                          (click)="toggleRowExpand(row, rowIndex, $event)"
+                          [attr.data-testid]="tid('expand', rowIndex)"
+                          [attr.aria-label]="resolveExpandToggleLabel(row, rowIndex)"
+                          [attr.aria-expanded]="isRowExpanded(row, rowIndex)"
+                        >
+                          <span class="material-symbols-outlined">{{
+                            resolveExpandToggleIcon(row, rowIndex)
+                          }}</span>
+                        </button>
+                      }
+                    </td>
+                  }
+                  @if (selectionEnabled()) {
+                    <td
+                      class="nvb-select-cell"
+                      [attr.data-label]="model().selectLabel || ('table.select' | uiT: 'Select')"
+                    >
+                      <input
+                        type="checkbox"
+                        class="nvb-control__checkbox-input"
+                        [checked]="isRowSelected(row, rowIndex)"
+                        (click)="$event.stopPropagation()"
+                        (change)="toggleRowSelection(row, rowIndex, $event)"
+                        [attr.data-testid]="tid('select', rowIndex)"
+                        [attr.aria-label]="
+                          model().selectRowLabel || ('table.selectRow' | uiT: 'Select row')
+                        "
+                      />
+                    </td>
+                  }
+
+                  @if (rowTemplateEnabled()) {
+                    <td
+                      class="nvb-table-row-template-cell"
+                      data-label=""
+                      [attr.colspan]="rowTemplateColspan()"
+                    >
+                      <div [attr.data-testid]="tid('template-content', rowIndex)"
+                        class="nvb-table-row-template-host"
+                        [attr.data-nvb-template-scope]="templateScopeId"
+                        [innerHTML]="(resolveRowTemplateHtml(row, rowIndex) || '') | nvbTemplateHtml"
+                        (click)="onTemplateContentClick($event, row, row)"
+                      ></div>
+                    </td>
+                  } @else {
+                    @for (
+                      column of dataColumns();
+                      track column.id || column.key;
+                      let cellColumnIndex = $index
+                    ) {
+                      <td
+                        [attr.data-label]="resolveColumnDataLabel(column)"
+                        [class]="columnAlignClass(column)"
+                        [attr.data-testid]="
+                          tid('cell', rowIndex, columnTestToken(column, cellColumnIndex))
+                        "
+                      >
+                        <div class="nvb-table-cell-content">
+                          <div class="nvb-table-cell-content__value">
+                            @if (isInlineEditRow(row, rowIndex) && isInlineEditableColumn(column)) {
+                              @switch (resolveInlineEditorType(column)) {
+                                @case ('textarea') {
+                                  <textarea [attr.data-testid]="tid('textarea', rowIndex, cellColumnIndex)"
+                                    class="nvb-table-inline-edit nvb-table-inline-edit--textarea"
+                                    rows="2"
+                                    [ngModel]="resolveInlineEditorValue(column)"
+                                    (ngModelChange)="updateInlineEditValue(column, $event)"
+                                    (click)="$event.stopPropagation()"
+                                    [placeholder]="resolveInlineEditorPlaceholder(column)"
+                                  ></textarea>
+                                }
+                                @case ('number') {
+                                  <input [attr.data-testid]="tid('number-input', rowIndex, cellColumnIndex)"
+                                    class="nvb-table-inline-edit"
+                                    type="number"
+                                    [ngModel]="resolveInlineEditorValue(column)"
+                                    (ngModelChange)="updateInlineEditValue(column, $event)"
+                                    (click)="$event.stopPropagation()"
+                                    [placeholder]="resolveInlineEditorPlaceholder(column)"
+                                  />
+                                }
+                                @case ('date') {
+                                  <input [attr.data-testid]="tid('date-input', rowIndex, cellColumnIndex)"
+                                    class="nvb-table-inline-edit"
+                                    type="date"
+                                    [ngModel]="resolveInlineEditorValue(column)"
+                                    (ngModelChange)="updateInlineEditValue(column, $event)"
+                                    (click)="$event.stopPropagation()"
+                                    [placeholder]="resolveInlineEditorPlaceholder(column)"
+                                  />
+                                }
+                                @case ('checkbox') {
+                                  <label [attr.data-testid]="tid('label', rowIndex, cellColumnIndex)"
+                                    class="nvb-table-interactive-control nvb-table-interactive-control--checkbox nvb-single-checkbox"
+                                    (click)="$event.stopPropagation()"
+                                  >
+                                    <input [attr.data-testid]="tid('checkbox-input', rowIndex, cellColumnIndex)"
+                                      class="nvb-single-checkbox__input nvb-control__checkbox-input"
+                                      type="checkbox"
+                                      [checked]="!!resolveInlineEditorValue(column)"
+                                      (click)="$event.stopPropagation()"
+                                      (change)="
+                                        updateInlineEditValue(
+                                          column,
+                                          $any($event.target).checked,
+                                          $event
+                                        )
+                                      "
+                                    />
+                                  </label>
+                                }
+                                @case ('toggle') {
+                                  <label [attr.data-testid]="tid('label-2', rowIndex, cellColumnIndex)"
+                                    class="nvb-table-interactive-control nvb-table-interactive-control--toggle nvb-toggle-switch"
+                                    (click)="$event.stopPropagation()"
+                                  >
+                                    <input [attr.data-testid]="tid('checkbox-input-2', rowIndex, cellColumnIndex)"
+                                      class="nvb-toggle-switch__input"
+                                      type="checkbox"
+                                      [checked]="!!resolveInlineEditorValue(column)"
+                                      (click)="$event.stopPropagation()"
+                                      (change)="
+                                        updateInlineEditValue(
+                                          column,
+                                          $any($event.target).checked,
+                                          $event
+                                        )
+                                      "
+                                    />
+                                    <span class="nvb-toggle-switch__track">
+                                      <span class="nvb-toggle-switch__thumb"></span>
+                                    </span>
+                                  </label>
+                                }
+                                @case ('select') {
+                                  <select [attr.data-testid]="tid('select', rowIndex, cellColumnIndex)"
+                                    class="nvb-table-inline-edit"
+                                    [ngModel]="resolveInlineEditorValue(column)"
+                                    (ngModelChange)="updateInlineEditValue(column, $event)"
+                                    (click)="$event.stopPropagation()"
+                                  >
+                                    <option [ngValue]="null">
+                                      {{
+                                        resolveInlineEditorPlaceholder(column) ||
+                                          ('table.inlineEdit.select' | uiT: 'Select')
+                                      }}
+                                    </option>
+                                    @for (
+                                      option of resolveInlineSelectOptions(column);
+                                      track $index
+                                    ) {
+                                      <option [ngValue]="option.rawValue">
+                                        {{ option.label }}
+                                      </option>
+                                    }
+                                  </select>
+                                }
+                                @default {
+                                  <input [attr.data-testid]="tid('text-input', rowIndex, cellColumnIndex)"
+                                    class="nvb-table-inline-edit"
+                                    type="text"
+                                    [ngModel]="resolveInlineEditorValue(column)"
+                                    (ngModelChange)="updateInlineEditValue(column, $event)"
+                                    (click)="$event.stopPropagation()"
+                                    [placeholder]="resolveInlineEditorPlaceholder(column)"
+                                  />
+                                }
+                              }
+                            } @else if (isToggleSwitchColumn(column)) {
+                              <label [attr.data-testid]="tid('label-3', rowIndex, cellColumnIndex)"
+                                class="nvb-table-interactive-control nvb-table-interactive-control--toggle nvb-toggle-switch"
+                                [class.nvb-toggle-switch--disabled]="
+                                  !isInteractiveColumnEnabled(row, column)
+                                "
+                                (click)="$event.stopPropagation()"
+                              >
+                                <input [attr.data-testid]="tid('checkbox-input-3', rowIndex, cellColumnIndex)"
+                                  class="nvb-toggle-switch__input"
+                                  type="checkbox"
+                                  [checked]="resolveInteractiveColumnChecked(row, column)"
+                                  [disabled]="!isInteractiveColumnEnabled(row, column)"
+                                  [attr.aria-label]="resolveInteractiveColumnAriaLabel(column)"
+                                  (click)="$event.stopPropagation()"
+                                  (change)="onInteractiveColumnChange(row, column, $event)"
+                                />
+                                <span class="nvb-toggle-switch__track">
+                                  <span class="nvb-toggle-switch__thumb"></span>
+                                </span>
+                              </label>
+                            } @else if (isSingleCheckboxColumn(column)) {
+                              <label [attr.data-testid]="tid('label-4', rowIndex, cellColumnIndex)"
+                                class="nvb-table-interactive-control nvb-table-interactive-control--checkbox nvb-single-checkbox"
+                                [class.nvb-single-checkbox--disabled]="
+                                  !isInteractiveColumnEnabled(row, column)
+                                "
+                                (click)="$event.stopPropagation()"
+                              >
+                                <input [attr.data-testid]="tid('checkbox-input-4', rowIndex, cellColumnIndex)"
+                                  class="nvb-single-checkbox__input nvb-control__checkbox-input"
+                                  type="checkbox"
+                                  [checked]="resolveInteractiveColumnChecked(row, column)"
+                                  [disabled]="!isInteractiveColumnEnabled(row, column)"
+                                  [attr.aria-label]="resolveInteractiveColumnAriaLabel(column)"
+                                  (click)="$event.stopPropagation()"
+                                  (change)="onInteractiveColumnChange(row, column, $event)"
+                                />
+                              </label>
+                            } @else if (isElementColumn(column)) {
+                              @if (
+                                getCellElementModel(row, rowIndex, column, cellColumnIndex);
+                                as cellElement
+                              ) {
+                                <div [attr.data-testid]="tid('cell-element', rowIndex, cellColumnIndex)"
+                                  class="nvb-table-cell-element"
+                                  (click)="onCellElementPointerEvent(column, $event)"
+                                  (dblclick)="onCellElementPointerEvent(column, $event)"
+                                >
+                                  <!-- Tracking the model itself makes the control belong to
+                                       its row: swapping in another row's model rebuilds it
+                                       instead of leaving the previous row's state on screen. -->
+                                  @for (cellModel of [cellElement]; track cellModel) {
+                                    <runtime-lazy-element-outlet [model]="cellModel" />
+                                  }
+                                </div>
+                              }
+                            } @else if (resolveStatusBadge(row, column); as statusBadge) {
+                              <span
+                                class="nvb-status-pill"
+                                [class]="'nvb-status-pill nvb-status-pill--' + statusBadge.tone"
+                                [class.nvb-status-pill--rounded]="statusBadge.rounded"
+                              >
+                                @if (statusBadge.icon) {
+                                  <nvb-icon
+                                    class="nvb-status-pill__icon"
+                                    [name]="statusBadge.icon"
+                                  ></nvb-icon>
+                                }
+                                {{ statusBadge.label }}
+                              </span>
+                            } @else if (resolveCellHtml(row, column); as cellHtml) {
+                              <div [attr.data-testid]="tid('template-content', rowIndex, cellColumnIndex)"
+                                class="nvb-table-template-host"
+                                [attr.data-nvb-template-scope]="templateScopeId"
+                                [innerHTML]="cellHtml | nvbTemplateHtml"
+                                (click)="
+                                  onTemplateContentClick($event, row, resolveCellValue(row, column))
+                                "
+                              ></div>
+                            } @else {
+                              {{ resolveCellText(row, column) }}
+                            }
+                          </div>
+
+                          @if (!isInteractiveColumn(column)) {
+                            @if (visibleColumnCellActions(row, column); as columnActions) {
+                              @if (columnActions.length > 0) {
+                                <div [attr.data-testid]="tid('cell-actions', rowIndex, cellColumnIndex)"
+                                  class="nvb-table-cell-actions"
+                                  [class.nvb-table-cell-actions--icon]="
+                                    columnCellActionsUseIconButtons(column)
+                                  "
+                                  (click)="$event.stopPropagation()"
+                                >
+                                  @if (columnCellActionsUseDropdown(column)) {
+                                    <nvb-select [testId]="tid('select-2', rowIndex, cellColumnIndex)"
+                                      class="nvb-table-cell-actions__select"
+                                      (change)="onColumnCellActionSelect(row, column, $event)"
+                                    >
+                                      <option value="">
+                                        {{ resolveColumnCellActionsPlaceholder(column) }}
+                                      </option>
+                                      @for (action of columnActions; track action.id || $index) {
+                                        <option [value]="'id:' + (action.id || $index)">
+                                          {{ resolveActionLabel(action) }}
+                                        </option>
+                                      }
+                                    </nvb-select>
+                                  } @else {
+                                    @for (action of columnActions; track action.id || $index; let tidIndex7 = $index) {
+                                      <button [attr.data-testid]="tid('run-column-cell-action', rowIndex, cellColumnIndex, tidIndex7)"
+                                        type="button"
+                                        class="nvb-table-cell-actions__button"
+                                        [class.nvb-table-cell-actions__button--icon-only]="
+                                          columnCellActionsUseIconButtons(column) ||
+                                          actionHidesText(action)
+                                        "
+                                        [attr.title]="resolveActionLabel(action)"
+                                        [attr.aria-label]="resolveActionLabel(action)"
+                                        (click)="runColumnCellAction(action, row, $event, column)"
+                                      >
+                                        @if (resolveActionIcon(action); as actionIcon) {
+                                          <nvb-icon
+                                            class="nvb-table-action-icon"
+                                            [name]="actionIcon"
+                                          ></nvb-icon>
+                                        }
+                                        @if (
+                                          actionRendersText(
+                                            action,
+                                            columnCellActionsUseButtons(column)
+                                          )
+                                        ) {
+                                          <span>{{ resolveActionLabel(action) }}</span>
+                                        }
+                                      </button>
+                                    }
+                                  }
+                                </div>
+                              }
+                            }
+                          }
+                        </div>
+                      </td>
+                    }
+                  }
+
+                  @if (hasRowActions()) {
+                    <td
+                      class="nvb-action-cell"
+                      [attr.data-label]="model().actionsLabel || ('table.actions' | uiT: 'Actions')"
+                    >
+                      @if (visibleRowActions(row); as rowActions) {
+                        @let rowEditing = isInlineEditRow(row, rowIndex);
+                        @let inlineActionsEnabled =
+                          inlineEditEnabled() && hasInlineEditableColumns();
+                        @if (inlineActionsEnabled || rowActions.length > 0) {
+                          <div class="nvb-row-actions nvb-row-actions--inline">
+                            @if (inlineActionsEnabled) {
+                              @if (rowEditing) {
+                                <button [attr.data-testid]="tid('inline-save', rowIndex)"
+                                  type="button"
+                                  class="nvb-row-actions__inline-button"
+                                  [disabled]="isInlineEditBusy(row, rowIndex)"
+                                  (click)="saveInlineEdit(row, rowIndex, $event)"
+                                >
+                                  <span class="material-symbols-outlined">save</span>
+                                  <span>{{
+                                    isInlineEditBusy(row, rowIndex)
+                                      ? ('table.inlineEdit.saving' | uiT: 'Saving')
+                                      : ('table.inlineEdit.save' | uiT: 'Save')
+                                  }}</span>
+                                </button>
+                                <button [attr.data-testid]="tid('inline-cancel', rowIndex)"
+                                  type="button"
+                                  class="nvb-row-actions__inline-button"
+                                  [disabled]="isInlineEditBusy(row, rowIndex)"
+                                  (click)="cancelInlineEdit($event)"
+                                >
+                                  <span class="material-symbols-outlined">close</span>
+                                  <span>{{ 'table.inlineEdit.cancel' | uiT: 'Cancel' }}</span>
+                                </button>
+                              } @else {
+                                <button
+                                  type="button"
+                                  class="nvb-row-actions__inline-button"
+                                  (click)="startInlineEdit(row, rowIndex, $event)"
+                                  [attr.data-testid]="tid('row-edit', rowIndex)"
+                                >
+                                  <span class="material-symbols-outlined">edit</span>
+                                  <span>{{ 'table.inlineEdit.edit' | uiT: 'Edit' }}</span>
+                                </button>
+                              }
+                            }
+
+                            @if (!rowEditing && rowActions.length > 0) {
+                              @if (rowActionsUseDropdown()) {
+                                <div class="nvb-row-actions">
+                                  <button
+                                    type="button"
+                                    class="nvb-row-actions__toggle"
+                                    [class.nvb-row-actions__toggle--borderless]="
+                                      rowActionsUseBorderlessDropdownToggle()
+                                    "
+                                    (click)="toggleActionMenu(rowIndex, rowActions.length, $event)"
+                                    [attr.data-testid]="tid('row-actions', rowIndex)"
+                                    [attr.aria-label]="
+                                      model().actionsLabel || ('table.actions' | uiT: 'Actions')
+                                    "
+                                  >
+                                    <span class="material-symbols-outlined">more_vert</span>
+                                  </button>
+
+                                  @if (openActionMenuRow() === rowIndex) {
+                                    <div [attr.data-testid]="tid('menu', rowIndex)"
+                                      class="nvb-row-actions__menu"
+                                      [class.nvb-row-actions__menu--top]="
+                                        rowActionMenuPosition() === 'top'
+                                      "
+                                      [ngStyle]="rowActionMenuStyle()"
+                                      (click)="$event.stopPropagation()"
+                                    >
+                                      @for (
+                                        action of rowActions;
+                                        track action.id || $index;
+                                        let actionIndex = $index
+                                      ) {
+                                        <button
+                                          type="button"
+                                          (click)="runRowAction(action, row, $event)"
+                                          [attr.data-testid]="
+                                            tid(
+                                              'row-action',
+                                              rowIndex,
+                                              actionTestToken(action, actionIndex)
+                                            )
+                                          "
+                                        >
+                                          @if (resolveActionIcon(action); as actionIcon) {
+                                            <nvb-icon
+                                              class="nvb-table-action-icon"
+                                              [name]="actionIcon"
+                                            ></nvb-icon>
+                                          }
+                                          <span>{{ resolveActionLabel(action) }}</span>
+                                        </button>
+                                      }
+                                    </div>
+                                  }
+                                </div>
+                              } @else {
+                                @for (
+                                  action of rowActions;
+                                  track action.id || $index;
+                                  let actionIndex = $index
+                                ) {
+                                  <button
+                                    type="button"
+                                    class="nvb-row-actions__inline-button"
+                                    [class.nvb-row-actions__inline-button--icon-only]="
+                                      rowActionsUseIconButtons() || actionHidesText(action)
+                                    "
+                                    [attr.title]="resolveActionLabel(action)"
+                                    [attr.aria-label]="resolveActionLabel(action)"
+                                    (click)="runRowAction(action, row, $event)"
+                                    [attr.data-testid]="
+                                      tid('row-action', rowIndex, actionTestToken(action, actionIndex))
+                                    "
+                                  >
+                                    @if (resolveActionIcon(action); as actionIcon) {
+                                      <nvb-icon
+                                        class="nvb-table-action-icon"
+                                        [name]="actionIcon"
+                                      ></nvb-icon>
+                                    }
+                                    @if (actionRendersText(action, rowActionsUseButtons())) {
+                                      <span>{{ resolveActionLabel(action) }}</span>
+                                    }
+                                  </button>
+                                }
+                              }
+                            }
+                          </div>
+                        } @else {
+                          <span class="nvb-row-actions__empty">-</span>
+                        }
+                      }
+                    </td>
+                  }
+                </tr>
+                @if (expandedUsesInline() && isRowExpanded(row, rowIndex)) {
+                  <tr
+                    class="nvb-table-expanded-inline-row"
+                    [attr.data-row-key]="resolveRowExpansionKey(row, rowIndex)"
+                  >
+                    <td
+                      class="nvb-table-expanded-inline-row__cell"
+                      [attr.colspan]="expandedInlineColspan()"
+                    >
+                      <div class="nvb-table-expanded-inline-row__content">
+                        <ng-container
+                          [ngTemplateOutlet]="expandedContentTemplate"
+                          [ngTemplateOutletContext]="{
+                            expandedContext: {
+                              key: resolveRowExpansionKey(row, rowIndex),
+                              row: row,
+                              rowIndex: rowIndex,
+                            },
+                          }"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                }
+                @if (
+                  expandedUsesInline() &&
+                    isEditor() &&
+                    rowIndex === 0 &&
+                    !isRowExpanded(row, rowIndex) &&
+                    editorExpandedPreviewContext();
+                  as expandedContext
+                ) {
+                  <tr
+                    class="nvb-table-expanded-inline-row nvb-table-expanded-inline-row--preview"
+                    [attr.data-row-key]="expandedContext.key"
+                  >
+                    <td
+                      class="nvb-table-expanded-inline-row__cell"
+                      [attr.colspan]="expandedInlineColspan()"
+                    >
+                      <div class="nvb-table-expanded-inline-row__content">
+                        <ng-container
+                          [ngTemplateOutlet]="expandedContentTemplate"
+                          [ngTemplateOutletContext]="{ expandedContext: expandedContext }"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+
+              @if (virtualScrollEnabled() && virtualBottomSpacerHeight() > 0) {
+                <tr class="nvb-table-virtual-spacer-row" aria-hidden="true">
+                  <td
+                    class="nvb-table-virtual-spacer-cell"
+                    [attr.colspan]="expandedInlineColspan()"
+                    [style.height.px]="virtualBottomSpacerHeight()"
+                  ></td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <ng-template #expandedContentTemplate let-expandedContext="expandedContext">
+        @if (
+          expansionEnabled() && isExpandedRowsLoading(expandedContext.row, expandedContext.rowIndex)
+        ) {
+          <div class="nvb-expanded-row__loading">
+            {{ resolveExpandedLoadingMessage() | uiT: 'Loading details...' }}
+          </div>
+        } @else if (
+          resolveExpandedRowsError(expandedContext.row, expandedContext.rowIndex);
+          as expandedError
+        ) {
+          <div class="nvb-expanded-row__error">
+            {{ expandedError | uiT: 'Failed to load details.' }}
+          </div>
+        } @else if (
+          expansionEnabled() &&
+            resolveExpandedTemplateHtml(expandedContext.row, expandedContext.rowIndex);
+          as expandedTemplateHtml
+        ) {
+          <div [attr.data-testid]="tid('expanded-template')"
+            class="nvb-expanded-row__template"
+            [attr.data-nvb-template-scope]="templateScopeId"
+            [innerHTML]="expandedTemplateHtml | nvbTemplateHtml"
+            (click)="
+              onTemplateContentClick(
+                $event,
+                expandedContext.row,
+                resolveExpandedRows(expandedContext.row, expandedContext.rowIndex),
+                expandedContext.row
+              )
+            "
+          ></div>
+        } @else if (
+          expansionEnabled() &&
+          shouldRenderExpandedNestedTable(expandedContext.row, expandedContext.rowIndex)
+        ) {
+          @let expandedRows = resolveExpandedRows(expandedContext.row, expandedContext.rowIndex);
+          <table class="nvb-nested-table">
+            <thead>
+              <tr>
+                @for (
+                  column of expandedDataColumns();
+                  track column.id || column.key;
+                  let columnIndex = $index
+                ) {
+                  <th [attr.data-testid]="tid('expanded-column-header', columnIndex)"
+                    [class]="columnAlignClass(column)"
+                    [class.nvb-column-focused]="isExpandedColumnFocused(column, columnIndex)"
+                    [class.nvb-nested-table__header--focusable]="isEditor()"
+                    [style.width]="columnWidthStyle(column)"
+                    [tabIndex]="isEditor() ? 0 : -1"
+                    (focus)="onExpandedColumnHeaderFocus(column, columnIndex)"
+                    (click)="onExpandedColumnHeaderClick(column, columnIndex, $event)"
+                  >
+                    @if (showColumnHeaderLabel(column)) {
+                      {{ resolveColumnLabel(column) }}
+                    }
+                  </th>
+                }
+                @if (hasExpandedRowActions()) {
+                  <th class="nvb-action-column">
+                    @if (showActionsHeaderLabel()) {
+                      {{ model().actionsLabel || ('table.actions' | uiT: 'Actions') }}
+                    }
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (expandedRow of expandedRows; track $index; let tidIndex8 = $index) {
+                <tr>
+                  @for (column of expandedDataColumns(); track column.id || column.key; let tidIndex9 = $index) {
+                    <td
+                      [attr.data-label]="resolveColumnDataLabel(column)"
+                      [class]="columnAlignClass(column)"
+                    >
+                      <div class="nvb-table-cell-content">
+                        <div class="nvb-table-cell-content__value">
+                          @if (isToggleSwitchColumn(column)) {
+                            <label [attr.data-testid]="tid('label', tidIndex8, tidIndex9)"
+                              class="nvb-table-interactive-control nvb-table-interactive-control--toggle nvb-toggle-switch"
+                              [class.nvb-toggle-switch--disabled]="
+                                !isInteractiveColumnEnabled(
+                                  expandedRow,
+                                  column,
+                                  expandedContext.row
+                                )
+                              "
+                              (click)="$event.stopPropagation()"
+                            >
+                              <input [attr.data-testid]="tid('checkbox-input', tidIndex8, tidIndex9)"
+                                class="nvb-toggle-switch__input"
+                                type="checkbox"
+                                [checked]="
+                                  resolveInteractiveColumnChecked(
+                                    expandedRow,
+                                    column,
+                                    expandedContext.row
+                                  )
+                                "
+                                [disabled]="
+                                  !isInteractiveColumnEnabled(
+                                    expandedRow,
+                                    column,
+                                    expandedContext.row
+                                  )
+                                "
+                                [attr.aria-label]="resolveInteractiveColumnAriaLabel(column)"
+                                (click)="$event.stopPropagation()"
+                                (change)="
+                                  onInteractiveColumnChange(
+                                    expandedRow,
+                                    column,
+                                    $event,
+                                    expandedContext.row
+                                  )
+                                "
+                              />
+                              <span class="nvb-toggle-switch__track">
+                                <span class="nvb-toggle-switch__thumb"></span>
+                              </span>
+                            </label>
+                          } @else if (isSingleCheckboxColumn(column)) {
+                            <label [attr.data-testid]="tid('label-2', tidIndex8, tidIndex9)"
+                              class="nvb-table-interactive-control nvb-table-interactive-control--checkbox nvb-single-checkbox"
+                              [class.nvb-single-checkbox--disabled]="
+                                !isInteractiveColumnEnabled(
+                                  expandedRow,
+                                  column,
+                                  expandedContext.row
+                                )
+                              "
+                              (click)="$event.stopPropagation()"
+                            >
+                              <input [attr.data-testid]="tid('checkbox-input-2', tidIndex8, tidIndex9)"
+                                class="nvb-single-checkbox__input nvb-control__checkbox-input"
+                                type="checkbox"
+                                [checked]="
+                                  resolveInteractiveColumnChecked(
+                                    expandedRow,
+                                    column,
+                                    expandedContext.row
+                                  )
+                                "
+                                [disabled]="
+                                  !isInteractiveColumnEnabled(
+                                    expandedRow,
+                                    column,
+                                    expandedContext.row
+                                  )
+                                "
+                                [attr.aria-label]="resolveInteractiveColumnAriaLabel(column)"
+                                (click)="$event.stopPropagation()"
+                                (change)="
+                                  onInteractiveColumnChange(
+                                    expandedRow,
+                                    column,
+                                    $event,
+                                    expandedContext.row
+                                  )
+                                "
+                              />
+                            </label>
+                          } @else if (
+                            resolveStatusBadge(expandedRow, column);
+                            as expandedStatusBadge
+                          ) {
+                            <span
+                              class="nvb-status-pill"
+                              [class]="'nvb-status-pill nvb-status-pill--' + expandedStatusBadge.tone"
+                              [class.nvb-status-pill--rounded]="expandedStatusBadge.rounded"
+                            >
+                              @if (expandedStatusBadge.icon) {
+                                <nvb-icon
+                                  class="nvb-status-pill__icon"
+                                  [name]="expandedStatusBadge.icon"
+                                ></nvb-icon>
+                              }
+                              {{ expandedStatusBadge.label }}
+                            </span>
+                          } @else if (resolveCellHtml(expandedRow, column); as expandedCellHtml) {
+                            <div [attr.data-testid]="tid('template-content', tidIndex8, tidIndex9)"
+                              class="nvb-table-template-host"
+                              [attr.data-nvb-template-scope]="templateScopeId"
+                              [innerHTML]="expandedCellHtml | nvbTemplateHtml"
+                              (click)="
+                                onTemplateContentClick(
+                                  $event,
+                                  expandedRow,
+                                  resolveCellValue(expandedRow, column),
+                                  expandedContext.row
+                                )
+                              "
+                            ></div>
+                          } @else {
+                            {{ resolveCellText(expandedRow, column) }}
+                          }
+                        </div>
+
+                        @if (!isInteractiveColumn(column)) {
+                          @if (
+                            visibleColumnCellActions(expandedRow, column, expandedContext.row);
+                            as columnActions
+                          ) {
+                            @if (columnActions.length > 0) {
+                              <div [attr.data-testid]="tid('div', tidIndex8, tidIndex9)"
+                                class="nvb-table-cell-actions"
+                                [class.nvb-table-cell-actions--icon]="
+                                  columnCellActionsUseIconButtons(column)
+                                "
+                                (click)="$event.stopPropagation()"
+                              >
+                                @if (columnCellActionsUseDropdown(column)) {
+                                  <nvb-select [testId]="tid('select', tidIndex8, tidIndex9)"
+                                    class="nvb-table-cell-actions__select"
+                                    (change)="
+                                      onColumnCellActionSelect(
+                                        expandedRow,
+                                        column,
+                                        $event,
+                                        expandedContext.row
+                                      )
+                                    "
+                                  >
+                                    <option value="">
+                                      {{ resolveColumnCellActionsPlaceholder(column) }}
+                                    </option>
+                                    @for (action of columnActions; track action.id || $index) {
+                                      <option [value]="'id:' + (action.id || $index)">
+                                        {{ resolveActionLabel(action) }}
+                                      </option>
+                                    }
+                                  </nvb-select>
+                                } @else {
+                                  @for (action of columnActions; track action.id || $index; let tidIndex10 = $index) {
+                                    <button [attr.data-testid]="tid('run-column-cell-action', tidIndex8, tidIndex9, tidIndex10)"
+                                      type="button"
+                                      class="nvb-table-cell-actions__button"
+                                      [class.nvb-table-cell-actions__button--icon-only]="
+                                        columnCellActionsUseIconButtons(column) ||
+                                        actionHidesText(action)
+                                      "
+                                      [attr.title]="resolveActionLabel(action)"
+                                      [attr.aria-label]="resolveActionLabel(action)"
+                                      (click)="
+                                        runColumnCellAction(
+                                          action,
+                                          expandedRow,
+                                          $event,
+                                          column,
+                                          expandedContext.row
+                                        )
+                                      "
+                                    >
+                                      @if (resolveActionIcon(action); as actionIcon) {
+                                        <nvb-icon
+                                          class="nvb-table-action-icon"
+                                          [name]="actionIcon"
+                                        ></nvb-icon>
+                                      }
+                                      @if (
+                                        actionRendersText(
+                                          action,
+                                          columnCellActionsUseButtons(column)
+                                        )
+                                      ) {
+                                        <span>{{ resolveActionLabel(action) }}</span>
+                                      }
+                                    </button>
+                                  }
+                                }
+                              </div>
+                            }
+                          }
+                        }
+                      </div>
+                    </td>
+                  }
+                  @if (hasExpandedRowActions()) {
+                    <td class="nvb-action-cell">
+                      @if (
+                        visibleExpandedRowActions(expandedContext.row, expandedRow);
+                        as expandedActions
+                      ) {
+                        @if (expandedActions.length > 0) {
+                          @if (rowActionsUseDropdown()) {
+                            <nvb-select [testId]="tid('select', tidIndex8)"
+                              class="nvb-table-cell-actions__select"
+                              (change)="
+                                onExpandedRowActionSelect(expandedContext.row, expandedRow, $event)
+                              "
+                            >
+                              <option value="">
+                                {{ resolveExpandedRowActionsPlaceholder() }}
+                              </option>
+                              @for (action of expandedActions; track action.id || $index) {
+                                <option [value]="'id:' + (action.id || $index)">
+                                  {{ resolveActionLabel(action) }}
+                                </option>
+                              }
+                            </nvb-select>
+                          } @else {
+                            <div
+                              class="nvb-expanded-row__actions"
+                              [class.nvb-table-cell-actions--icon]="rowActionsUseIconButtons()"
+                            >
+                              @for (action of expandedActions; track action.id || $index; let tidIndex11 = $index) {
+                                <button [attr.data-testid]="tid('action', tidIndex8, tidIndex11)"
+                                  type="button"
+                                  class="nvb-expanded-row__action"
+                                  [class.nvb-expanded-row__action--icon-only]="
+                                    rowActionsUseIconButtons() || actionHidesText(action)
+                                  "
+                                  [attr.title]="resolveActionLabel(action)"
+                                  [attr.aria-label]="resolveActionLabel(action)"
+                                  (click)="
+                                    runExpandedRowAction(
+                                      action,
+                                      expandedContext.row,
+                                      expandedRow,
+                                      $event
+                                    )
+                                  "
+                                >
+                                  @if (resolveActionIcon(action); as actionIcon) {
+                                    <nvb-icon
+                                      class="nvb-table-action-icon"
+                                      [name]="actionIcon"
+                                    ></nvb-icon>
+                                  }
+                                  @if (actionRendersText(action, rowActionsUseButtons())) {
+                                    <span>{{ resolveActionLabel(action) }}</span>
+                                  }
+                                </button>
+                              }
+                            </div>
+                          }
+                        } @else {
+                          <span class="nvb-row-actions__empty">-</span>
+                        }
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+              @if (isEditor() && expandedContext.rowIndex < 0 && expandedRows.length === 0) {
+                <tr class="nvb-nested-table__placeholder-row" aria-hidden="true">
+                  @for (column of expandedDataColumns(); track column.id || column.key) {
+                    <td [class]="columnAlignClass(column)">&nbsp;</td>
+                  }
+                  @if (hasExpandedRowActions()) {
+                    <td class="nvb-action-cell">&nbsp;</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else if (detailColumns().length > 0) {
+          <div class="nvb-expanded-row__details">
+            @for (
+              column of detailColumns();
+              track column.id || column.key;
+              let detailColumnIndex = $index
+            ) {
+              <div class="nvb-expanded-row__detail-item">
+                <div class="nvb-expanded-row__detail-label">{{ resolveDetailLabel(column) }}</div>
+                <div class="nvb-expanded-row__detail-value">
+                  @if (isElementColumn(column)) {
+                    @if (
+                      getCellElementModel(
+                        expandedContext.row,
+                        expandedContext.rowIndex,
+                        column,
+                        detailColumnIndex,
+                        'detail'
+                      );
+                      as detailCellElement
+                    ) {
+                      <div class="nvb-table-cell-element">
+                        <!-- Same row identity as a table cell: selecting another row must
+                             rebuild the control, not reuse the previous row's state. -->
+                        @for (detailModel of [detailCellElement]; track detailModel) {
+                          <runtime-lazy-element-outlet [model]="detailModel" />
+                        }
+                      </div>
+                    }
+                  } @else if (
+                    resolveStatusBadge(expandedContext.row, column);
+                    as detailStatusBadge
+                  ) {
+                    <span
+                      class="nvb-status-pill"
+                      [class]="'nvb-status-pill nvb-status-pill--' + detailStatusBadge.tone"
+                      [class.nvb-status-pill--rounded]="detailStatusBadge.rounded"
+                    >
+                      @if (detailStatusBadge.icon) {
+                        <nvb-icon
+                          class="nvb-status-pill__icon"
+                          [name]="detailStatusBadge.icon"
+                        ></nvb-icon>
+                      }
+                      {{ detailStatusBadge.label }}
+                    </span>
+                  } @else if (resolveCellHtml(expandedContext.row, column); as detailCellHtml) {
+                    <div [attr.data-testid]="tid('template-content', detailColumnIndex)"
+                      class="nvb-table-template-host"
+                      [attr.data-nvb-template-scope]="templateScopeId"
+                      [innerHTML]="detailCellHtml | nvbTemplateHtml"
+                      (click)="
+                        onTemplateContentClick(
+                          $event,
+                          expandedContext.row,
+                          resolveCellValue(expandedContext.row, column),
+                          expandedContext.row
+                        )
+                      "
+                    ></div>
+                  } @else {
+                    {{ resolveCellText(expandedContext.row, column) }}
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="nvb-expanded-row__empty">
+            {{ resolveExpandedEmptyMessage() | uiT: 'No nested rows' }}
+          </div>
+        }
+      </ng-template>
+
+      @if (expandedUsesSidePanel() && activeExpandedPanelContext(); as expandedContext) {
+        <aside class="nvb-table-detail-panel" [attr.data-row-key]="expandedContext.key">
+          <div class="nvb-table-detail-panel__header">
+            <strong class="nvb-table-detail-panel__title">{{
+              resolveDetailsPanelTitle() | uiT: 'Detailed info'
+            }}</strong>
+            <button [attr.data-testid]="tid('close-details')"
+              type="button"
+              class="nvb-table-detail-panel__close"
+              (click)="closeExpandedRowPanel($event)"
+              [attr.aria-label]="'table.closeDetails' | uiT: 'Close details'"
+            >
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+
+          <ng-container
+            [ngTemplateOutlet]="expandedContentTemplate"
+            [ngTemplateOutletContext]="{ expandedContext: expandedContext }"
+          />
+        </aside>
+      }
+    </div>
+
+    @if (model().paginator) {
+      <div
+        class="nvb-table-paginator"
+        role="navigation"
+        [attr.aria-label]="'table.pagination.label' | uiT: 'Table pagination'"
+        [class.nvb-table-paginator--flat]="flatFooterSurface()"
+        [class.nvb-table-paginator--compact]="paginatorStyle() === 'compact'"
+        [class.nvb-table-paginator--segmented]="paginatorStyle() === 'segmented'"
+        [class.nvb-table-paginator--align-start]="paginatorAlign() === 'start'"
+        [class.nvb-table-paginator--align-center]="paginatorAlign() === 'center'"
+        [attr.data-testid]="tid('paginator')"
+      >
+        <div class="nvb-table-paginator__content">
+          <div class="nvb-table-paginator__controls">
+            @if (showFirstLastPaginator()) {
+              <button
+                type="button"
+                class="nvb-table-paginator__nav nvb-table-paginator__nav--icon"
+                (click)="firstPage()"
+                [attr.data-testid]="tid('page-first')"
+                [disabled]="pageIndex() <= 0"
+                [attr.aria-label]="'table.pagination.first' | uiT: 'First page'"
+              >
+                @if (paginatorStyle() === 'default') {
+                  <span class="material-symbols-outlined">first_page</span>
+                } @else {
+                  <span class="material-symbols-outlined">keyboard_double_arrow_left</span>
+                }
+              </button>
+            }
+
+            @if (showPrevNextPaginator()) {
+              <button
+                type="button"
+                class="nvb-table-paginator__nav"
+                [class.nvb-table-paginator__nav--icon]="useIconOnlyPaginatorNav()"
+                (click)="previousPage()"
+                [attr.data-testid]="tid('page-prev')"
+                [disabled]="pageIndex() <= 0"
+                [attr.aria-label]="model().prevLabel || ('table.prev' | uiT: 'Prev')"
+              >
+                @if (useIconOnlyPaginatorNav()) {
+                  <span class="material-symbols-outlined">chevron_left</span>
+                } @else {
+                  {{ model().prevLabel || ('table.prev' | uiT: 'Prev') }}
+                }
+              </button>
+            }
+
+            @if (showNumericPaginator()) {
+              <div class="nvb-table-paginator__pages">
+                @for (page of visiblePageNumbers(); track page) {
+                  <button
+                    type="button"
+                    class="nvb-table-paginator__page"
+                    [class.nvb-table-paginator__page--active]="page === pageIndex()"
+                    (click)="goToPage(page)"
+                    [attr.data-testid]="tid('page', page)"
+                    [disabled]="page === pageIndex()"
+                    [attr.aria-label]="('table.pagination.page' | uiT: 'Page') + ' ' + (page + 1)"
+                    [attr.aria-current]="page === pageIndex() ? 'page' : null"
+                  >
+                    {{ page + 1 }}
+                  </button>
+                }
+              </div>
+            }
+
+            @if (showPrevNextPaginator()) {
+              <button
+                type="button"
+                class="nvb-table-paginator__nav"
+                [class.nvb-table-paginator__nav--icon]="useIconOnlyPaginatorNav()"
+                (click)="nextPage()"
+                [attr.data-testid]="tid('page-next')"
+                [disabled]="pageIndex() >= totalPages() - 1"
+                [attr.aria-label]="model().nextLabel || ('table.next' | uiT: 'Next')"
+              >
+                @if (useIconOnlyPaginatorNav()) {
+                  <span class="material-symbols-outlined">chevron_right</span>
+                } @else {
+                  {{ model().nextLabel || ('table.next' | uiT: 'Next') }}
+                }
+              </button>
+            }
+
+            @if (showFirstLastPaginator()) {
+              <button
+                type="button"
+                class="nvb-table-paginator__nav nvb-table-paginator__nav--icon"
+                (click)="lastPage()"
+                [attr.data-testid]="tid('page-last')"
+                [disabled]="pageIndex() >= totalPages() - 1"
+                [attr.aria-label]="'table.pagination.last' | uiT: 'Last page'"
+              >
+                @if (paginatorStyle() === 'default') {
+                  <span class="material-symbols-outlined">last_page</span>
+                } @else {
+                  <span class="material-symbols-outlined">keyboard_double_arrow_right</span>
+                }
+              </button>
+            }
+          </div>
+
+          @if (showPageMeta()) {
+            <span class="nvb-table-paginator__meta">{{ pageMeta() }}</span>
+          }
+        </div>
+
+        @if (showPageSizeSelector()) {
+          <div class="nvb-table-paginator__size">
+            <nvb-select
+              class="nvb-table-paginator__size-select"
+              [ngModel]="pageSize()"
+              (ngModelChange)="setPageSize($event)"
+              [attr.data-testid]="tid('page-size')"
+              [attr.aria-label]="'table.pagination.pageSize' | uiT: 'Rows per page'"
+            >
+              @for (size of pageSizeOptions(); track size) {
+                <option [ngValue]="size">{{ size }}</option>
+              }
+            </nvb-select>
+          </div>
+        }
+      </div>
+    }
+
+    @if (openExportDialog()) {
+      <div [attr.data-testid]="tid('export-dialog-backdrop')" class="nvb-table-dialog-backdrop" (click)="closeExportSelectionDialog()"></div>
+      <section
+        class="nvb-table-dialog nvb-table-export-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="table-export-dialog-title"
+        (click)="$event.stopPropagation()"
+        (keydown)="onExportDialogKeydown($event)"
+        [attr.data-testid]="tid('export-dialog')"
+      >
+        <header class="nvb-table-dialog__header">
+          <h4 id="table-export-dialog-title">
+            {{ 'table.export.dialog.heading' | uiT: 'Export' }}
+            @if (model().label) {
+              <span class="nvb-table-export-dialog__subject">{{ model().label | dynamicText: model() }}</span>
+            }
+          </h4>
+          <button [attr.data-testid]="tid('export-dialog-close')"
+            type="button"
+            class="nvb-table-dialog__close"
+            (click)="closeExportSelectionDialog()"
+            [attr.aria-label]="'common.close' | uiT: 'Close'"
+          >
+            <nvb-icon name="close"></nvb-icon>
+          </button>
+        </header>
+
+        <div class="nvb-table-dialog__body nvb-table-export-dialog__body">
+          <fieldset class="nvb-table-export-dialog__group">
+            <legend class="nvb-table-export-dialog__legend">
+              {{ 'table.export.format' | uiT: 'Format' }}
+            </legend>
+            <div class="nvb-table-export-dialog__formats" role="radiogroup">
+              @for (option of exportFormatOptions; track option.value) {
+                <button
+                  type="button"
+                  role="radio"
+                  class="nvb-table-export-dialog__format"
+                  [class.nvb-table-export-dialog__format--active]="exportFormat() === option.value"
+                  [attr.aria-checked]="exportFormat() === option.value"
+                  (click)="setExportFormat(option.value)"
+                  [attr.data-testid]="tid('export-format-' + option.value)"
+                >
+                  <nvb-icon [name]="option.icon" class="nvb-table-export-dialog__format-icon"></nvb-icon>
+                  <span class="nvb-table-export-dialog__format-text">
+                    <strong>{{ option.labelKey | uiT: option.label }}</strong>
+                    <small>{{ option.hintKey | uiT: option.hint }}</small>
+                  </span>
+                  <span class="nvb-table-export-dialog__check" aria-hidden="true">
+                    <nvb-icon name="check"></nvb-icon>
+                  </span>
+                </button>
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="nvb-table-export-dialog__group">
+            <legend class="nvb-table-export-dialog__legend">
+              {{ 'table.export.rows' | uiT: 'Rows' }}
+            </legend>
+            <div class="nvb-table-export-dialog__scopes" role="radiogroup">
+              @if (exportSelectedCount() > 0) {
+                <label class="nvb-table-export-dialog__scope">
+                  <input
+                    type="radio"
+                    name="nvb-table-export-scope"
+                    [checked]="exportScope() === 'selected'"
+                    (change)="setExportScope('selected')"
+                    [attr.data-testid]="tid('export-scope-selected')"
+                  />
+                  <span class="nvb-table-export-dialog__scope-text">
+                    {{ 'table.export.scope.selected' | uiT: 'Selected rows' }}
+                  </span>
+                  <span class="nvb-table-export-dialog__count">{{ exportSelectedCount() }}</span>
+                </label>
+              }
+              <label class="nvb-table-export-dialog__scope">
+                <input
+                  type="radio"
+                  name="nvb-table-export-scope"
+                  [checked]="exportScope() === 'all'"
+                  (change)="setExportScope('all')"
+                  [attr.data-testid]="tid('export-scope-all')"
+                />
+                <span class="nvb-table-export-dialog__scope-text">
+                  {{
+                    exportHasFilters()
+                      ? ('table.export.scope.allFiltered' | uiT: 'All rows matching search and filters')
+                      : ('table.export.scope.allRows' | uiT: 'All rows')
+                  }}
+                  @if (model().lazyLoad) {
+                    <small>{{
+                      'table.export.scope.allLazyHint' | uiT: 'Every page, loaded from the server'
+                    }}</small>
+                  }
+                </span>
+                <span class="nvb-table-export-dialog__count">{{ exportAllCount() }}</span>
+              </label>
+              <label class="nvb-table-export-dialog__scope">
+                <input
+                  type="radio"
+                  name="nvb-table-export-scope"
+                  [checked]="exportScope() === 'current'"
+                  (change)="setExportScope('current')"
+                  [attr.data-testid]="tid('export-scope-current')"
+                />
+                <span class="nvb-table-export-dialog__scope-text">
+                  {{ 'table.export.scope.currentPage' | uiT: 'Current page only' }}
+                </span>
+                <span class="nvb-table-export-dialog__count">{{ exportCurrentCount() }}</span>
+              </label>
+            </div>
+          </fieldset>
+
+          @if (exportUsesColumnPicker()) {
+            <fieldset class="nvb-table-export-dialog__group">
+              <legend class="nvb-table-export-dialog__legend nvb-table-export-dialog__legend--row">
+                <span>
+                  {{ 'table.export.columns' | uiT: 'Columns' }}
+                  <span class="nvb-table-export-dialog__muted">
+                    {{ selectedExportColumns().length }} / {{ exportColumns().length }}
+                  </span>
+                </span>
+                <button [attr.data-testid]="tid('export-select-all')"
+                  type="button"
+                  class="nvb-table-export-dialog__link"
+                  (click)="selectAllExportColumns(!allExportColumnsSelected())"
+                >
+                  {{
+                    allExportColumnsSelected()
+                      ? ('table.export.columns.none' | uiT: 'Clear all')
+                      : ('table.export.columns.selectAll' | uiT: 'Select all')
+                  }}
+                </button>
+              </legend>
+              <div class="nvb-table-export-dialog__columns">
+                @for (column of exportColumns(); track column.id || column.key; let tidIndex12 = $index) {
+                  <label class="nvb-table-export-dialog__column">
+                    <input [attr.data-testid]="tid('checkbox-input', tidIndex12)"
+                      type="checkbox"
+                      class="nvb-control__checkbox-input"
+                      [checked]="isExportColumnSelected(column)"
+                      (change)="onExportColumnSelectionChange(column, $event)"
+                    />
+                    <span>{{ resolveColumnLabel(column) }}</span>
+                  </label>
+                }
+              </div>
+            </fieldset>
+          }
+
+          <fieldset class="nvb-table-export-dialog__group">
+            <legend class="nvb-table-export-dialog__legend">
+              {{ 'table.export.fileName' | uiT: 'File name' }}
+            </legend>
+            <div class="nvb-table-export-dialog__filename">
+              <input
+                type="text"
+                class="nvb-control__text-input"
+                [value]="exportFileNameDraft()"
+                (input)="onExportFileNameInput($any($event.target).value)"
+                [attr.aria-label]="'table.export.fileName' | uiT: 'File name'"
+                spellcheck="false"
+                [attr.data-testid]="tid('export-file-name')"
+              />
+              <span class="nvb-table-export-dialog__extension">.{{ exportExtension() }}</span>
+            </div>
+          </fieldset>
+        </div>
+
+        <footer class="nvb-table-export-dialog__footer">
+          <span class="nvb-table-export-dialog__summary" aria-live="polite">
+            @if (exportUsesColumnPicker() && selectedExportColumns().length === 0) {
+              {{ 'table.export.noColumns' | uiT: 'Choose at least one column.' }}
+            } @else if (exportRowCount() === 0) {
+              {{ 'table.export.noRows' | uiT: 'There are no rows to export.' }}
+            }
+          </span>
+          <button [attr.data-testid]="tid('export-dialog-cancel')"
+            type="button"
+            class="nvb-table-export-dialog__button"
+            (click)="closeExportSelectionDialog()"
+          >
+            {{ 'common.cancel' | uiT: 'Cancel' }}
+          </button>
+          <button
+            type="button"
+            class="nvb-table-export-dialog__button nvb-table-export-dialog__button--primary"
+            [disabled]="
+              exportBusy() ||
+              exportRowCount() === 0 ||
+              (exportUsesColumnPicker() && selectedExportColumns().length === 0)
+            "
+            (click)="confirmExport($event)"
+            [attr.data-testid]="tid('export-confirm')"
+          >
+            @if (exportBusy()) {
+              <span class="nvb-table-export-dialog__spinner" aria-hidden="true"></span>
+              {{ 'table.export.preparing' | uiT: 'Preparing...' }}
+            } @else {
+              {{
+                (exportRowCount() === 1
+                  ? ('table.export.confirmOne' | uiT: 'Export 1 row')
+                  : ('table.export.confirmMany' | uiT: 'Export {count} rows')
+                ).replace('{count}', '' + exportRowCount())
+              }}
+            }
+          </button>
+        </footer>
+      </section>
+    }
+
+    @if (openColumnSettingsDialog()) {
+      <div [attr.data-testid]="tid('column-settings-backdrop')" class="nvb-table-dialog-backdrop" (click)="closeColumnSettings()"></div>
+      <section [attr.data-testid]="tid('column-settings-dialog')"
+        class="nvb-table-dialog nvb-table-dialog--column-settings"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="table-column-settings-dialog-title"
+        (click)="$event.stopPropagation()"
+      >
+        <header class="nvb-table-dialog__header">
+          <h4 id="table-column-settings-dialog-title">
+            {{ columnSettingsDialogTitle() | uiT: 'Columns settings' }}
+          </h4>
+          <button [attr.data-testid]="tid('column-settings-close')"
+            type="button"
+            class="nvb-table-dialog__close"
+            (click)="closeColumnSettings()"
+            [attr.aria-label]="'common.close' | uiT: 'Close'"
+          >
+            <nvb-icon class="nvb-table-action-icon" name="close"></nvb-icon>
+          </button>
+        </header>
+
+        <div class="nvb-table-dialog__body">
+          <div class="nvb-table-column-settings">
+            <div class="nvb-table-column-settings__actions">
+              <button [attr.data-testid]="tid('show-all-column-settings')" type="button" class="nvb-table-toolbar__button" (click)="showAllColumnSettings()">
+                <nvb-icon class="nvb-table-action-icon" name="visibility"></nvb-icon>
+                <span>{{ 'table.columns.settings.showAll' | uiT: 'Show all' }}</span>
+              </button>
+              <button [attr.data-testid]="tid('reset-column-settings')" type="button" class="nvb-table-toolbar__button" (click)="resetColumnSettings()">
+                <nvb-icon class="nvb-table-action-icon" name="restart_alt"></nvb-icon>
+                <span>{{ 'table.columns.settings.reset' | uiT: 'Reset' }}</span>
+              </button>
+            </div>
+
+            <div
+              class="nvb-table-column-settings__list"
+              cdkDropList
+              [cdkDropListData]="columnSettingsDraft()"
+              (cdkDropListDropped)="reorderColumnSettingsRows($event)"
+            >
+              @for (column of columnSettingsDraft(); track column.key; let tidIndex13 = $index) {
+                <article class="nvb-table-column-settings__item" cdkDrag>
+                  <button [attr.data-testid]="tid('reorder', tidIndex13)"
+                    type="button"
+                    class="nvb-table-column-settings__drag"
+                    cdkDragHandle
+                    [attr.aria-label]="'table.columns.settings.reorder' | uiT: 'Reorder column'"
+                    [attr.title]="'table.columns.settings.reorder' | uiT: 'Reorder column'"
+                  >
+                    <nvb-icon class="nvb-table-action-icon" name="drag_indicator"></nvb-icon>
+                  </button>
+                  <div class="nvb-table-column-settings__content">
+                    <label class="nvb-table-column-settings__toggle">
+                      <input [attr.data-testid]="tid('checkbox-input', tidIndex13)"
+                        type="checkbox"
+                        class="nvb-control__checkbox-input"
+                        [checked]="column.visible"
+                        (change)="
+                          setColumnSettingsVisibility(column.key, $any($event.target).checked)
+                        "
+                      />
+                      <span>{{ column.label || column.key }}</span>
+                    </label>
+
+                    <label class="nvb-table-column-settings__width">
+                      <div class="nvb-table-column-settings__width-header">
+                        <span>{{ 'table.columns.settings.width' | uiT: 'Width' }}</span>
+                        <div class="nvb-table-column-settings__width-meta">
+                          <button [attr.data-testid]="tid('width-reset', tidIndex13)"
+                            type="button"
+                            class="nvb-table-column-settings__width-reset"
+                            [class.nvb-table-column-settings__width-reset--active]="
+                              !hasColumnSettingsCustomWidth(column)
+                            "
+                            (click)="resetColumnSettingsWidth(column.key)"
+                          >
+                            {{ 'table.columns.settings.auto' | uiT: 'Auto width' }}
+                          </button>
+                          <span class="nvb-table-column-settings__width-value">
+                            {{ resolveColumnSettingsWidthDisplay(column) ?? ('table.columns.settings.autoValue' | uiT: 'Auto') }}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div class="nvb-table-column-settings__width-range">
+                        <input [attr.data-testid]="tid('range-input', tidIndex13)"
+                          type="range"
+                          [min]="columnSettingsWidthMin"
+                          [max]="columnSettingsWidthMax"
+                          [step]="columnSettingsWidthStep"
+                          [value]="resolveColumnSettingsWidthSliderValue(column)"
+                          (click)="$event.stopPropagation()"
+                          (input)="setColumnSettingsWidth(column.key, $any($event.target).value)"
+                        />
+                      </div>
+                    </label>
+                  </div>
+
+                  <div class="nvb-table-column-settings__order">
+                    <button [attr.data-testid]="tid('move-up', tidIndex13)"
+                      type="button"
+                      class="nvb-table-column-settings__move"
+                      [disabled]="isColumnSettingsRowFirst(column.key)"
+                      (click)="moveColumnSettingsRow(column.key, -1)"
+                      [attr.aria-label]="'table.columns.settings.moveUp' | uiT: 'Move up'"
+                    >
+                      <nvb-icon class="nvb-table-action-icon" name="arrow_upward"></nvb-icon>
+                    </button>
+                    <button [attr.data-testid]="tid('move-down', tidIndex13)"
+                      type="button"
+                      class="nvb-table-column-settings__move"
+                      [disabled]="isColumnSettingsRowLast(column.key)"
+                      (click)="moveColumnSettingsRow(column.key, 1)"
+                      [attr.aria-label]="'table.columns.settings.moveDown' | uiT: 'Move down'"
+                    >
+                      <nvb-icon class="nvb-table-action-icon" name="arrow_downward"></nvb-icon>
+                    </button>
+                  </div>
+                </article>
+              }
+            </div>
+          </div>
+        </div>
+
+        <footer class="nvb-table-dialog__footer">
+          <button [attr.data-testid]="tid('column-settings-cancel')" type="button" class="nvb-table-toolbar__button" (click)="closeColumnSettings()">
+            {{ 'table.columns.settings.cancel' | uiT: 'Cancel' }}
+          </button>
+          @if (showColumnSettingsSaveAction()) {
+            <button [attr.data-testid]="tid('save-column-settings')"
+              type="button"
+              class="nvb-table-toolbar__button"
+              (click)="saveColumnSettings($event)"
+            >
+              <nvb-icon class="nvb-table-action-icon" name="save"></nvb-icon>
+              <span>{{ 'table.columns.settings.save' | uiT: 'Save settings' }}</span>
+            </button>
+          }
+          <button [attr.data-testid]="tid('apply-column-settings')"
+            type="button"
+            class="nvb-table-toolbar__button nvb-table-toolbar__button--primary"
+            (click)="applyColumnSettings($event)"
+          >
+            <nvb-icon class="nvb-table-action-icon" name="save"></nvb-icon>
+            <span>{{ 'table.columns.settings.apply' | uiT: 'Apply settings' }}</span>
+          </button>
+        </footer>
+      </section>
+    }
+
+    @if (openSavedFiltersDialog()) {
+      <div [attr.data-testid]="tid('close-saved-filters')" class="nvb-table-dialog-backdrop" (click)="closeSavedFilters()"></div>
+      <section [attr.data-testid]="tid('saved-filters-dialog')"
+        class="nvb-table-dialog nvb-table-dialog--filters"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="table-saved-filters-dialog-title"
+        (click)="$event.stopPropagation()"
+      >
+        <header class="nvb-table-dialog__header">
+          <h4 id="table-saved-filters-dialog-title">
+            {{ 'table.filters.dialog.title' | uiT: 'Saved filters' }}
+          </h4>
+          <button [attr.data-testid]="tid('saved-filters-close')"
+            type="button"
+            class="nvb-table-dialog__close"
+            (click)="closeSavedFilters()"
+            [attr.aria-label]="'common.close' | uiT: 'Close'"
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        <div class="nvb-table-dialog__tabs" role="tablist">
+          <button [attr.data-testid]="tid('saved-filters-tab-create')"
+            type="button"
+            class="nvb-table-dialog__tab"
+            role="tab"
+            [class.nvb-table-dialog__tab--active]="savedFilterDialogTab() === 'create'"
+            [attr.aria-selected]="savedFilterDialogTab() === 'create'"
+            (click)="setSavedFilterDialogTab('create')"
+          >
+            {{ 'table.filters.dialog.new' | uiT: 'Create new' }}
+          </button>
+          <button [attr.data-testid]="tid('saved-filters-tab-list')"
+            type="button"
+            class="nvb-table-dialog__tab"
+            role="tab"
+            [class.nvb-table-dialog__tab--active]="savedFilterDialogTab() === 'list'"
+            [attr.aria-selected]="savedFilterDialogTab() === 'list'"
+            (click)="setSavedFilterDialogTab('list')"
+          >
+            {{ 'table.filters.dialog.list' | uiT: 'Filter list' }}
+          </button>
+        </div>
+
+        <div class="nvb-table-dialog__body">
+          @if (savedFilterDialogTab() === 'create') {
+            <div class="nvb-table-filter-form">
+              <label class="nvb-table-filter-form__row">
+                <span>{{ 'table.filters.name' | uiT: 'Name' }}</span>
+                <input [attr.data-testid]="tid('saved-filter-name')"
+                  type="text"
+                  [ngModel]="savedFilterName()"
+                  (ngModelChange)="savedFilterName.set($event)"
+                />
+              </label>
+
+              <label class="nvb-table-filter-form__row">
+                <span>{{ 'table.filters.description' | uiT: 'Description' }}</span>
+                <input [attr.data-testid]="tid('saved-filter-description')"
+                  type="text"
+                  [ngModel]="savedFilterDescription()"
+                  (ngModelChange)="savedFilterDescription.set($event)"
+                />
+              </label>
+
+              <label class="nvb-table-filter-form__row">
+                <span>{{ 'table.filters.code' | uiT: 'Code' }}</span>
+                <input [attr.data-testid]="tid('saved-filter-search')"
+                  type="text"
+                  [ngModel]="savedFilterCode()"
+                  (ngModelChange)="savedFilterCode.set($event)"
+                />
+              </label>
+            </div>
+          } @else {
+            <div class="nvb-table-filter-list">
+              @if (savedFiltersLoading()) {
+                <div class="nvb-table-filter-list__empty">
+                  {{ 'table.filters.loading' | uiT: 'Loading...' }}
+                </div>
+              } @else if (savedFilters().length === 0) {
+                <div class="nvb-table-filter-list__empty">
+                  {{ 'table.filters.empty' | uiT: 'No saved filters' }}
+                </div>
+              } @else {
+                @for (savedFilter of savedFilters(); track savedFilter.id; let tidIndex14 = $index) {
+                  <article class="nvb-table-filter-list__item">
+                    <div class="nvb-table-filter-list__meta">
+                      <strong>{{ savedFilter.name }}</strong>
+                      @if (savedFilter.description) {
+                        <span>{{ savedFilter.description }}</span>
+                      }
+                      @if (savedFilter.code) {
+                        <small>{{ savedFilter.code }}</small>
+                      }
+                    </div>
+                    <div class="nvb-table-filter-list__actions">
+                      <button [attr.data-testid]="tid('apply-saved-filter', tidIndex14)"
+                        type="button"
+                        class="nvb-table-toolbar__button"
+                        (click)="applySavedFilter(savedFilter, $event)"
+                      >
+                        {{ 'table.filters.apply' | uiT: 'Apply' }}
+                      </button>
+                      <button [attr.data-testid]="tid('delete-saved-filter', tidIndex14)"
+                        type="button"
+                        class="nvb-table-toolbar__button"
+                        (click)="deleteSavedFilter(savedFilter, $event)"
+                      >
+                        {{ 'table.filters.delete' | uiT: 'Delete' }}
+                      </button>
+                    </div>
+                  </article>
+                }
+              }
+            </div>
+          }
+        </div>
+
+        @if (savedFilterDialogTab() === 'create') {
+          <footer class="nvb-table-dialog__footer nvb-table-dialog__footer--single">
+            <button [attr.data-testid]="tid('save-current-filter')"
+              type="button"
+              class="nvb-table-toolbar__button nvb-table-toolbar__button--primary"
+              [disabled]="savedFilterBusy() || !savedFilterName().trim()"
+              (click)="saveCurrentFilter($event)"
+            >
+              <span class="material-symbols-outlined">save</span>
+              <span>{{ 'table.filters.save' | uiT: 'Save filter' }}</span>
+            </button>
+          </footer>
+        }
+      </section>
+    }
+  </div>
+</element-wrapper>

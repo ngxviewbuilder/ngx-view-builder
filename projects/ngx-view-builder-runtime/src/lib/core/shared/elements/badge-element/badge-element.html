@@ -1,0 +1,8 @@
+<element-wrapper [model]="model()">
+  <span class="nvb-badge" [ngClass]="badgeClass()" [attr.data-testid]="tid('root')">
+    @if (model().showIcon) {
+      <nvb-icon class="nvb-badge__icon" [name]="iconName()"></nvb-icon>
+    }
+    <span class="nvb-badge__text">{{ resolveText() | dynamicText: model() }}</span>
+  </span>
+</element-wrapper>

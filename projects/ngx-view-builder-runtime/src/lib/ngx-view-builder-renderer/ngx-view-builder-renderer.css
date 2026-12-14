@@ -1,0 +1,75 @@
+@import '../../styles/index.css';
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  isolation: isolate;
+  overflow: hidden;
+  font-family: var(
+    --nvb-font-family-base,
+    'Segoe UI Variable Text',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Helvetica Neue',
+    sans-serif
+  );
+  color: var(--nvb-color-neutral-700);
+  background: transparent;
+  color-scheme: light;
+}
+
+:host([data-theme='dark']) {
+  color-scheme: dark;
+}
+
+:host * {
+  box-sizing: border-box;
+}
+
+:host button:focus-visible,
+:host input:focus-visible,
+:host select:focus-visible,
+:host textarea:focus-visible {
+  outline: 2px solid var(--nvb-color-primary-500);
+  outline-offset: 1px;
+}
+
+:host button,
+:host input,
+:host select,
+:host textarea {
+  font-family: var(
+    --nvb-font-family-base,
+    'Segoe UI Variable Text',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Helvetica Neue',
+    sans-serif
+  );
+}
+
+:host(.nvb-theme-switching),
+:host(.nvb-theme-switching) * {
+  transition: none !important;
+  animation: none !important;
+}
+
+.ngx-view-builder-renderer {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.ngx-view-builder-renderer > runtime-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}

@@ -1,0 +1,11 @@
+<input [attr.data-testid]="tid('attribute-input')"
+  type="number"
+  class="nvb-control__attribute-input"
+  [spellcheck]="false"
+  [value]="property().value"
+  (input)="onInput($event)"
+  (blur)="onBlur($event)"
+/>
+@if (property().error) {
+  <span class="nvb-error-message">{{ property().error }}</span>
+}

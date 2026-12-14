@@ -1,0 +1,311 @@
+<div class="oat" data-testid="openapi-tab">
+  <aside class="oat-side" [attr.aria-label]="'openApi.endpoints' | nvbT">
+    <header class="oat-side__header">
+      <h2 class="oat-side__title">{{ 'openApi.title' | nvbT }}</h2>
+      <p class="oat-side__meta" data-testid="openapi-summary">
+        {{ 'openApi.meta' | nvbT: { count: state.operations().length, specs: state.catalogs().length } }}
+      </p>
+    </header>
+
+    <div class="oat-side__search">
+      <builder-search-input
+        [value]="search()"
+        [placeholder]="'openApi.search' | nvbT"
+        [ariaLabel]="'openApi.search' | nvbT"
+        [clearAriaLabel]="'openApi.clearSearch' | nvbT"
+        testId="openapi-search"
+        (valueChanged)="search.set($event)"
+        (cleared)="search.set('')"
+      />
+    </div>
+
+    <div class="oat-filters" role="group" [attr.aria-label]="'openApi.methods' | nvbT">
+      @for (method of methods(); track method) {
+        <button
+          type="button"
+          class="oat-filter oat-method"
+          [attr.data-method]="methodTone(method)"
+          [class.oat-filter--off]="hiddenMethods().has(method)"
+          [attr.aria-pressed]="!hiddenMethods().has(method)"
+          (click)="toggleMethod(method)"
+          [attr.data-testid]="'openapi-filter-' + methodTone(method)"
+        >
+          {{ method }}
+        </button>
+      }
+    </div>
+
+    @if (specCount() > 1) {
+      <label class="oat-spec">
+        <span>{{ 'openApi.spec' | nvbT }}</span>
+        <select [value]="specFilter()" (change)="specFilter.set($any($event.target).value)" data-testid="openapi-spec-filter">
+          <option value="">{{ 'openApi.spec.all' | nvbT }}</option>
+          @for (catalog of state.catalogs(); track catalog.specId) {
+            <option [value]="catalog.specId">{{ catalog.title }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    <nav class="oat-side__scroll">
+      @for (entry of state.specs(); track entry.spec.id) {
+        @if (entry.status.state === 'error') {
+          <p class="oat-notice oat-notice--error" data-testid="openapi-load-error">
+            {{ 'openApi.loadFailed' | nvbT: { title: entry.spec.title || entry.spec.id, message: entry.status.message } }}
+            <button type="button" class="oat-link" (click)="reload()">{{ 'openApi.retry' | nvbT }}</button>
+          </p>
+        } @else if (entry.status.state === 'loading') {
+          <p class="oat-notice">{{ 'openApi.loading' | nvbT }}</p>
+        }
+      }
+      @if (!state.hasSpecs()) {
+        <p class="oat-notice" data-testid="openapi-no-specs">{{ 'openApi.noSpecs' | nvbT }}</p>
+      }
+
+      @for (group of groups(); track group.tag) {
+        <section class="oat-group">
+          <h3 class="oat-group__title" [title]="group.description">{{ group.tag }}</h3>
+          <ul class="oat-group__list" role="list">
+            @for (operation of group.operations; track operation.key) {
+              <li>
+                <button
+                  type="button"
+                  class="oat-item"
+                  [class.oat-item--active]="selected()?.key === operation.key"
+                  [class.oat-item--deprecated]="operation.deprecated"
+                  [attr.aria-current]="selected()?.key === operation.key ? 'true' : null"
+                  (click)="select(operation)"
+                  [attr.data-testid]="'openapi-item-' + operation.operationId"
+                >
+                  <span class="oat-method" [attr.data-method]="badge(operation).tone">{{ badge(operation).text }}</span>
+                  <span class="oat-item__text">
+                    <span class="oat-item__path">{{ operation.path }}</span>
+                    @if (operation.summary) {
+                      <span class="oat-item__summary">{{ operation.summary }}</span>
+                    }
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      } @empty {
+        @if (state.operations().length) {
+          <p class="oat-notice">{{ 'openApi.noMatch' | nvbT }}</p>
+        }
+      }
+    </nav>
+  </aside>
+
+  <main class="oat-main">
+    @if (selected(); as operation) {
+      <article class="oat-detail" data-testid="openapi-detail">
+        <header class="oat-detail__header">
+          <div class="oat-detail__line">
+            <span class="oat-method oat-method--large" [attr.data-method]="badge(operation).tone">{{ badge(operation).text }}</span>
+            <code class="oat-detail__path" data-testid="openapi-detail-path">{{ selectedCatalog()?.baseUrl }}{{ operation.path }}</code>
+          </div>
+          @if (operation.summary) {
+            <h2 class="oat-detail__summary">{{ operation.summary }}</h2>
+          }
+          @if (operation.deprecated) {
+            <p class="oat-notice oat-notice--warning">{{ 'openApi.deprecatedText' | nvbT }}</p>
+          }
+          @if (operation.description) {
+            <p class="oat-detail__description">{{ operation.description }}</p>
+          }
+          <div class="oat-detail__actions">
+            <button type="button" class="oat-button oat-button--primary" [disabled]="!canUse()" (click)="useAsDataSource()" data-testid="openapi-use">
+              {{ 'openApi.use' | nvbT }}
+            </button>
+            <span class="oat-detail__id">operationId: <code>{{ operation.operationId }}</code></span>
+          </div>
+          @if (!canUse()) {
+            <p class="oat-notice oat-notice--warning" data-testid="openapi-live-disabled">
+              {{ (operation.kind === 'sse' ? 'openApi.liveDisabled.sse' : 'openApi.liveDisabled.websocket') | nvbT }}
+            </p>
+          }
+          @if (operation.kind === 'sse' && operation.events?.length) {
+            <p class="oat-notice">{{ 'openApi.picker.events' | nvbT: { events: operation.events!.join(', ') } }}</p>
+          }
+          @if (lastAdded(); as added) {
+            <p class="oat-notice oat-notice--success" role="status" data-testid="openapi-added">
+              {{ 'openApi.added' | nvbT: { name: added } }}
+            </p>
+          } @else if (linkedSources().length) {
+            <p class="oat-notice" data-testid="openapi-linked">
+              {{ 'openApi.usedBy' | nvbT: { names: linkedSources().join(', ') } }}
+            </p>
+          }
+        </header>
+
+        @if (operation.parameters.length) {
+          <section class="oat-section">
+            <h3 class="oat-section__title">{{ 'openApi.parameters' | nvbT }}</h3>
+            <table class="oat-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'openApi.col.name' | nvbT }}</th>
+                  <th scope="col">{{ 'openApi.col.in' | nvbT }}</th>
+                  <th scope="col">{{ 'openApi.col.type' | nvbT }}</th>
+                  <th scope="col">{{ 'openApi.col.description' | nvbT }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (parameter of operation.parameters; track parameter.in + parameter.name) {
+                  <tr>
+                    <td>
+                      <code>{{ parameter.name }}</code>
+                      @if (parameter.required) {
+                        <span class="oat-required" [title]="'openApi.required' | nvbT">*</span>
+                      }
+                    </td>
+                    <td>{{ parameter.in }}</td>
+                    <td class="oat-type">{{ schemaType(parameter.schema) }}</td>
+                    <td>{{ parameter.description }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </section>
+        }
+
+        @if (operation.requestBody; as body) {
+          <section class="oat-section">
+            <h3 class="oat-section__title">
+              {{ (operation.kind === 'websocket' ? 'openApi.connectMessage' : 'openApi.requestBody') | nvbT }}
+              <span class="oat-section__meta">{{ body.contentType }}{{ body.required ? ' · ' + ('openApi.required' | nvbT) : '' }}</span>
+            </h3>
+            @if (body.schema) {
+              <div class="oat-schema">
+                <ng-container *ngTemplateOutlet="schemaRows; context: { $implicit: body.schema, depth: 0 }" />
+              </div>
+            }
+          </section>
+        }
+
+        @if (operation.response; as response) {
+          <section class="oat-section">
+            <h3 class="oat-section__title">
+              {{ (operation.kind === 'rest' ? 'openApi.response' : 'openApi.message') | nvbT }}
+              <span class="oat-section__meta">{{ response.status }}{{ response.description ? ' · ' + response.description : '' }}</span>
+            </h3>
+            @if (response.schema) {
+              <div class="oat-segmented" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  [attr.aria-selected]="responseView() === 'example'"
+                  [class.oat-segmented__on]="responseView() === 'example'"
+                  (click)="responseView.set('example')"
+                >
+                  {{ 'openApi.example' | nvbT }}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  [attr.aria-selected]="responseView() === 'schema'"
+                  [class.oat-segmented__on]="responseView() === 'schema'"
+                  (click)="responseView.set('schema')"
+                >
+                  {{ 'openApi.schema' | nvbT }}
+                </button>
+              </div>
+              @if (responseView() === 'example') {
+                <pre class="oat-code" data-testid="openapi-example">{{ exampleResponse() }}</pre>
+              } @else {
+                <div class="oat-schema">
+                  <ng-container *ngTemplateOutlet="schemaRows; context: { $implicit: response.schema, depth: 0 }" />
+                </div>
+              }
+            }
+          </section>
+        }
+
+        <section class="oat-section" data-testid="openapi-try">
+          <h3 class="oat-section__title">{{ 'openApi.try' | nvbT }}</h3>
+          @if (operation.kind !== 'rest') {
+            <p class="oat-notice">{{ 'openApi.try.live' | nvbT }}</p>
+          } @else if (operation.method !== 'GET') {
+            <p class="oat-notice">{{ 'openApi.try.getOnly' | nvbT }}</p>
+          } @else {
+            @if (tryParameters().length) {
+              <div class="oat-try__fields">
+                @for (parameter of tryParameters(); track parameter.name) {
+                  <label class="oat-try__field">
+                    <span>
+                      {{ parameter.name }}
+                      @if (parameter.required) {
+                        <span class="oat-required">*</span>
+                      }
+                    </span>
+                    <input
+                      type="text"
+                      [value]="tryValues()[parameter.name] ?? ''"
+                      (input)="setTryValue(parameter.name, $any($event.target).value)"
+                      (keydown.enter)="tryIt()"
+                      [attr.data-testid]="'openapi-try-' + parameter.name"
+                    />
+                  </label>
+                }
+              </div>
+            }
+            <button
+              type="button"
+              class="oat-button"
+              [disabled]="!canTry() || trying()"
+              (click)="tryIt()"
+              data-testid="openapi-try-send"
+            >
+              <nvb-icon [svg]="icons.play_arrow" />
+              {{ (trying() ? 'openApi.try.sending' : 'openApi.try.send') | nvbT }}
+            </button>
+            @if (tryResult(); as result) {
+              <p class="oat-try__status" [class.oat-try__status--error]="!result.ok" data-testid="openapi-try-status">
+                {{ result.status || '' }} {{ result.statusText }} · {{ result.ms }} ms
+              </p>
+              <pre class="oat-code" data-testid="openapi-try-body">{{ result.body }}</pre>
+            }
+          }
+        </section>
+      </article>
+    } @else if (state.operations().length === 0 && state.hasSpecs()) {
+      <p class="oat-empty">{{ 'openApi.loading' | nvbT }}</p>
+    }
+  </main>
+</div>
+
+<ng-template #schemaRows let-schema let-depth="depth">
+  <ul class="oat-tree" role="list">
+    @for (field of childrenOf(schema); track field.name) {
+      <li class="oat-tree__row">
+        <div class="oat-tree__line">
+          <code class="oat-tree__name">{{ field.name }}</code>
+          @if (field.required) {
+            <span class="oat-required" [title]="'openApi.required' | nvbT">*</span>
+          }
+          <span class="oat-type">{{ schemaType(field.schema) }}</span>
+          @if (field.schema.nullable) {
+            <span class="oat-flag">null</span>
+          }
+          @if (field.schema.readOnly) {
+            <span class="oat-flag">{{ 'openApi.readOnly' | nvbT }}</span>
+          }
+        </div>
+        @if (field.schema.description) {
+          <p class="oat-tree__description">{{ field.schema.description }}</p>
+        }
+        @if (field.schema.enum?.length) {
+          <p class="oat-tree__description">{{ 'openApi.oneOf' | nvbT }} {{ enumText(field.schema) }}</p>
+        }
+        @if (depth < 5 && childrenOf(field.schema).length) {
+          <ng-container *ngTemplateOutlet="schemaRows; context: { $implicit: field.schema, depth: depth + 1 }" />
+        }
+      </li>
+    } @empty {
+      <li class="oat-tree__row oat-tree__line">
+        <span class="oat-type">{{ schemaType(schema) }}</span>
+      </li>
+    }
+  </ul>
+</ng-template>

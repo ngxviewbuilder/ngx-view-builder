@@ -1,0 +1,689 @@
+:host {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--nvb-color-neutral-050), var(--nvb-color-neutral-100));
+}
+
+.nvb-creator__right-sidebar {
+  width: 392px;
+  border-left: 1px solid var(--nvb-color-neutral-200);
+  min-height: 0;
+  position: relative;
+  min-width: 240px;
+  background: var(--nvb-color-neutral-000);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.nvb-creator__left-sidebar {
+  width: 296px;
+  border-right: 1px solid var(--nvb-color-neutral-200);
+  position: relative;
+  min-width: 215px;
+  background: var(--nvb-color-neutral-000);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.nvb-creator__left-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 2px;
+  margin: 8px 8px 0;
+  padding: 2px;
+  border-radius: var(--nvb-radius-md);
+  background: var(--nvb-color-neutral-100);
+}
+
+.nvb-creator__left-tab {
+  flex: 1;
+  height: 26px;
+  border: 0;
+  border-radius: var(--nvb-radius-md);
+  background: transparent;
+  color: var(--nvb-color-neutral-600);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--nvb-color-neutral-900);
+  }
+
+  &--active {
+    background: var(--nvb-color-neutral-000);
+    color: var(--nvb-color-neutral-900);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--nvb-color-neutral-900) 12%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--nvb-color-primary-500);
+    outline-offset: -2px;
+  }
+}
+
+.nvb-creator__left-sidebar > element-sidebar[hidden] {
+  display: none;
+}
+
+.nvb-creator__left-sidebar > .nvb-creator__layers {
+  flex: 1;
+  min-height: 0;
+}
+
+.nvb-creator__left-sidebar > element-sidebar,
+.nvb-creator__right-sidebar > properties-sidebar {
+  display: block;
+  flex: 1;
+  min-height: 0;
+}
+
+.nvb-creator__sidebar-footer {
+  flex: 0 0 var(--nvb-sidebar-footer-height, 41px);
+  height: var(--nvb-sidebar-footer-height, 41px);
+  display: flex;
+  border-top: 1px solid var(--nvb-color-neutral-200);
+  background: var(--nvb-color-neutral-000);
+}
+
+/* The toggle owns the whole bar: a centred pill left the footer looking like a
+   frame around a button instead of one strip, and the click target stopped
+   where the border did not. */
+.nvb-creator__sidebar-toggle {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--nvb-color-neutral-600);
+  cursor: pointer;
+  font: inherit;
+}
+
+.nvb-creator__sidebar-toggle:hover {
+  background: var(--nvb-color-neutral-050);
+  color: var(--nvb-color-primary-700);
+}
+
+.nvb-creator__sidebar-toggle:focus-visible {
+  outline: 0;
+  box-shadow: var(--nvb-focus-ring);
+}
+
+.nvb-creator__sidebar-rail {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  color: var(--nvb-color-neutral-600);
+  cursor: pointer;
+  font: inherit;
+}
+
+.nvb-creator__sidebar-rail:hover {
+  background: var(--nvb-color-neutral-050);
+  color: var(--nvb-color-primary-700);
+}
+
+.nvb-creator__sidebar-rail:focus-visible {
+  outline: 0;
+  box-shadow: var(--nvb-focus-ring);
+}
+
+.nvb-creator__sidebar-rail-label {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.nvb-creator__content {
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+}
+
+.nvb-creator__page {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+
+  &--no-footer {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .nvb-creator__page-content {
+    min-height: 0;
+    overflow: auto;
+    position: relative;
+    background-color: color-mix(in oklab, var(--nvb-color-neutral-100) 92%, white);
+    background-image: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--nvb-color-neutral-400) 22%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 24px 24px;
+  }
+
+  .nvb-creator__footer {
+    border-top: 1px solid var(--nvb-color-neutral-200);
+    min-height: 140px;
+    height: 220px;
+    position: relative;
+    overflow: hidden;
+    background: var(--nvb-color-neutral-000);
+  }
+}
+
+.nvb-creator__resize-handle {
+  position: absolute;
+  z-index: 10;
+  background-color: transparent;
+  transition: background-color 0.12s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    border-radius: var(--nvb-radius-full);
+    background-color: var(--nvb-color-neutral-300);
+    opacity: 0;
+    transition:
+      opacity 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  &:hover::after {
+    opacity: 1;
+    background-color: var(--nvb-color-primary-500);
+  }
+
+  &--right {
+    top: 0;
+    right: 0;
+    width: 6px;
+    height: 100%;
+    cursor: ew-resize;
+
+    &::after {
+      top: 50%;
+      transform: translateY(-50%);
+      right: 2px;
+      width: 2px;
+      height: 40px;
+    }
+  }
+
+  &--left {
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+    cursor: ew-resize;
+
+    &::after {
+      top: 50%;
+      transform: translateY(-50%);
+      left: 2px;
+      width: 2px;
+      height: 40px;
+    }
+  }
+
+  &--top {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    cursor: ns-resize;
+
+    &::after {
+      left: 50%;
+      transform: translateX(-50%);
+      top: 2px;
+      height: 2px;
+      width: 40px;
+    }
+  }
+}
+
+.nvb-creator__code-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483460;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: color-mix(in oklab, var(--nvb-color-neutral-900) 40%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.nvb-creator__code-modal {
+  width: min(1120px, calc(100vw - 48px));
+  height: min(820px, calc(100vh - 48px));
+  min-height: 420px;
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-radius-lg);
+  overflow: hidden;
+  background: var(--nvb-color-neutral-000);
+  box-shadow:
+    0 24px 64px rgba(15, 23, 42, 0.18),
+    0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+@media (max-width: 1400px) {
+  .nvb-creator__left-sidebar {
+    width: 256px;
+    min-width: 200px;
+  }
+
+  .nvb-creator__right-sidebar {
+    width: 340px;
+    min-width: 220px;
+  }
+}
+
+// A laptop window (1192 x 789 and the like) keeps the three columns, only
+// narrower. Stacking the sidebars above and below the canvas left it no height
+// at all on such a screen: 260 + 320 px of sidebars plus the footer.
+@media (max-width: 1200px) {
+  .nvb-creator__left-sidebar {
+    width: 224px;
+    min-width: 180px;
+  }
+
+  .nvb-creator__right-sidebar {
+    width: 288px;
+    min-width: 220px;
+  }
+}
+
+// Compact layout (BUILDER_COMPACT_QUERY): the canvas takes the screen, the bar at the
+// bottom opens one panel at a time as a sheet over it. The sheets are the same
+// sidebars and footer, kept mounted so their state survives closing them.
+@media (max-width: 900px) {
+  :host {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    // Clip, not hidden: the closed sheets sit below the frame, and a hidden overflow
+    // would still let scrollIntoView scroll the whole builder up to them.
+    overflow: clip;
+  }
+
+  .nvb-creator__content {
+    grid-row: 1;
+    grid-column: 1;
+    // The footer sheet measures itself against the whole builder, not the canvas.
+    position: static;
+  }
+
+  .nvb-creator__page,
+  .nvb-creator__page--no-footer {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  // Keeps the canvas' own stacking under the sheets.
+  .nvb-creator__page .nvb-creator__page-content {
+    isolation: isolate;
+  }
+
+  .nvb-creator__selection-bar {
+    grid-row: 2;
+  }
+
+  .nvb-creator__phone-bar {
+    grid-row: 3;
+  }
+
+  .nvb-creator__left-sidebar,
+  .nvb-creator__right-sidebar,
+  .nvb-creator__page .nvb-creator__footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    width: auto !important;
+    min-width: 0;
+    max-width: none;
+    height: min(82%, 720px) !important;
+    min-height: 0;
+    border: 0;
+    border-top: 1px solid var(--nvb-color-neutral-200);
+    border-radius: 16px 16px 0 0;
+    background: var(--nvb-color-neutral-000);
+    box-shadow: 0 -12px 32px rgba(15, 23, 42, 0.18);
+    overflow: hidden;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: translateY(calc(100% + 24px));
+    visibility: hidden;
+    transition:
+      transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s linear 0.24s;
+  }
+
+  // Properties are the longest panel: give them most of the screen.
+  .nvb-creator__right-sidebar {
+    height: min(88%, 820px) !important;
+  }
+
+  .nvb-creator__left-sidebar.nvb-creator__sheet--open,
+  .nvb-creator__right-sidebar.nvb-creator__sheet--open,
+  .nvb-creator__page .nvb-creator__footer.nvb-creator__sheet--open {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s;
+  }
+
+  .nvb-creator__left-sidebar.nvb-creator__sheet--dragging,
+  .nvb-creator__right-sidebar.nvb-creator__sheet--dragging,
+  .nvb-creator__page .nvb-creator__footer.nvb-creator__sheet--dragging {
+    transition: none;
+  }
+
+  .nvb-creator__footer > footer-block {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .nvb-creator__left-tabs,
+  .nvb-creator__sidebar-footer,
+  .nvb-creator__resize-handle {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .nvb-creator__left-sidebar,
+  .nvb-creator__right-sidebar,
+  .nvb-creator__page .nvb-creator__footer,
+  .nvb-creator__left-sidebar.nvb-creator__sheet--open,
+  .nvb-creator__right-sidebar.nvb-creator__sheet--open,
+  .nvb-creator__page .nvb-creator__footer.nvb-creator__sheet--open {
+    transition: none;
+  }
+}
+
+.nvb-creator__sheet-head {
+  flex: 0 0 auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 6px 4px 16px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.nvb-creator__sheet-grabber {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  border-radius: var(--nvb-radius-full);
+  background: var(--nvb-color-neutral-300);
+  transform: translateX(-50%);
+}
+
+.nvb-creator__sheet-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--nvb-color-neutral-900);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nvb-creator__sheet-close,
+.nvb-creator__selection-button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nvb-radius-md);
+  background: transparent;
+  color: var(--nvb-color-neutral-700);
+  cursor: pointer;
+  font: inherit;
+
+  nvb-icon {
+    width: 22px;
+    height: 22px;
+    font-size: 22px;
+  }
+
+  &:hover {
+    background: var(--nvb-color-neutral-100);
+    color: var(--nvb-color-neutral-900);
+  }
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: var(--nvb-focus-ring);
+  }
+}
+
+.nvb-creator__sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  background: color-mix(in oklab, var(--nvb-color-neutral-900) 32%, transparent);
+}
+
+.nvb-creator__selection-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px 8px 4px 16px;
+  border-top: 1px solid var(--nvb-color-neutral-200);
+  background: var(--nvb-color-neutral-000);
+}
+
+.nvb-creator__selection-name {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nvb-creator__selection-label,
+.nvb-creator__selection-code {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nvb-creator__selection-label {
+  color: var(--nvb-color-neutral-900);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.nvb-creator__selection-code {
+  color: var(--nvb-color-neutral-600);
+  font-family: var(--nvb-font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.nvb-creator__selection-edit {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  margin-left: 4px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--nvb-radius-md);
+  background: var(--nvb-color-primary-600);
+  color: var(--nvb-color-neutral-000);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+
+  nvb-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+
+  &:hover {
+    background: var(--nvb-color-primary-700);
+  }
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: var(--nvb-focus-ring);
+  }
+}
+
+.nvb-creator__phone-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 2px;
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--nvb-color-neutral-200);
+  background: var(--nvb-color-neutral-000);
+}
+
+.nvb-creator__phone-bar-button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: var(--nvb-radius-md);
+  background: transparent;
+  color: var(--nvb-color-neutral-600);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+
+  span {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  nvb-icon {
+    width: 22px;
+    height: 22px;
+    font-size: 22px;
+  }
+
+  &--active {
+    background: var(--nvb-color-primary-050);
+    color: var(--nvb-color-primary-700);
+  }
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: var(--nvb-focus-ring);
+  }
+}
+
+// A phone on its side: the bars lose height so the canvas keeps some.
+@media (max-width: 900px) and (max-height: 520px) {
+  .nvb-creator__phone-bar-button {
+    flex-direction: row;
+    gap: 6px;
+    min-height: 40px;
+  }
+
+  .nvb-creator__selection-bar {
+    padding-block: 0;
+  }
+
+  .nvb-creator__selection-code {
+    display: none;
+  }
+
+  .nvb-creator__left-sidebar,
+  .nvb-creator__right-sidebar,
+  .nvb-creator__page .nvb-creator__footer {
+    height: 92% !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .nvb-creator__code-modal-backdrop {
+    padding: 0;
+  }
+
+  .nvb-creator__code-modal {
+    width: 100vw;
+    height: 100dvh;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+// Same reason as the footer rule below: this has to beat both the inline width
+// applyDimensions() writes and the responsive overrides above, so a docked
+// sidebar is its rail and nothing more on every breakpoint.
+.nvb-creator__sidebar--collapsed {
+  width: var(--nvb-sidebar-footer-height, 41px) !important;
+  min-width: var(--nvb-sidebar-footer-height, 41px) !important;
+  max-width: var(--nvb-sidebar-footer-height, 41px) !important;
+}
+
+// Last rule on purpose: has to beat the inline height applyDimensions() writes
+// and the responsive height overrides above, so the docked footer shrinks to
+// its tab bar on every breakpoint.
+.nvb-creator__footer--collapsed {
+  min-height: 0 !important;
+  height: var(--nvb-tablist-height, 40px) !important;
+}

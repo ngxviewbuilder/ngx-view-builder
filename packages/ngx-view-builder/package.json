@@ -1,0 +1,30 @@
+{
+  "name": "ngx-view-builder",
+  "version": "0.6.0",
+  "description": "Moved. Split in 0.5.0 and renamed to @ngxviewbuilder/runtime and @ngxviewbuilder/designer in 0.6.0.",
+  "license": "MIT",
+  "homepage": "https://ngxviewbuilder.io",
+  "author": "NGX View Builder (https://ngxviewbuilder.io)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ngxviewbuilder/ngx-view-builder.git",
+    "directory": "packages/ngx-view-builder"
+  },
+  "bugs": {
+    "url": "https://github.com/ngxviewbuilder/ngx-view-builder/issues"
+  },
+  "keywords": [
+    "angular",
+    "form-builder",
+    "view-builder",
+    "deprecated"
+  ],
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "LICENSE.md"
+  ]
+}

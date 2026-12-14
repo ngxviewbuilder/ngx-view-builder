@@ -1,0 +1,288 @@
+<ng-template #sheetHead let-kind let-title="title">
+  <div
+    class="nvb-creator__sheet-head"
+    (pointerdown)="onSheetDragStart($event)"
+    (pointermove)="onSheetDragMove($event)"
+    (pointerup)="onSheetDragEnd($event)"
+    (pointercancel)="onSheetDragEnd($event)"
+  >
+    <span class="nvb-creator__sheet-grabber" aria-hidden="true"></span>
+    <h2 class="nvb-creator__sheet-title" [attr.id]="'nvb-creator-sheet-title-' + kind">{{ title }}</h2>
+    <button
+      type="button"
+      class="nvb-creator__sheet-close"
+      [attr.aria-label]="'common.close' | uiT: 'Close'"
+      [title]="'common.close' | uiT: 'Close'"
+      [attr.data-testid]="'creator-sheet-close-' + kind"
+      (click)="closeSheet()"
+    >
+      <nvb-icon name="close"></nvb-icon>
+    </button>
+  </div>
+</ng-template>
+
+<aside
+  class="nvb-creator__left-sidebar"
+  [class.nvb-creator__sidebar--collapsed]="leftSidebarCollapsed() && !compact()"
+  [class.nvb-creator__sheet--open]="leftSheetOpen()"
+  [attr.role]="compact() ? 'dialog' : null"
+  [attr.aria-modal]="leftSheetOpen() || null"
+  [attr.aria-labelledby]="compact() ? 'nvb-creator-sheet-title-' + leftTab() : null"
+  [attr.inert]="compact() && !leftSheetOpen() && !draggingFromSheet() ? '' : null"
+  (dragstart)="onSheetItemDragStart()"
+  (dragend)="draggingFromSheet.set(false)"
+  data-testid="creator-left-sidebar"
+  #leftSidebar
+>
+  @if (compact()) {
+    <ng-container
+      *ngTemplateOutlet="
+        sheetHead;
+        context: {
+          $implicit: leftTab(),
+          title: leftTab() === 'layers' ? ('sidebar.tab.layers' | uiT: 'Layers') : ('sheet.add' | uiT: 'Add an element')
+        }
+      "
+    />
+  }
+  @if (leftSidebarCollapsed() && !compact()) {
+    <button
+      type="button"
+      class="nvb-creator__sidebar-rail"
+      (click)="setLeftSidebarCollapsed(false)"
+      [attr.aria-label]="'sidebar.expandElements' | uiT: 'Expand elements'"
+      [title]="'sidebar.expandElements' | uiT: 'Expand elements'"
+      data-testid="left-sidebar-rail"
+    >
+      <span class="nvb-creator__sidebar-rail-label">{{ 'sidebar.elements' | uiT: 'Elements' }}</span>
+    </button>
+  } @else {
+    <div class="nvb-creator__left-tabs" role="tablist" [attr.aria-label]="'sidebar.left' | uiT: 'Left panel'">
+      <button
+        type="button"
+        role="tab"
+        class="nvb-creator__left-tab"
+        [class.nvb-creator__left-tab--active]="leftTab() === 'add'"
+        [attr.aria-selected]="leftTab() === 'add'"
+        (click)="setLeftTab('add')"
+        data-testid="left-tab-add"
+      >
+        {{ 'sidebar.tab.add' | uiT: 'Add' }}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="nvb-creator__left-tab"
+        [class.nvb-creator__left-tab--active]="leftTab() === 'layers'"
+        [attr.aria-selected]="leftTab() === 'layers'"
+        (click)="setLeftTab('layers')"
+        data-testid="left-tab-layers"
+      >
+        {{ 'sidebar.tab.layers' | uiT: 'Layers' }}
+      </button>
+    </div>
+    <!-- Both stay mounted so the library keeps its open groups and the current selection. -->
+    <element-sidebar [hidden]="leftTab() !== 'add'" />
+    @if (leftTab() === 'layers') {
+      <structure-tree class="nvb-creator__layers" />
+    }
+    <div
+      class="nvb-creator__resize-handle nvb-creator__resize-handle--right"
+      (mousedown)="onMouseDown('left', $event)"
+    ></div>
+  }
+
+  <div class="nvb-creator__sidebar-footer">
+    <button
+      type="button"
+      class="nvb-creator__sidebar-toggle"
+      [attr.aria-label]="
+        leftSidebarCollapsed()
+          ? ('sidebar.expandElements' | uiT: 'Expand elements')
+          : ('sidebar.collapseElements' | uiT: 'Collapse elements')
+      "
+      [attr.aria-expanded]="!leftSidebarCollapsed()"
+      [title]="
+        leftSidebarCollapsed()
+          ? ('sidebar.expandElements' | uiT: 'Expand elements')
+          : ('sidebar.collapseElements' | uiT: 'Collapse elements')
+      "
+      data-testid="left-sidebar-collapse-toggle"
+      (click)="setLeftSidebarCollapsed(!leftSidebarCollapsed())"
+    >
+      <nvb-icon [name]="leftSidebarCollapsed() ? 'chevron_right' : 'chevron_left'"></nvb-icon>
+    </button>
+  </div>
+</aside>
+<section class="nvb-creator__content">
+  <article
+    class="nvb-creator__page"
+    [class.nvb-creator__page--no-footer]="!builderPluginContext.showFooter()"
+  >
+    <div class="nvb-creator__page-content">
+      <editor-content />
+    </div>
+    @if (builderPluginContext.showFooter()) {
+      <footer
+        class="nvb-creator__footer"
+        [class.nvb-creator__footer--collapsed]="footerCollapsed() && !compact()"
+        [class.nvb-creator__sheet--open]="sheet() === 'pages'"
+        [attr.role]="compact() ? 'dialog' : null"
+        [attr.aria-modal]="sheet() === 'pages' || null"
+        [attr.aria-labelledby]="compact() ? 'nvb-creator-sheet-title-pages' : null"
+        [attr.inert]="compact() && sheet() !== 'pages' ? '' : null"
+        data-testid="creator-footer"
+        #footer
+      >
+        @if (compact()) {
+          <ng-container
+            *ngTemplateOutlet="sheetHead; context: { $implicit: 'pages', title: 'sheet.pages' | uiT: 'Pages and data' }"
+          />
+        }
+        @if (!footerCollapsed() && !compact()) {
+          <div
+            class="nvb-creator__resize-handle nvb-creator__resize-handle--top"
+            (mousedown)="onMouseDown('footer', $event)"
+          ></div>
+        }
+        <footer-block
+          [collapsed]="footerCollapsed() && !compact()"
+          (collapsedChange)="onFooterCollapsedChange($event)"
+        />
+      </footer>
+    }
+  </article>
+</section>
+<aside
+  class="nvb-creator__right-sidebar"
+  [class.nvb-creator__sidebar--collapsed]="rightSidebarCollapsed() && !compact()"
+  [class.nvb-creator__sheet--open]="sheet() === 'properties'"
+  [attr.role]="compact() ? 'dialog' : null"
+  [attr.aria-modal]="sheet() === 'properties' || null"
+  [attr.aria-labelledby]="compact() ? 'nvb-creator-sheet-title-properties' : null"
+  [attr.inert]="compact() && sheet() !== 'properties' ? '' : null"
+  data-testid="creator-right-sidebar"
+  #rightSidebar
+>
+  @if (compact()) {
+    <ng-container
+      *ngTemplateOutlet="sheetHead; context: { $implicit: 'properties', title: 'sidebar.properties' | uiT: 'Properties' }"
+    />
+  }
+  @if (rightSidebarCollapsed() && !compact()) {
+    <button
+      type="button"
+      class="nvb-creator__sidebar-rail"
+      (click)="setRightSidebarCollapsed(false)"
+      [attr.aria-label]="'sidebar.expandProperties' | uiT: 'Expand properties'"
+      [title]="'sidebar.expandProperties' | uiT: 'Expand properties'"
+      data-testid="right-sidebar-rail"
+    >
+      <span class="nvb-creator__sidebar-rail-label">
+        {{ 'sidebar.properties' | uiT: 'Properties' }}
+      </span>
+    </button>
+  } @else {
+    <div
+      class="nvb-creator__resize-handle nvb-creator__resize-handle--left"
+      (mousedown)="onMouseDown('right', $event)"
+    ></div>
+    <properties-sidebar />
+  }
+
+  <div class="nvb-creator__sidebar-footer">
+    <button
+      type="button"
+      class="nvb-creator__sidebar-toggle"
+      [attr.aria-label]="
+        rightSidebarCollapsed()
+          ? ('sidebar.expandProperties' | uiT: 'Expand properties')
+          : ('sidebar.collapseProperties' | uiT: 'Collapse properties')
+      "
+      [attr.aria-expanded]="!rightSidebarCollapsed()"
+      [title]="
+        rightSidebarCollapsed()
+          ? ('sidebar.expandProperties' | uiT: 'Expand properties')
+          : ('sidebar.collapseProperties' | uiT: 'Collapse properties')
+      "
+      data-testid="right-sidebar-collapse-toggle"
+      (click)="setRightSidebarCollapsed(!rightSidebarCollapsed())"
+    >
+      <nvb-icon [name]="rightSidebarCollapsed() ? 'chevron_left' : 'chevron_right'"></nvb-icon>
+    </button>
+  </div>
+</aside>
+
+@if (compact()) {
+  @if (sheet()) {
+    <div class="nvb-creator__sheet-backdrop" aria-hidden="true" data-testid="creator-sheet-backdrop" (click)="closeSheet()"></div>
+  } @else if (selectedName()) {
+    <div class="nvb-creator__selection-bar" role="group" [attr.aria-label]="'phone.selection' | uiT: 'Selected element'" data-testid="creator-selection-bar">
+      <span class="nvb-creator__selection-name">
+        <span class="nvb-creator__selection-label">{{ selectedLabel() }}</span>
+        @if (selectedLabel() !== selectedName()) {
+          <span class="nvb-creator__selection-code">{{ selectedName() }}</span>
+        }
+      </span>
+      @if (!selectedIsPage()) {
+        <button
+          type="button"
+          class="nvb-creator__selection-button"
+          [attr.aria-label]="'builder.moveUp' | uiT: 'Move up'"
+          [title]="'builder.moveUp' | uiT: 'Move up'"
+          data-testid="creator-selection-move-up"
+          (click)="moveSelected(-1)"
+        >
+          <nvb-icon name="arrow_upward"></nvb-icon>
+        </button>
+        <button
+          type="button"
+          class="nvb-creator__selection-button"
+          [attr.aria-label]="'builder.moveDown' | uiT: 'Move down'"
+          [title]="'builder.moveDown' | uiT: 'Move down'"
+          data-testid="creator-selection-move-down"
+          (click)="moveSelected(1)"
+        >
+          <nvb-icon name="arrow_downward"></nvb-icon>
+        </button>
+      }
+      <button
+        type="button"
+        class="nvb-creator__selection-edit"
+        data-testid="creator-selection-edit"
+        (click)="toggleSheet('properties')"
+      >
+        <nvb-icon name="tune"></nvb-icon>
+        {{ 'common.edit' | uiT: 'Edit' }}
+      </button>
+    </div>
+  }
+  <nav class="nvb-creator__phone-bar" [attr.aria-label]="'phone.panels' | uiT: 'Builder panels'" data-testid="creator-phone-bar">
+    @for (item of phoneBarItems(); track item.kind) {
+      <button
+        type="button"
+        class="nvb-creator__phone-bar-button"
+        [class.nvb-creator__phone-bar-button--active]="sheet() === item.kind"
+        [attr.aria-expanded]="sheet() === item.kind"
+        [attr.data-testid]="'creator-phone-bar-' + item.kind"
+        (click)="toggleSheet(item.kind)"
+      >
+        <nvb-icon [name]="item.icon"></nvb-icon>
+        <span>{{ item.label | uiT: item.fallback }}</span>
+      </button>
+    }
+  </nav>
+}
+
+@if (codeEditorDockService.session()) {
+  <div class="nvb-creator__code-modal-backdrop" data-testid="creator-code-modal-backdrop" nvbFloatingDialog="creator-code-editor">
+    <section
+      class="nvb-creator__code-modal"
+      role="dialog"
+      aria-modal="true"
+      data-testid="creator-code-modal"
+    >
+      <code-editor-footer />
+    </section>
+  </div>
+}

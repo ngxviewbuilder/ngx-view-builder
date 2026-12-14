@@ -1,0 +1,199 @@
+:host {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+}
+
+.dvp {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.dvp__fab {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  background: #3a5a8c;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  transition: background 0.18s, transform 0.18s;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover {
+    background: #2d4a7a;
+  }
+
+  &--open {
+    background: #2d4a7a;
+    transform: rotate(45deg);
+  }
+}
+
+.dvp__popup {
+  position: absolute;
+  bottom: 54px;
+  right: 0;
+  width: 230px;
+  background: #fff;
+  border: 1px solid #dbe4f0;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+}
+
+.dvp__popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #f4f7fc;
+  border-bottom: 1px solid #dbe4f0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a2d45;
+}
+
+.dvp__close {
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: #6b7f95;
+  transition: background 0.15s;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover {
+    background: #e8edf5;
+    color: #1a2d45;
+  }
+}
+
+.dvp__popup-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dvp__row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dvp__label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #7a8fa8;
+}
+
+.dvp__value {
+  font-size: 12px;
+  color: #1a2d45;
+}
+
+.dvp__code {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  line-height: 1.4;
+  color: #4a5f78;
+  background: #f2f6fb;
+  border: 1px solid #dbe5f2;
+  border-radius: 6px;
+  padding: 6px 8px;
+  word-break: break-all;
+}
+
+.dvp__select {
+  border: 1px solid #c8d5e8;
+  border-radius: 7px;
+  padding: 6px 9px;
+  font-size: 13px;
+  font-family: inherit;
+  background: #fff;
+  color: #1a2d45;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s;
+
+  &:focus {
+    border-color: #3a5a8c;
+  }
+}
+
+.dvp__divider {
+  height: 1px;
+  background: #e8edf5;
+  margin: 2px 0;
+}
+
+.dvp__btn {
+  border-radius: 8px;
+  border: 1px solid #c8d5e8;
+  background: #fff;
+  color: #1a2d45;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+
+  &:hover {
+    background: #f0f4fa;
+    border-color: #a0b4cc;
+  }
+
+  &--danger {
+    &:hover {
+      background: #fff5f5;
+      border-color: #e03131;
+      color: #c92a2a;
+    }
+  }
+
+  &--primary {
+    background: #3a5a8c;
+    border-color: #3a5a8c;
+    color: #fff;
+
+    &:hover {
+      background: #2d4a7a;
+      border-color: #2d4a7a;
+    }
+  }
+}
+
+// The builder's compact layout fills the screen with its canvas, bars, sheets and
+// dialogs; any corner this button takes covers one of them. Phones and upright
+// tablets go without it.
+@media (max-width: 900px) {
+  :host {
+    display: none;
+  }
+}

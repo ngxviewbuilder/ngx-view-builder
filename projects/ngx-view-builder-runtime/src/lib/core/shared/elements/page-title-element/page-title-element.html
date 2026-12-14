@@ -1,0 +1,41 @@
+<element-wrapper [model]="model()">
+  <header
+    class="nvb-page-title"
+    [ngClass]="alignClass()"
+    [attr.data-testid]="tid('root')"
+    (click)="onTitleClick($event)"
+  >
+    @if (hasTitle() || iconName()) {
+      <div class="nvb-page-title__heading">
+        @if (iconName()) {
+          <nvb-icon class="nvb-page-title__icon" [name]="iconName()"></nvb-icon>
+        }
+
+        @if (hasTitle()) {
+          @switch (headingLevel()) {
+            @case ('h1') {
+              <h1>{{ model().title | dynamicText: model() }}</h1>
+            }
+            @case ('h3') {
+              <h3>{{ model().title | dynamicText: model() }}</h3>
+            }
+            @case ('h4') {
+              <h4>{{ model().title | dynamicText: model() }}</h4>
+            }
+            @default {
+              <h2>{{ model().title | dynamicText: model() }}</h2>
+            }
+          }
+        }
+      </div>
+    }
+
+    @if (hasSubtitle()) {
+      <p class="nvb-page-title__subtitle">{{ model().subtitle | dynamicText: model() }}</p>
+    }
+
+    @if (model().showDivider) {
+      <hr class="nvb-page-title__divider" />
+    }
+  </header>
+</element-wrapper>

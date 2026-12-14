@@ -1,0 +1,12 @@
+// The preview canvas shares its stylesheet with the runtime preview, so what a creator
+// designs and what end users get stay identical. Sass inlines it at build time.
+@use '../../../../../../ngx-view-builder-runtime/src/lib/core/shared/styles/preview.scss';
+
+// In the builder the frame stands for the screen the view lands on, so it gets the page
+// tint rather than a white card of its own; the form's card then reads as content on a
+// page instead of a card inside a card.
+.nvb-preview-frame {
+  border-color: var(--nvb-color-neutral-200);
+  background: var(--nvb-color-neutral-050);
+  box-shadow: 0 1px 3px color-mix(in oklab, var(--nvb-color-neutral-900) 8%, transparent);
+}

@@ -1,0 +1,1725 @@
+﻿<div class="nvb-action-list">
+  @for (action of actions(); track action.id; let i = $index) {
+    <article
+      class="nvb-action-item"
+      (dragover)="onActionDragOver(i, $event)"
+      (drop)="onActionDrop(i, $event)"
+      [class.nvb-action-item--dragging]="dragActionIndex() === i"
+      [class.nvb-action-item--drop-target]="dropActionIndex() === i && dragActionIndex() !== i"
+    >
+      <header class="nvb-action-item__header">
+        <div class="nvb-action-item__title-wrap">
+          <button [attr.data-testid]="tid('drag', i)"
+            type="button"
+            class="nvb-action-item__drag nvb-icon-button nvb-icon-button--drag nvb-icon-button--sx"
+            [attr.aria-label]="'eventAction.drag' | uiT: 'Drag action'"
+            draggable="true"
+            (mousedown)="$event.stopPropagation()"
+            (click)="$event.stopPropagation()"
+            (dragstart)="onActionDragStart(i, $event)"
+            (dragend)="onActionDragEnd()"
+          >
+            <span class="material-symbols-outlined">drag_indicator</span>
+          </button>
+          <button [attr.data-testid]="tid('edit', i)"
+            type="button"
+            class="nvb-action-item__edit nvb-icon-button nvb-icon-button--sx"
+            (click)="openActionEditor(action.id || ''); $event.stopPropagation()"
+            [attr.aria-label]="'eventAction.edit' | uiT: 'Edit action'"
+          >
+            <span class="material-symbols-outlined nvb-action-item__expand">edit</span>
+          </button>
+          <strong>#{{ i + 1 }}</strong>
+          <span class="nvb-action-item__title-text">
+            {{ action.label || ('eventAction.action' | uiT: 'Action') }} •
+            {{ resolveActionTypeLabel(action) }}
+          </span>
+        </div>
+
+        <button [attr.data-testid]="tid('remove', i)"
+          type="button"
+          class="nvb-action-item__remove nvb-icon-button nvb-icon-button--danger nvb-icon-button--sx"
+          (click)="removeAction(i); $event.stopPropagation()"
+        >
+          <span class="material-symbols-outlined">delete</span>
+        </button>
+      </header>
+
+      @if (isActionExpanded(action.id || '')) {
+        <div class="nvb-action-item__backdrop" nvbFloatingDialog="action-editor">
+          <div [attr.data-testid]="tid('dialog', i)"
+            class="nvb-action-item__dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="event-action-dialog-title"
+            aria-describedby="event-action-dialog-description"
+            (click)="$event.stopPropagation()"
+          >
+            <div class="nvb-action-item__dialog-header">
+              <div class="nvb-action-item__dialog-title-wrap">
+                <strong id="event-action-dialog-title">
+                  {{ action.label || ('eventAction.action' | uiT: 'Action') }}
+                </strong>
+                <span id="event-action-dialog-description">{{
+                  resolveActionTypeLabel(action)
+                }}</span>
+              </div>
+              <button [attr.data-testid]="tid('common-close', i)"
+                type="button"
+                class="nvb-action-item__dialog-close"
+                (click)="closeActionEditor()"
+                [attr.aria-label]="'common.close' | uiT: 'Close'"
+              >
+                <span class="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            <div class="nvb-action-item__dialog-body">
+              <div class="nvb-action-essentials nvb-action-item__grid">
+                <label class="nvb-action-item__label">
+                  {{ 'eventAction.trigger' | uiT: 'Trigger' }}
+                  <nvb-select [testId]="tid('trigger', i)"
+                    class="nvb-control__attribute-input"
+                    [(ngModel)]="action.trigger"
+                    (ngModelChange)="onActionChanged()"
+                  >
+                    @for (triggerOption of triggerOptions; track triggerOption.value) {
+                      <option [value]="triggerOption.value">
+                        {{ triggerOption.labelKey | uiT: triggerOption.fallback }}
+                      </option>
+                    }
+                  </nvb-select>
+                  <small class="nvb-action-item__field-hint">
+                    {{
+                      'eventAction.trigger.hint'
+                        | uiT: 'When to run the action. Example: on button click or value change.'
+                    }}
+                  </small>
+                </label>
+                <label class="nvb-action-item__label">
+                  {{ 'eventAction.action' | uiT: 'Action' }}
+                  <nvb-select [testId]="tid('type', i)"
+                    class="nvb-control__attribute-input"
+                    [(ngModel)]="action.type"
+                    (ngModelChange)="onActionTypeChange(action)"
+                  >
+                    @for (actionTypeOption of actionTypeOptions; track actionTypeOption.value) {
+                      <option [value]="actionTypeOption.value">
+                        {{ actionTypeOption.labelKey | uiT: actionTypeOption.fallback }}
+                      </option>
+                    }
+                  </nvb-select>
+                  <small class="nvb-action-item__field-hint">
+                    {{
+                      'eventAction.action.hint'
+                        | uiT
+                          : 'What the action will do. Example: setValue changes a value, reloadElements reloads elements.'
+                    }}
+                  </small>
+                </label>
+              </div>
+
+              <div class="nvb-action-config nvb-action-item__grid">
+                @if (action.type === 'navigate') {
+                  <label class="nvb-action-item__label nvb-action-item__label--full">
+                    {{ 'eventAction.navigateTo' | uiT: 'Navigate to' }}
+                    <input [attr.data-testid]="tid('navigate-to', i)"
+                      type="text"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.navigateTo"
+                      [spellcheck]="false"
+                      placeholder="/path or https://example.com?id={item.id}"
+                      (ngModelChange)="onActionChanged()"
+                    />
+                    <small class="nvb-action-item__field-hint">
+                      {{
+                        'eventAction.navigateTo.hint'
+                          | uiT
+                            : 'Route or URL. Example: /orders/{row.id} or https://example.com?id={item.id}'
+                      }}
+                    </small>
+                  </label>
+
+                  <label class="nvb-action-item__checkbox">
+                    <input [attr.data-testid]="tid('open-in-new-tab', i)"
+                      type="checkbox"
+                      class="nvb-control__checkbox-input"
+                      [(ngModel)]="action.openInNewTab"
+                      (ngModelChange)="onActionChanged()"
+                    />
+                    {{ 'eventAction.openInNewTab' | uiT: 'Open in new tab' }}
+                  </label>
+
+                  <label class="nvb-action-item__label nvb-action-item__label--full">
+                    {{
+                      'eventAction.beforeNavigateDataSource'
+                        | uiT: 'Resolver data source (optional)'
+                    }}
+                    <nvb-select [testId]="tid('before-navigate-data-source-name', i)"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.beforeNavigateDataSourceName"
+                      (ngModelChange)="onBeforeNavigateDataSourceNameChange(action)"
+                    >
+                      <option value="">{{ 'eventAction.select' | uiT: 'Select...' }}</option>
+                      @for (sourceName of dataSourceNames(); track sourceName) {
+                        <option [value]="sourceName">{{ sourceName }}</option>
+                      }
+                    </nvb-select>
+                    <small class="nvb-action-item__field-hint">
+                      {{
+                        'eventAction.beforeNavigateDataSource.hint'
+                          | uiT: 'Extra source to run before navigation. Example: loadOrderDraft'
+                      }}
+                    </small>
+                  </label>
+
+                  @if (action.beforeNavigateDataSourceName) {
+                    <label class="nvb-action-item__label">
+                      <span class="nvb-action-item__label-head">
+                        <span>{{
+                          'eventAction.responseDataPath' | uiT: 'Response data path (optional)'
+                        }}</span>
+                        <span
+                          class="nvb-action-item__field-help material-symbols-outlined"
+                          tabindex="0"
+                          [attr.title]="
+                            'eventAction.responseDataPath.help'
+                              | uiT: 'Example: data, result.item, payload.items'
+                          "
+                          >help</span
+                        >
+                      </span>
+                      <input [attr.data-testid]="tid('response-data-path', i)"
+                        type="text"
+                        class="nvb-control__attribute-input"
+                        [(ngModel)]="action.responseDataPath"
+                        [spellcheck]="false"
+                        placeholder="data, result.item, payload"
+                        (ngModelChange)="onActionChanged()"
+                      />
+                    </label>
+
+                    <label class="nvb-action-item__label nvb-action-item__label--full">
+                      <span class="nvb-action-item__label-head">
+                        <span>
+                          {{
+                            'eventAction.beforeNavigateTargetPath'
+                              | uiT: 'Target variable or data path before navigation (optional)'
+                          }}
+                        </span>
+                        <span
+                          class="nvb-action-item__field-help material-symbols-outlined"
+                          tabindex="0"
+                          [attr.title]="
+                            'eventAction.beforeNavigateTargetPath.help'
+                              | uiT
+                                : 'Example: __variables.customerDraft or customerDraft. Value will be saved before navigating.'
+                          "
+                          >help</span
+                        >
+                      </span>
+                      <nvb-select [testId]="tid('response-target-path', i)"
+                        [allowCustomValue]="true"
+                        class="nvb-control__attribute-input"
+                        [(ngModel)]="action.responseTargetPath"
+                        placeholder="customerDraft or __variables.customerDraft"
+                        (ngModelChange)="onActionChanged()"
+                      >
+                        @for (path of allElementPaths(); track path) {
+                          <option [value]="path">{{ path }}</option>
+                        }
+                      </nvb-select>
+                    </label>
+
+                    <label class="nvb-action-item__checkbox">
+                      <input [attr.data-testid]="tid('pass-response-as-navigation-state', i)"
+                        type="checkbox"
+                        class="nvb-control__checkbox-input"
+                        [(ngModel)]="action.passResponseAsNavigationState"
+                        (ngModelChange)="onActionChanged()"
+                      />
+                      {{
+                        'eventAction.passResponseAsNavigationState'
+                          | uiT: 'Pass response to the next page as navigation state'
+                      }}
+                    </label>
+
+                    @if (action.passResponseAsNavigationState) {
+                      <label class="nvb-action-item__label nvb-action-item__label--full">
+                        <span class="nvb-action-item__label-head">
+                          <span>{{
+                            'eventAction.navigationStateKey' | uiT: 'State key (optional)'
+                          }}</span>
+                          <span
+                            class="nvb-action-item__field-help material-symbols-outlined"
+                            tabindex="0"
+                            [attr.title]="
+                              'eventAction.navigationStateKey.help'
+                                | uiT
+                                  : 'Leave empty to spread the response at the state root. Set a key, e.g. order, to read it as __route.state.order on the target page.'
+                            "
+                            >help</span
+                          >
+                        </span>
+                        <input [attr.data-testid]="tid('navigation-state-key', i)"
+                          type="text"
+                          class="nvb-control__attribute-input"
+                          [(ngModel)]="action.navigationStateKey"
+                          [spellcheck]="false"
+                          placeholder="order"
+                          (ngModelChange)="onActionChanged()"
+                        />
+                        <small class="nvb-action-item__field-hint">
+                          {{
+                            'eventAction.navigationStateKey.hint'
+                              | uiT
+                                : 'On the target page, read it via a Runtime Variable with source route.state or route.state.key, or an expression referencing __route.state.'
+                          }}
+                        </small>
+                      </label>
+                    }
+
+                    @if (showMissingRestUrlWarning(action)) {
+                      <small class="nvb-action-item__hint nvb-action-item__hint--error">
+                        {{
+                          'eventAction.missingRestUrl'
+                            | uiT
+                              : 'The selected REST data source has no URL. Set the URL in the DataSources tab.'
+                        }}
+                      </small>
+                    }
+
+                    @if (hasActionParams(action)) {
+                      <div class="nvb-action-item__params">
+                        <div class="nvb-action-item__params-title">
+                          {{ 'eventAction.paramMap' | uiT: 'Placeholder mapping (URL/body)' }}
+                        </div>
+
+                        <table class="nvb-params-table">
+                          <tr>
+                            <th>{{ 'eventAction.param' | uiT: 'Param' }}</th>
+                            <th>{{ 'eventAction.plain' | uiT: 'Plain value' }}</th>
+                            <th>{{ 'eventAction.value' | uiT: 'Value' }}</th>
+                          </tr>
+
+                          @for (param of getActionParams(action); track param.name; let tidIndex1 = $index) {
+                            <tr>
+                              <td>{{ param.name }}</td>
+                              <td>
+                                <input [attr.data-testid]="tid('is-plain-value', i, tidIndex1)"
+                                  type="checkbox"
+                                  class="nvb-control__checkbox-input"
+                                  [ngModel]="param.isPlainValue"
+                                  (ngModelChange)="
+                                    onParamPlainValueChange(action, param.name, $event)
+                                  "
+                                />
+                              </td>
+                              <td>
+                                @if (param.isPlainValue) {
+                                  <input [attr.data-testid]="tid('value', i, tidIndex1)"
+                                    type="text"
+                                    class="nvb-control__attribute-input"
+                                    [ngModel]="param.value"
+                                    (ngModelChange)="onParamValueChange(action, param.name, $event)"
+                                    [placeholder]="param.name"
+                                  />
+                                } @else {
+                                  <nvb-select [testId]="tid('value-2', i, tidIndex1)"
+                                    [allowCustomValue]="true"
+                                    class="nvb-control__attribute-input"
+                                    [ngModel]="param.value"
+                                    (ngModelChange)="onParamValueChange(action, param.name, $event)"
+                                    [placeholder]="param.name"
+                                  >
+                                    @for (path of allElementPaths(); track path) {
+                                      <option [value]="path">{{ path }}</option>
+                                    }
+                                  </nvb-select>
+                                }
+                              </td>
+                            </tr>
+                          }
+                        </table>
+                      </div>
+                    } @else if (showSourceParamInfo(action)) {
+                      <small class="nvb-action-item__hint">
+                        {{
+                          'eventAction.noPlaceholders'
+                            | uiT
+                              : 'Source URL/body has no placeholders ({...}), so no additional mapping is needed.'
+                        }}
+                      </small>
+                    }
+                  }
+                }
+
+                @if (action.type === 'sendMessage') {
+                  <label class="nvb-action-item__label nvb-action-item__label--full">
+                    {{ 'eventAction.socketSource' | uiT: 'WebSocket data source' }}
+                    <nvb-select [testId]="tid('data-source-name', i)"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.dataSourceName"
+                      (ngModelChange)="onActionChanged()"
+                    >
+                      <option value="">{{ 'eventAction.select' | uiT: 'Select...' }}</option>
+                      @for (sourceName of dataSourceNames(); track sourceName) {
+                        <option [value]="sourceName">{{ sourceName }}</option>
+                      }
+                    </nvb-select>
+                    <small class="nvb-action-item__field-hint">
+                      {{
+                        'eventAction.socketSource.hint'
+                          | uiT
+                            : 'The websocket source whose open connection the message is sent through.'
+                      }}
+                    </small>
+                  </label>
+
+                  <label class="nvb-action-item__label nvb-action-item__label--full">
+                    {{ 'eventAction.messagePayload' | uiT: 'Message' }}
+                    <input [attr.data-testid]="tid('message-payload', i)"
+                      type="text"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.messagePayload"
+                      (ngModelChange)="onActionChanged()"
+                    />
+                    <small class="nvb-action-item__field-hint">
+                      {{
+                        'eventAction.messagePayload.hint'
+                          | uiT
+                            : 'Text or JSON sent to the server. Placeholders work: {"action":"publish","label":"{el1}"}'
+                      }}
+                    </small>
+                  </label>
+                }
+
+                @if (action.type === 'dataSource') {
+                  <label class="nvb-action-item__label nvb-action-item__label--full">
+                    {{ 'eventAction.dataSource' | uiT: 'Data source' }}
+                    <nvb-select [testId]="tid('data-source-name-2', i)"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.dataSourceName"
+                      (ngModelChange)="onDataSourceNameChange(action)"
+                    >
+                      <option value="">{{ 'eventAction.select' | uiT: 'Select...' }}</option>
+                      @for (sourceName of dataSourceNames(); track sourceName) {
+                        <option [value]="sourceName">{{ sourceName }}</option>
+                      }
+                    </nvb-select>
+                    <small class="nvb-action-item__field-hint">
+                      {{
+                        'eventAction.dataSource.hint'
+                          | uiT
+                            : 'Which data source will be called. Example: saveOrder or loadPersons.'
+                      }}
+                    </small>
+                  </label>
+
+                  <label class="nvb-action-item__label nvb-action-item__label--full">
+                    {{
+                      'eventAction.reloadDataSources'
+                        | uiT: 'Reload data sources after success (comma separated, optional)'
+                    }}
+                    <input [attr.data-testid]="tid('reload-data-source-names', i)"
+                      type="text"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.reloadDataSourceNames"
+                      [spellcheck]="false"
+                      placeholder="loadPersons, loadSummary"
+                      (ngModelChange)="onActionChanged()"
+                    />
+                    <small class="nvb-action-item__field-hint">
+                      {{
+                        'eventAction.reloadDataSources.hint'
+                          | uiT
+                            : 'After success, reload the specified sources. Example: loadPersons, loadSummary'
+                      }}
+                    </small>
+                  </label>
+
+                  <label class="nvb-action-item__checkbox nvb-action-item__checkbox--inline">
+                    <input [attr.data-testid]="tid('reload-current-element-after-success', i)"
+                      type="checkbox"
+                      class="nvb-control__checkbox-input"
+                      [(ngModel)]="action.reloadCurrentElementAfterSuccess"
+                      (ngModelChange)="onActionChanged()"
+                    />
+                    {{
+                      'eventAction.reloadCurrentElementAfterSuccess'
+                        | uiT: 'Reload current element data after success'
+                    }}
+                  </label>
+
+                  <label class="nvb-action-item__label nvb-action-item__label--full">
+                    {{
+                      'eventAction.reloadOnReturnElements'
+                        | uiT: 'Reload elements on return after success (comma separated, optional)'
+                    }}
+                    <nvb-select [testId]="tid('reload-on-return-element-names', i)"
+                      [allowCustomValue]="true"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.reloadOnReturnElementNames"
+                      placeholder="filesTable"
+                      (ngModelChange)="onActionChanged()"
+                    >
+                      @for (entry of reloadableElements(); track entry.name) {
+                        <option [value]="entry.name">
+                          {{
+                            entry.dataSourceName
+                              ? entry.name + ' - ' + entry.dataSourceName
+                              : entry.name
+                          }}
+                        </option>
+                      }
+                    </nvb-select>
+                    <small class="nvb-action-item__field-hint">
+                      {{
+                        'eventAction.reloadOnReturnElements.hint'
+                          | uiT
+                            : 'Elements to reload after returning from dialog or navigation. Example: filesTable'
+                      }}
+                    </small>
+                  </label>
+
+                  <label class="nvb-action-item__label">
+                    {{ 'eventAction.responseMode' | uiT: 'Response action' }}
+                    <nvb-select [testId]="tid('response-mode', i)"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.responseMode"
+                      (ngModelChange)="onActionChanged()"
+                    >
+                      <option value="none">
+                        {{ 'eventAction.response.none' | uiT: 'Do nothing' }}
+                      </option>
+                      <option value="download">
+                        {{ 'eventAction.response.download' | uiT: 'Download file' }}
+                      </option>
+                      <option value="setValue">
+                        {{ 'eventAction.response.setValue' | uiT: 'Set value on element' }}
+                      </option>
+                    </nvb-select>
+                    <small class="nvb-action-item__field-hint">
+                      {{
+                        'eventAction.responseMode.hint'
+                          | uiT
+                            : 'What to do with the data source response. Example: download file or set value.'
+                      }}
+                    </small>
+                  </label>
+
+                  @if (!isResponseMode(action, 'none')) {
+                    <label class="nvb-action-item__label">
+                      <span class="nvb-action-item__label-head">
+                        <span>{{
+                          'eventAction.responseDataPath' | uiT: 'Response data path (optional)'
+                        }}</span>
+                        <span
+                          class="nvb-action-item__field-help material-symbols-outlined"
+                          tabindex="0"
+                          [attr.title]="
+                            'eventAction.responseDataPath.help'
+                              | uiT: 'Example: data, result.file, items.0'
+                          "
+                          >help</span
+                        >
+                      </span>
+                      <input [attr.data-testid]="tid('response-data-path-2', i)"
+                        type="text"
+                        class="nvb-control__attribute-input"
+                        [(ngModel)]="action.responseDataPath"
+                        [spellcheck]="false"
+                        placeholder="data, result.file, items"
+                        (ngModelChange)="onActionChanged()"
+                      />
+                    </label>
+                  }
+
+                  @if (isResponseMode(action, 'download')) {
+                    <label class="nvb-action-item__label nvb-action-item__label--full">
+                      {{ 'eventAction.responseFileName' | uiT: 'Download file name (optional)' }}
+                      <input [attr.data-testid]="tid('response-file-name', i)"
+                        type="text"
+                        class="nvb-control__attribute-input"
+                        [(ngModel)]="action.responseFileName"
+                        [spellcheck]="false"
+                        placeholder="report.pdf"
+                        (ngModelChange)="onActionChanged()"
+                      />
+                    </label>
+                  }
+
+                  @if (isResponseMode(action, 'setValue')) {
+                    <label class="nvb-action-item__label nvb-action-item__label--full">
+                      {{ 'eventAction.responseTargetElement' | uiT: 'Target element' }}
+                      <nvb-select [testId]="tid('response-target-element', i)"
+                        [allowCustomValue]="true"
+                        class="nvb-control__attribute-input"
+                        [(ngModel)]="action.responseTargetElement"
+                        placeholder="el15"
+                        (ngModelChange)="onActionChanged()"
+                      >
+                        @for (entry of targetElements(); track entry.name) {
+                          <option [value]="entry.name">
+                            {{ entry.dataPath ? entry.name + ' - ' + entry.dataPath : entry.name }}
+                          </option>
+                        }
+                      </nvb-select>
+                    </label>
+
+                    <label class="nvb-action-item__label nvb-action-item__label--full">
+                      <span class="nvb-action-item__label-head">
+                        <span>{{
+                          'eventAction.responseTargetPath' | uiT: 'Target data path (optional)'
+                        }}</span>
+                        <span
+                          class="nvb-action-item__field-help material-symbols-outlined"
+                          tabindex="0"
+                          [attr.title]="
+                            'eventAction.responseTargetPath.help'
+                              | uiT: 'Example: client.files or __variables.lastResponse'
+                          "
+                          >help</span
+                        >
+                      </span>
+                      <input [attr.data-testid]="tid('response-target-path-2', i)"
+                        type="text"
+                        class="nvb-control__attribute-input"
+                        [(ngModel)]="action.responseTargetPath"
+                        [spellcheck]="false"
+                        placeholder="client.files or other.path"
+                        (ngModelChange)="onActionChanged()"
+                      />
+                    </label>
+
+                    @if (hasTargetElements()) {
+                      <small class="nvb-action-item__hint">
+                        {{ 'eventAction.responseTargetHint' | uiT: 'Known elements:' }}
+                        @for (entry of targetElements(); track entry.name; let isLast = $last) {
+                          <span
+                            >{{ entry.name
+                            }}{{ entry.dataPath ? ' -> ' + entry.dataPath : '' }}</span
+                          >{{ isLast ? '' : ', ' }}
+                        }
+                      </small>
+                    }
+                  }
+
+                  @if (!hasDataSource()) {
+                    <small class="nvb-action-item__hint">
+                      {{
+                        'eventAction.noDataSources'
+                          | uiT: 'No data sources yet. Add source in footer DataSources tab.'
+                      }}
+                    </small>
+                  }
+
+                  @if (showMissingRestUrlWarning(action)) {
+                    <small class="nvb-action-item__hint nvb-action-item__hint--error">
+                      {{
+                        'eventAction.missingRestUrl'
+                          | uiT
+                            : 'The selected REST data source has no URL. Set the URL in the DataSources tab.'
+                      }}
+                    </small>
+                  }
+
+                  @if (hasActionParams(action)) {
+                    <div class="nvb-action-item__params">
+                      <div class="nvb-action-item__params-title">
+                        {{ 'eventAction.paramMap' | uiT: 'Placeholder mapping (URL/body)' }}
+                      </div>
+
+                      <table class="nvb-params-table">
+                        <tr>
+                          <th>{{ 'eventAction.param' | uiT: 'Param' }}</th>
+                          <th>{{ 'eventAction.plain' | uiT: 'Plain value' }}</th>
+                          <th>{{ 'eventAction.value' | uiT: 'Value' }}</th>
+                        </tr>
+
+                        @for (param of getActionParams(action); track param.name; let tidIndex2 = $index) {
+                          <tr>
+                            <td>{{ param.name }}</td>
+                            <td>
+                              <input [attr.data-testid]="tid('is-plain-value', i, tidIndex2)"
+                                type="checkbox"
+                                class="nvb-control__checkbox-input"
+                                [ngModel]="param.isPlainValue"
+                                (ngModelChange)="
+                                  onParamPlainValueChange(action, param.name, $event)
+                                "
+                              />
+                            </td>
+                            <td>
+                              @if (param.isPlainValue) {
+                                <input [attr.data-testid]="tid('value', i, tidIndex2)"
+                                  type="text"
+                                  class="nvb-control__attribute-input"
+                                  [ngModel]="param.value"
+                                  (ngModelChange)="onParamValueChange(action, param.name, $event)"
+                                  [placeholder]="param.name"
+                                />
+                              } @else {
+                                <nvb-select [testId]="tid('value-2', i, tidIndex2)"
+                                  [allowCustomValue]="true"
+                                  class="nvb-control__attribute-input"
+                                  [ngModel]="param.value"
+                                  (ngModelChange)="onParamValueChange(action, param.name, $event)"
+                                  [placeholder]="param.name"
+                                >
+                                  @for (path of allElementPaths(); track path) {
+                                    <option [value]="path">{{ path }}</option>
+                                  }
+                                </nvb-select>
+                              }
+                            </td>
+                          </tr>
+                        }
+                      </table>
+
+                      <small class="nvb-action-item__hint">
+                        {{
+                          'eventAction.paramMapHint'
+                            | uiT
+                              : 'Example: body {selectedRows} -> __table.el1.selectedRows, URL {id} -> row.id'
+                        }}
+                      </small>
+                    </div>
+                  } @else if (showSourceParamInfo(action)) {
+                    <small class="nvb-action-item__hint">
+                      {{
+                        'eventAction.noPlaceholders'
+                          | uiT
+                            : 'Source URL/body has no placeholders ({...}), so no additional mapping is needed.'
+                      }}
+                    </small>
+                  }
+                }
+
+                @if (action.type === 'setValue') {
+                  <label class="nvb-action-item__label nvb-action-item__label--full">
+                    <span class="nvb-action-item__label-head">
+                      <span>{{
+                        'eventAction.setValueTargetPath' | uiT: 'Target variable or data path'
+                      }}</span>
+                      <span
+                        class="nvb-action-item__field-help material-symbols-outlined"
+                        tabindex="0"
+                        [attr.title]="
+                          'eventAction.setValueTargetPath.help'
+                            | uiT: 'Example: __variables.selectedRow, selectedRow or client.id'
+                        "
+                        >help</span
+                      >
+                    </span>
+                    <nvb-select [testId]="tid('set-value-target-path', i)"
+                      [allowCustomValue]="true"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.setValueTargetPath"
+                      placeholder="selectedRow or __variables.selectedRow"
+                      (ngModelChange)="onActionChanged()"
+                    >
+                      @for (path of allElementPaths(); track path) {
+                        <option [value]="path">{{ path }}</option>
+                      }
+                    </nvb-select>
+                  </label>
+
+                  <label class="nvb-action-item__label">
+                    {{ 'eventAction.setValueMode' | uiT: 'Value source' }}
+                    <nvb-select [testId]="tid('set-value-mode', i)"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.setValueMode"
+                      (ngModelChange)="onActionChanged()"
+                    >
+                      <option value="contextPath">
+                        {{ 'eventAction.setValueMode.contextPath' | uiT: 'Context path' }}
+                      </option>
+                      <option value="template">
+                        {{ 'eventAction.setValueMode.template' | uiT: 'Text template' }}
+                      </option>
+                      <option value="json">
+                        {{ 'eventAction.setValueMode.json' | uiT: 'JSON object / array' }}
+                      </option>
+                      <option value="expression">
+                        {{ 'eventAction.setValueMode.expression' | uiT: 'Expression' }}
+                      </option>
+                    </nvb-select>
+                  </label>
+
+                  @if (isSetValueMode(action, 'contextPath')) {
+                    <label class="nvb-action-item__label nvb-action-item__label--full">
+                      <span class="nvb-action-item__label-head">
+                        <span>{{ 'eventAction.setValueValue' | uiT: 'Value' }}</span>
+                        <span
+                          class="nvb-action-item__field-help material-symbols-outlined"
+                          tabindex="0"
+                          [attr.title]="
+                            'eventAction.setValueValue.contextPath.help'
+                              | uiT: 'Example: value, item, row.id, el3.selectedTab'
+                          "
+                          >help</span
+                        >
+                      </span>
+                      <nvb-select [testId]="tid('set-value-value', i)"
+                        [allowCustomValue]="true"
+                        class="nvb-control__attribute-input"
+                        [(ngModel)]="action.setValueValue"
+                        placeholder="row, row.id, item, __table.el1.selectedRows[0]"
+                        (ngModelChange)="onActionChanged()"
+                      >
+                        @for (path of allElementPaths(); track path) {
+                          <option [value]="path">{{ path }}</option>
+                        }
+                      </nvb-select>
+                    </label>
+                  } @else {
+                    <label class="nvb-action-item__label nvb-action-item__label--full">
+                      <span class="nvb-action-item__label-head">
+                        <span>{{ 'eventAction.setValueValue' | uiT: 'Value' }}</span>
+                        <span
+                          class="nvb-action-item__field-help material-symbols-outlined"
+                          tabindex="0"
+                          [attr.title]="
+                            isSetValueMode(action, 'template')
+                              ? ('eventAction.setValueValue.template.help'
+                                | uiT: 'Example: Selected tab: el3.selectedTab')
+                              : ('eventAction.setValueValue.json.help'
+                                | uiT: 'Example: id=row.id, tab=el3.selectedTab')
+                          "
+                          >help</span
+                        >
+                      </span>
+                      <textarea [attr.data-testid]="tid('set-value-value-2', i)"
+                        class="nvb-control__attribute-input"
+                        [(ngModel)]="action.setValueValue"
+                        [spellcheck]="false"
+                        [placeholder]="
+                          isSetValueMode(action, 'template')
+                            ? 'Delete record: {row.name}'
+                            : '{&quot;id&quot;:&quot;{row.id}&quot;,&quot;comment&quot;:&quot;{dialogComment}&quot;}'
+                        "
+                        (ngModelChange)="onActionChanged()"
+                      ></textarea>
+                    </label>
+                  }
+
+                  <small class="nvb-action-item__hint">
+                    {{
+                      'eventAction.setValueHint'
+                        | uiT
+                          : 'For a variable, use its name or __variables.name. You can then use this value in dialogs, expressions, or datasource actions.'
+                    }}
+                  </small>
+                }
+
+                @if (action.type === 'setOptions') {
+                  <label class="nvb-action-item__label nvb-action-item__label--full">
+                    {{ 'eventAction.setOptionsTargetElement' | uiT: 'Target element' }}
+                    <nvb-select [testId]="tid('set-options-target-element', i)"
+                      [allowCustomValue]="true"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.setOptionsTargetElement"
+                      placeholder="select1"
+                      (ngModelChange)="onActionChanged()"
+                    >
+                      @for (entry of targetElements(); track entry.name) {
+                        <option [value]="entry.name">
+                          {{ entry.dataPath ? entry.name + ' - ' + entry.dataPath : entry.name }}
+                        </option>
+                      }
+                    </nvb-select>
+                  </label>
+
+                  <label class="nvb-action-item__label">
+                    {{ 'eventAction.setOptionsMode' | uiT: 'Options source' }}
+                    <nvb-select [testId]="tid('set-options-mode', i)"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.setOptionsMode"
+                      (ngModelChange)="onActionChanged()"
+                    >
+                      <option value="contextPath">
+                        {{ 'eventAction.setValueMode.contextPath' | uiT: 'Context path' }}
+                      </option>
+                      <option value="template">
+                        {{ 'eventAction.setValueMode.template' | uiT: 'Text template' }}
+                      </option>
+                      <option value="json">
+                        {{ 'eventAction.setValueMode.json' | uiT: 'JSON object / array' }}
+                      </option>
+                      <option value="expression">
+                        {{ 'eventAction.setValueMode.expression' | uiT: 'Expression' }}
+                      </option>
+                    </nvb-select>
+                  </label>
+
+                  @if (isSetOptionsMode(action, 'contextPath')) {
+                    <label class="nvb-action-item__label nvb-action-item__label--full">
+                      <span class="nvb-action-item__label-head">
+                        <span>{{ 'eventAction.setOptionsValue' | uiT: 'Options' }}</span>
+                        <span
+                          class="nvb-action-item__field-help material-symbols-outlined"
+                          tabindex="0"
+                          [attr.title]="
+                            'eventAction.setOptionsValue.contextPath.help'
+                              | uiT: 'Example: items, response.items, __variables.options'
+                          "
+                          >help</span
+                        >
+                      </span>
+                      <nvb-select [testId]="tid('set-options-value', i)"
+                        [allowCustomValue]="true"
+                        class="nvb-control__attribute-input"
+                        [(ngModel)]="action.setOptionsValue"
+                        placeholder="items or __variables.options"
+                        (ngModelChange)="onActionChanged()"
+                      >
+                        @for (path of allElementPaths(); track path) {
+                          <option [value]="path">{{ path }}</option>
+                        }
+                      </nvb-select>
+                    </label>
+                  } @else {
+                    <label class="nvb-action-item__label nvb-action-item__label--full">
+                      <span class="nvb-action-item__label-head">
+                        <span>{{ 'eventAction.setOptionsValue' | uiT: 'Options' }}</span>
+                        <span
+                          class="nvb-action-item__field-help material-symbols-outlined"
+                          tabindex="0"
+                          [attr.title]="
+                            isSetOptionsMode(action, 'template')
+                              ? ('eventAction.setOptionsValue.template.help'
+                                | uiT
+                                  : 'Example: [{&quot;label&quot;:&quot;{row.name}&quot;,&quot;value&quot;:&quot;{row.id}&quot;}]')
+                              : ('eventAction.setOptionsValue.json.help'
+                                | uiT
+                                  : 'Example: [{&quot;label&quot;:&quot;A&quot;,&quot;value&quot;:&quot;a&quot;}]')
+                          "
+                          >help</span
+                        >
+                      </span>
+                      <textarea [attr.data-testid]="tid('set-options-value-2', i)"
+                        class="nvb-control__attribute-input"
+                        [(ngModel)]="action.setOptionsValue"
+                        [spellcheck]="false"
+                        placeholder='[{"label":"Option A","value":"a"}]'
+                        (ngModelChange)="onActionChanged()"
+                      ></textarea>
+                    </label>
+                  }
+
+                  @if (hasTargetElements()) {
+                    <small class="nvb-action-item__hint">
+                      {{ 'eventAction.responseTargetHint' | uiT: 'Known elements:' }}
+                      @for (entry of targetElements(); track entry.name; let isLast = $last) {
+                        <span
+                          >{{ entry.name }}{{ entry.dataPath ? ' -> ' + entry.dataPath : '' }}</span
+                        >{{ isLast ? '' : ', ' }}
+                      }
+                    </small>
+                  }
+
+                  <small class="nvb-action-item__hint">
+                    {{
+                      'eventAction.setOptionsHint'
+                        | uiT
+                          : 'Updates the target element options. Provide an array or a response object with items, data or results.'
+                    }}
+                  </small>
+                }
+
+                @if (action.type === 'reloadElements') {
+                  <label class="nvb-action-item__label nvb-action-item__label--full">
+                    <span class="nvb-action-item__label-head">
+                      <span>
+                        {{
+                          'eventAction.reloadElements'
+                            | uiT: 'Elements to reload (comma separated, optional)'
+                        }}
+                      </span>
+                      <span
+                        class="nvb-action-item__field-help material-symbols-outlined"
+                        tabindex="0"
+                        [attr.title]="
+                          'eventAction.reloadElements.help'
+                            | uiT: 'Example: ordersTable, summaryCards'
+                        "
+                        >help</span
+                      >
+                    </span>
+                    <nvb-select [testId]="tid('attribute-input', i)"
+                      [allowCustomValue]="true"
+                      class="nvb-control__attribute-input"
+                      [ngModel]="action.reloadElementNames || ''"
+                      placeholder="ordersTable, summaryCards"
+                      (ngModelChange)="onReloadElementNamesChange(action, $event)"
+                    >
+                      @for (entry of reloadableElements(); track entry.name) {
+                        <option [value]="entry.name">
+                          {{
+                            entry.dataSourceName
+                              ? entry.name + ' - ' + entry.dataSourceName
+                              : entry.name
+                          }}
+                        </option>
+                      }
+                    </nvb-select>
+                  </label>
+
+                  @if (hasReloadableElements()) {
+                    <small class="nvb-action-item__hint">
+                      {{
+                        'eventAction.reloadElementsHint'
+                          | uiT: 'Each listed element reloads its own data source. Available:'
+                      }}
+                      {{ reloadableElementsHint() }}
+                    </small>
+                  }
+                }
+
+                @if (action.type === 'dialog') {
+                  <label class="nvb-action-item__label nvb-action-item__label--full">
+                    {{ 'eventAction.dialogName' | uiT: 'Dialog component' }}
+                    <nvb-select [testId]="tid('dialog-name', i)"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.dialogName"
+                      (ngModelChange)="onActionChanged()"
+                    >
+                      <option value="">{{ 'eventAction.select' | uiT: 'Select...' }}</option>
+                      @for (dialogName of dialogElementNames(); track dialogName) {
+                        <option [value]="dialogName">{{ dialogName }}</option>
+                      }
+                    </nvb-select>
+                  </label>
+
+                  <label class="nvb-action-item__label">
+                    {{ 'eventAction.dialogOperation' | uiT: 'Dialog action' }}
+                    <nvb-select [testId]="tid('dialog-operation', i)"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.dialogOperation"
+                      (ngModelChange)="onActionChanged()"
+                    >
+                      @for (option of dialogOperationOptions; track option.value) {
+                        <option [value]="option.value">
+                          {{ option.labelKey | uiT: option.fallback }}
+                        </option>
+                      }
+                    </nvb-select>
+                  </label>
+
+                  @if (!hasDialogElements()) {
+                    <small class="nvb-action-item__hint">
+                      {{
+                        'eventAction.noDialogs'
+                          | uiT: 'No dialog components yet. Add Dialog element first.'
+                      }}
+                    </small>
+                  }
+                }
+
+                @if (action.type === 'toast') {
+                  <div class="nvb-action-item__section-title">
+                    {{ 'eventAction.toastConfig' | uiT: 'Toast configuration' }}
+                  </div>
+                  <label class="nvb-action-item__label">
+                    {{ 'eventAction.toastTitle' | uiT: 'Toast title' }}
+                    <input [attr.data-testid]="tid('toast-title', i)"
+                      type="text"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.toastTitle"
+                      [spellcheck]="false"
+                      placeholder="Action completed"
+                      (ngModelChange)="onActionChanged()"
+                    />
+                    <small class="nvb-action-item__field-hint">
+                      {{
+                        'eventAction.toastTitle.hint'
+                          | uiT: 'Short toast title. Example: Data updated'
+                      }}
+                    </small>
+                  </label>
+
+                  <label class="nvb-action-item__label nvb-action-item__label--full">
+                    {{ 'eventAction.toastMessage' | uiT: 'Toast message' }}
+                    <input [attr.data-testid]="tid('toast-message', i)"
+                      type="text"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.toastMessage"
+                      [spellcheck]="false"
+                      placeholder="Operation completed successfully"
+                      (ngModelChange)="onActionChanged()"
+                    />
+                    <small class="nvb-action-item__field-hint">
+                      {{
+                        'eventAction.toastMessage.hint'
+                          | uiT
+                            : 'Additional description for the user. Example: Table data reloaded.'
+                      }}
+                    </small>
+                  </label>
+
+                  <label class="nvb-action-item__label">
+                    {{ 'eventAction.toastVariant' | uiT: 'Toast variant' }}
+                    <nvb-select [testId]="tid('toast-variant', i)"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.toastVariant"
+                      (ngModelChange)="onActionChanged()"
+                    >
+                      @for (variantOption of toastVariants; track variantOption.value) {
+                        <option [value]="variantOption.value">
+                          {{ variantOption.labelKey | uiT: variantOption.fallback }}
+                        </option>
+                      }
+                    </nvb-select>
+                    <small class="nvb-action-item__field-hint">
+                      {{
+                        'eventAction.toastVariant.hint'
+                          | uiT
+                            : 'Visual message type. Example: success for success, error for error.'
+                      }}
+                    </small>
+                  </label>
+
+                  <label class="nvb-action-item__label">
+                    {{ 'eventAction.toastPosition' | uiT: 'Toast position' }}
+                    <nvb-select [testId]="tid('toast-position', i)"
+                      class="nvb-control__attribute-input"
+                      [(ngModel)]="action.toastPosition"
+                      (ngModelChange)="onActionChanged()"
+                    >
+                      @for (positionOption of toastPositions; track positionOption.value) {
+                        <option [value]="positionOption.value">
+                          {{ positionOption.labelKey | uiT: positionOption.fallback }}
+                        </option>
+                      }
+                    </nvb-select>
+                    <small class="nvb-action-item__field-hint">
+                      {{
+                        'eventAction.toastPosition.hint'
+                          | uiT: 'Where on screen to show the message. Example: top-right.'
+                      }}
+                    </small>
+                  </label>
+
+                  <label class="nvb-action-item__checkbox">
+                    <input [attr.data-testid]="tid('toast-auto-hide', i)"
+                      type="checkbox"
+                      class="nvb-control__checkbox-input"
+                      [(ngModel)]="action.toastAutoHide"
+                      (ngModelChange)="onActionChanged()"
+                    />
+                    {{ 'eventAction.toastAutoHide' | uiT: 'Auto hide' }}
+                  </label>
+
+                  <label class="nvb-action-item__checkbox">
+                    <input [attr.data-testid]="tid('toast-show-icon', i)"
+                      type="checkbox"
+                      class="nvb-control__checkbox-input"
+                      [(ngModel)]="action.toastShowIcon"
+                      (ngModelChange)="onActionChanged()"
+                    />
+                    {{ 'eventAction.toastShowIcon' | uiT: 'Show icon' }}
+                  </label>
+
+                  @if (action.toastAutoHide) {
+                    <label class="nvb-action-item__label">
+                      {{ 'eventAction.toastAutoHideMs' | uiT: 'Auto hide timeout (ms)' }}
+                      <input [attr.data-testid]="tid('toast-auto-hide-ms', i)"
+                        type="number"
+                        class="nvb-control__attribute-input"
+                        min="0"
+                        [(ngModel)]="action.toastAutoHideMs"
+                        placeholder="7000"
+                        (ngModelChange)="onActionChanged()"
+                      />
+                      <small class="nvb-action-item__field-hint">
+                        {{
+                          'eventAction.toastAutoHideMs.hint'
+                            | uiT
+                              : 'How many milliseconds to show the toast. Example: 7000 = 7 seconds.'
+                        }}
+                      </small>
+                    </label>
+                  }
+
+                  @if (action.toastShowIcon) {
+                    <label class="nvb-action-item__label">
+                      {{ 'eventAction.toastIcon' | uiT: 'Icon name' }}
+                      <input [attr.data-testid]="tid('toast-icon', i)"
+                        type="text"
+                        class="nvb-control__attribute-input"
+                        [(ngModel)]="action.toastIcon"
+                        [spellcheck]="false"
+                        placeholder="info"
+                        (ngModelChange)="onActionChanged()"
+                      />
+                      <small class="nvb-action-item__field-hint">
+                        {{
+                          'eventAction.toastIcon.hint'
+                            | uiT
+                              : 'Material Symbols icon for the toast. Example: check_circle, info.'
+                        }}
+                      </small>
+                    </label>
+                  }
+                }
+              </div>
+
+              <section
+                class="nvb-action-section"
+                [class.nvb-action-section--open]="isSectionOpen('presentation')"
+              >
+                <button
+                  type="button"
+                  class="nvb-action-section__header"
+                  (click)="toggleSection('presentation')"
+                  [attr.aria-expanded]="isSectionOpen('presentation')"
+                  [attr.data-testid]="'event-action-section-presentation'"
+                >
+                  <span class="material-symbols-outlined nvb-action-section__chevron">
+                    {{ isSectionOpen('presentation') ? 'expand_more' : 'chevron_right' }}
+                  </span>
+                  <nvb-icon class="nvb-action-section__icon" name="label"></nvb-icon>
+                  <span class="nvb-action-section__title">{{
+                    actionsRenderAsControls()
+                      ? ('eventAction.section.presentation' | uiT: 'Label & icon')
+                      : ('eventAction.section.naming' | uiT: 'Naming')
+                  }}</span>
+                  @if (!isSectionOpen('presentation') && hasSectionValue(action, 'presentation')) {
+                    <span class="nvb-action-section__summary">{{
+                      resolveSectionSummary(action, 'presentation')
+                    }}</span>
+                  }
+                </button>
+                @if (isSectionOpen('presentation')) {
+                  <div class="nvb-action-section__body nvb-action-item__grid">
+                    <label class="nvb-action-item__label">
+                      {{ 'eventAction.label' | uiT: 'Label' }}
+                      <input [attr.data-testid]="tid('attribute-input-2', i)"
+                        type="text"
+                        class="nvb-control__attribute-input"
+                        [(ngModel)]="action.label"
+                        [spellcheck]="false"
+                        (ngModelChange)="onActionLabelChange(action)"
+                      />
+                      <small class="nvb-action-item__field-hint">
+                        {{
+                          actionsRenderAsControls()
+                            ? ('eventAction.label.hint'
+                              | uiT: 'Text shown on the button or menu item. Example: Update table')
+                            : ('eventAction.label.hintInternal'
+                              | uiT
+                                : 'Only names this action in the list here. The user never sees it.')
+                        }}
+                      </small>
+                    </label>
+
+                    <label class="nvb-action-item__label">
+                      {{ 'eventAction.actionCode' | uiT: 'Action code' }}
+                      <input [attr.data-testid]="tid('action-code', i)"
+                        type="text"
+                        class="nvb-control__attribute-input"
+                        [(ngModel)]="action.actionCode"
+                        [spellcheck]="false"
+                        placeholder="loadUserDetails"
+                        (ngModelChange)="onActionChanged()"
+                      />
+                      <small class="nvb-action-item__field-hint">
+                        {{
+                          'eventAction.actionCode.hint'
+                            | uiT
+                              : 'Optional stable code for template invocation. Example: loadUserDetails.'
+                        }}
+                      </small>
+                    </label>
+
+                    @if (actionsRenderAsControls()) {
+                      <label class="nvb-action-item__label">
+                        {{ 'eventAction.icon' | uiT: 'Icon' }}
+                        <input [attr.data-testid]="tid('icon', i)"
+                          type="text"
+                          class="nvb-control__attribute-input"
+                          [(ngModel)]="action.icon"
+                          [spellcheck]="false"
+                          placeholder="visibility"
+                          (ngModelChange)="onActionChanged()"
+                        />
+                        <small class="nvb-action-item__field-hint">
+                          {{
+                            'eventAction.icon.hint'
+                              | uiT
+                                : 'Material Symbols icon code. Example: refresh, save, visibility'
+                          }}
+                        </small>
+                      </label>
+                      <label class="nvb-action-item__checkbox nvb-action-item__checkbox--inline">
+                        <input [attr.data-testid]="tid('hide-text', i)"
+                          type="checkbox"
+                          class="nvb-control__checkbox-input"
+                          [(ngModel)]="action.hideText"
+                          (ngModelChange)="onActionChanged()"
+                        />
+                        {{ 'eventAction.hideText' | uiT: 'Hide text, show icon only' }}
+                      </label>
+
+                      <label class="nvb-action-item__checkbox nvb-action-item__checkbox--inline">
+                        <input [attr.data-testid]="tid('use-custom-button-style', i)"
+                          type="checkbox"
+                          class="nvb-control__checkbox-input"
+                          [(ngModel)]="action.useCustomButtonStyle"
+                          (ngModelChange)="onActionChanged()"
+                        />
+                        {{ 'eventAction.useCustomButtonStyle' | uiT: 'Use custom button style' }}
+                      </label>
+
+                      @if (action.useCustomButtonStyle) {
+                        <label class="nvb-action-item__label">
+                          {{ 'eventAction.buttonVariant' | uiT: 'Button style' }}
+                          <nvb-select [testId]="tid('button-variant', i)"
+                            class="nvb-control__attribute-input"
+                            [(ngModel)]="action.buttonVariant"
+                            (ngModelChange)="onActionChanged()"
+                          >
+                            @for (option of actionButtonVariants; track option.value) {
+                              <option [value]="option.value">
+                                {{ option.labelKey | uiT: option.fallback }}
+                              </option>
+                            }
+                          </nvb-select>
+                        </label>
+
+                        <label class="nvb-action-item__label">
+                          {{ 'eventAction.buttonTone' | uiT: 'Button tone' }}
+                          <nvb-select [testId]="tid('button-tone', i)"
+                            class="nvb-control__attribute-input"
+                            [(ngModel)]="action.buttonTone"
+                            (ngModelChange)="onActionChanged()"
+                          >
+                            @for (option of actionButtonTones; track option.value) {
+                              <option [value]="option.value">
+                                {{ option.labelKey | uiT: option.fallback }}
+                              </option>
+                            }
+                          </nvb-select>
+                        </label>
+                      }
+                    }
+                  </div>
+                }
+              </section>
+
+              <section
+                class="nvb-action-section"
+                [class.nvb-action-section--open]="isSectionOpen('behaviour')"
+              >
+                <button
+                  type="button"
+                  class="nvb-action-section__header"
+                  (click)="toggleSection('behaviour')"
+                  [attr.aria-expanded]="isSectionOpen('behaviour')"
+                  [attr.data-testid]="'event-action-section-behaviour'"
+                >
+                  <span class="material-symbols-outlined nvb-action-section__chevron">
+                    {{ isSectionOpen('behaviour') ? 'expand_more' : 'chevron_right' }}
+                  </span>
+                  <nvb-icon class="nvb-action-section__icon" name="verified"></nvb-icon>
+                  <span class="nvb-action-section__title">{{
+                    'eventAction.section.behaviour' | uiT: 'Conditions & safety'
+                  }}</span>
+                  @if (!isSectionOpen('behaviour') && hasSectionValue(action, 'behaviour')) {
+                    <span class="nvb-action-section__summary">{{
+                      resolveSectionSummary(action, 'behaviour')
+                    }}</span>
+                  }
+                </button>
+                @if (isSectionOpen('behaviour')) {
+                  <div class="nvb-action-section__body nvb-action-item__grid">
+                    <label class="nvb-action-item__label">
+                      <span class="nvb-action-item__label-head">
+                        <span>{{ 'eventAction.condition' | uiT: 'Visible if' }}</span>
+                        <span
+                          class="nvb-action-item__field-help material-symbols-outlined"
+                          tabindex="0"
+                          [attr.title]="
+                            'eventAction.condition.help'
+                              | uiT: 'Example: el1 == ok or row.status != draft'
+                          "
+                          >help</span
+                        >
+                      </span>
+                      <input [attr.data-testid]="tid('condition', i)"
+                        type="text"
+                        class="nvb-control__attribute-input"
+                        [(ngModel)]="action.condition"
+                        [spellcheck]="false"
+                        placeholder="{el1} == 'ok'"
+                        (ngModelChange)="onActionChanged()"
+                      />
+                    </label>
+                    <label class="nvb-action-item__checkbox nvb-action-item__checkbox--inline">
+                      <input [attr.data-testid]="tid('validate-form', i)"
+                        type="checkbox"
+                        class="nvb-control__checkbox-input"
+                        [(ngModel)]="action.validateForm"
+                        (ngModelChange)="onActionChanged()"
+                      />
+                      {{ 'eventAction.validateForm' | uiT: 'Validate whole form before action' }}
+                    </label>
+                    @if (showDebounceField(action)) {
+                      <label class="nvb-action-item__label">
+                        {{ 'eventAction.debounceMs' | uiT: 'Debounce (ms)' }}
+                        <input [attr.data-testid]="tid('debounce-ms', i)"
+                          type="number"
+                          class="nvb-control__attribute-input"
+                          [(ngModel)]="action.debounceMs"
+                          min="0"
+                          step="50"
+                          placeholder="300"
+                          (ngModelChange)="onActionChanged()"
+                        />
+                        <small class="nvb-action-item__field-hint">
+                          {{
+                            'eventAction.debounceMs.hint'
+                              | uiT: 'Delay action execution after input/change. Example: 300'
+                          }}
+                        </small>
+                      </label>
+                    }
+                  </div>
+                }
+              </section>
+
+              <section
+                class="nvb-action-section"
+                [class.nvb-action-section--open]="isSectionOpen('confirm')"
+              >
+                <button
+                  type="button"
+                  class="nvb-action-section__header"
+                  (click)="toggleSection('confirm')"
+                  [attr.aria-expanded]="isSectionOpen('confirm')"
+                  [attr.data-testid]="'event-action-section-confirm'"
+                >
+                  <span class="material-symbols-outlined nvb-action-section__chevron">
+                    {{ isSectionOpen('confirm') ? 'expand_more' : 'chevron_right' }}
+                  </span>
+                  <nvb-icon class="nvb-action-section__icon" name="help"></nvb-icon>
+                  <span class="nvb-action-section__title">{{
+                    'eventAction.section.confirm' | uiT: 'Confirmation'
+                  }}</span>
+                  @if (!isSectionOpen('confirm') && hasSectionValue(action, 'confirm')) {
+                    <span class="nvb-action-section__summary">{{
+                      resolveSectionSummary(action, 'confirm')
+                    }}</span>
+                  }
+                </button>
+                @if (isSectionOpen('confirm')) {
+                  <div class="nvb-action-section__body nvb-action-item__grid">
+                    <label class="nvb-action-item__checkbox nvb-action-item__checkbox--inline">
+                      <input [attr.data-testid]="tid('confirm-enabled', i)"
+                        type="checkbox"
+                        class="nvb-control__checkbox-input"
+                        [(ngModel)]="action.confirmEnabled"
+                        (ngModelChange)="onActionChanged()"
+                      />
+                      {{ 'eventAction.confirmEnabled' | uiT: 'Ask confirmation before action' }}
+                    </label>
+                    @if (showConfirmFields(action)) {
+                      <div class="nvb-action-item__subsection">
+                        <label class="nvb-action-item__checkbox">
+                          <input [attr.data-testid]="tid('confirm-on-dirty', i)"
+                            type="checkbox"
+                            class="nvb-control__checkbox-input"
+                            [(ngModel)]="action.confirmOnDirty"
+                            (ngModelChange)="onActionChanged()"
+                          />
+                          {{
+                            'eventAction.confirmOnDirty'
+                              | uiT: 'Ask confirmation only if form changed'
+                          }}
+                        </label>
+
+                        <label class="nvb-action-item__label">
+                          {{ 'eventAction.confirmTitle' | uiT: 'Confirmation title (optional)' }}
+                          <input [attr.data-testid]="tid('confirm-title', i)"
+                            type="text"
+                            class="nvb-control__attribute-input"
+                            [(ngModel)]="action.confirmTitle"
+                            [spellcheck]="false"
+                            placeholder="Confirm action?"
+                            (ngModelChange)="onActionChanged()"
+                          />
+                          <small class="nvb-action-item__field-hint">
+                            {{
+                              'eventAction.confirmTitle.hint'
+                                | uiT: 'Dialog title. Example: Confirm deletion?'
+                            }}
+                          </small>
+                        </label>
+
+                        <label class="nvb-action-item__label">
+                          {{
+                            'eventAction.confirmMessage' | uiT: 'Confirmation message (optional)'
+                          }}
+                          <input [attr.data-testid]="tid('confirm-message', i)"
+                            type="text"
+                            class="nvb-control__attribute-input"
+                            [(ngModel)]="action.confirmMessage"
+                            [spellcheck]="false"
+                            placeholder="Are you sure you want to continue?"
+                            (ngModelChange)="onActionChanged()"
+                          />
+                          <small class="nvb-action-item__field-hint">
+                            {{
+                              'eventAction.confirmMessage.hint'
+                                | uiT
+                                  : 'Text in the confirmation dialog. Example: This action will change table data.'
+                            }}
+                          </small>
+                        </label>
+
+                        <label class="nvb-action-item__label">
+                          {{
+                            'eventAction.confirmConfirmLabel'
+                              | uiT: 'Confirm button label (optional)'
+                          }}
+                          <input [attr.data-testid]="tid('confirm-confirm-label', i)"
+                            type="text"
+                            class="nvb-control__attribute-input"
+                            [(ngModel)]="action.confirmConfirmLabel"
+                            [spellcheck]="false"
+                            placeholder="Patvirtinti"
+                            (ngModelChange)="onActionChanged()"
+                          />
+                          <small class="nvb-action-item__field-hint">
+                            {{
+                              'eventAction.confirmConfirmLabel.hint'
+                                | uiT: 'Confirm button text. Example: Yes, continue'
+                            }}
+                          </small>
+                        </label>
+
+                        <label class="nvb-action-item__label">
+                          {{
+                            'eventAction.confirmCancelLabel' | uiT: 'Cancel button label (optional)'
+                          }}
+                          <input [attr.data-testid]="tid('confirm-cancel-label', i)"
+                            type="text"
+                            class="nvb-control__attribute-input"
+                            [(ngModel)]="action.confirmCancelLabel"
+                            [spellcheck]="false"
+                            placeholder="Cancel"
+                            (ngModelChange)="onActionChanged()"
+                          />
+                          <small class="nvb-action-item__field-hint">
+                            {{
+                              'eventAction.confirmCancelLabel.hint'
+                                | uiT: 'Cancel button text. Example: No, go back'
+                            }}
+                          </small>
+                        </label>
+                      </div>
+                    }
+                  </div>
+                }
+              </section>
+
+              <section
+                class="nvb-action-section"
+                [class.nvb-action-section--open]="isSectionOpen('toast')"
+              >
+                <button
+                  type="button"
+                  class="nvb-action-section__header"
+                  (click)="toggleSection('toast')"
+                  [attr.aria-expanded]="isSectionOpen('toast')"
+                  [attr.data-testid]="'event-action-section-toast'"
+                >
+                  <span class="material-symbols-outlined nvb-action-section__chevron">
+                    {{ isSectionOpen('toast') ? 'expand_more' : 'chevron_right' }}
+                  </span>
+                  <nvb-icon class="nvb-action-section__icon" name="notifications_active"></nvb-icon>
+                  <span class="nvb-action-section__title">{{
+                    'eventAction.section.toast' | uiT: 'Toast after success'
+                  }}</span>
+                  @if (!isSectionOpen('toast') && hasSectionValue(action, 'toast')) {
+                    <span class="nvb-action-section__summary">{{
+                      resolveSectionSummary(action, 'toast')
+                    }}</span>
+                  }
+                </button>
+                @if (isSectionOpen('toast')) {
+                  <div class="nvb-action-section__body nvb-action-item__grid">
+                    @if (action.type !== 'toast') {
+                      <label class="nvb-action-item__checkbox nvb-action-item__checkbox--inline">
+                        <input [attr.data-testid]="tid('show-toast-after', i)"
+                          type="checkbox"
+                          class="nvb-control__checkbox-input"
+                          [(ngModel)]="action.showToastAfter"
+                          (ngModelChange)="onActionChanged()"
+                        />
+                        {{
+                          'eventAction.showToastAfter' | uiT: 'Show toast after successful action'
+                        }}
+                      </label>
+
+                      @if (showPostActionToastFields(action)) {
+                        <div class="nvb-action-item__subsection">
+                          <label class="nvb-action-item__label">
+                            {{ 'eventAction.toastTitle' | uiT: 'Toast title' }}
+                            <input [attr.data-testid]="tid('toast-title-2', i)"
+                              type="text"
+                              class="nvb-control__attribute-input"
+                              [(ngModel)]="action.toastTitle"
+                              [spellcheck]="false"
+                              placeholder="Action completed"
+                              (ngModelChange)="onActionChanged()"
+                            />
+                            <small class="nvb-action-item__field-hint">
+                              {{
+                                'eventAction.toastTitle.hint'
+                                  | uiT: 'Short toast title. Example: Data updated'
+                              }}
+                            </small>
+                          </label>
+
+                          <label class="nvb-action-item__label">
+                            {{ 'eventAction.toastMessage' | uiT: 'Toast message' }}
+                            <input [attr.data-testid]="tid('toast-message-2', i)"
+                              type="text"
+                              class="nvb-control__attribute-input"
+                              [(ngModel)]="action.toastMessage"
+                              [spellcheck]="false"
+                              placeholder="Operation completed successfully"
+                              (ngModelChange)="onActionChanged()"
+                            />
+                            <small class="nvb-action-item__field-hint">
+                              {{
+                                'eventAction.toastMessage.hint'
+                                  | uiT
+                                    : 'Additional description for the user. Example: Table data reloaded.'
+                              }}
+                            </small>
+                          </label>
+
+                          <label class="nvb-action-item__label">
+                            {{ 'eventAction.toastVariant' | uiT: 'Toast variant' }}
+                            <nvb-select [testId]="tid('toast-variant-2', i)"
+                              class="nvb-control__attribute-input"
+                              [(ngModel)]="action.toastVariant"
+                              (ngModelChange)="onActionChanged()"
+                            >
+                              @for (variantOption of toastVariants; track variantOption.value) {
+                                <option [value]="variantOption.value">
+                                  {{ variantOption.labelKey | uiT: variantOption.fallback }}
+                                </option>
+                              }
+                            </nvb-select>
+                            <small class="nvb-action-item__field-hint">
+                              {{
+                                'eventAction.toastVariant.hint'
+                                  | uiT
+                                    : 'Visual message type. Example: success for success, error for error.'
+                              }}
+                            </small>
+                          </label>
+
+                          <label class="nvb-action-item__label">
+                            {{ 'eventAction.toastPosition' | uiT: 'Toast position' }}
+                            <nvb-select [testId]="tid('toast-position-2', i)"
+                              class="nvb-control__attribute-input"
+                              [(ngModel)]="action.toastPosition"
+                              (ngModelChange)="onActionChanged()"
+                            >
+                              @for (positionOption of toastPositions; track positionOption.value) {
+                                <option [value]="positionOption.value">
+                                  {{ positionOption.labelKey | uiT: positionOption.fallback }}
+                                </option>
+                              }
+                            </nvb-select>
+                            <small class="nvb-action-item__field-hint">
+                              {{
+                                'eventAction.toastPosition.hint'
+                                  | uiT: 'Where on screen to show the message. Example: top-right.'
+                              }}
+                            </small>
+                          </label>
+
+                          <label class="nvb-action-item__checkbox">
+                            <input [attr.data-testid]="tid('toast-auto-hide-2', i)"
+                              type="checkbox"
+                              class="nvb-control__checkbox-input"
+                              [(ngModel)]="action.toastAutoHide"
+                              (ngModelChange)="onActionChanged()"
+                            />
+                            {{ 'eventAction.toastAutoHide' | uiT: 'Auto hide' }}
+                          </label>
+
+                          @if (action.toastAutoHide) {
+                            <label class="nvb-action-item__label">
+                              {{ 'eventAction.toastAutoHideMs' | uiT: 'Auto hide timeout (ms)' }}
+                              <input [attr.data-testid]="tid('toast-auto-hide-ms-2', i)"
+                                type="number"
+                                class="nvb-control__attribute-input"
+                                min="0"
+                                [(ngModel)]="action.toastAutoHideMs"
+                                placeholder="7000"
+                                (ngModelChange)="onActionChanged()"
+                              />
+                              <small class="nvb-action-item__field-hint">
+                                {{
+                                  'eventAction.toastAutoHideMs.hint'
+                                    | uiT
+                                      : 'How many milliseconds to show the toast. Example: 7000 = 7 seconds.'
+                                }}
+                              </small>
+                            </label>
+                          }
+
+                          <label class="nvb-action-item__checkbox">
+                            <input [attr.data-testid]="tid('toast-show-icon-2', i)"
+                              type="checkbox"
+                              class="nvb-control__checkbox-input"
+                              [(ngModel)]="action.toastShowIcon"
+                              (ngModelChange)="onActionChanged()"
+                            />
+                            {{ 'eventAction.toastShowIcon' | uiT: 'Show icon' }}
+                          </label>
+
+                          @if (action.toastShowIcon) {
+                            <label class="nvb-action-item__label">
+                              {{ 'eventAction.toastIcon' | uiT: 'Icon name' }}
+                              <input [attr.data-testid]="tid('toast-icon-2', i)"
+                                type="text"
+                                class="nvb-control__attribute-input"
+                                [(ngModel)]="action.toastIcon"
+                                [spellcheck]="false"
+                                placeholder="info"
+                                (ngModelChange)="onActionChanged()"
+                              />
+                              <small class="nvb-action-item__field-hint">
+                                {{
+                                  'eventAction.toastIcon.hint'
+                                    | uiT
+                                      : 'Material Symbols icon for the toast. Example: check_circle, info.'
+                                }}
+                              </small>
+                            </label>
+                          }
+                        </div>
+                      }
+                    }
+                  </div>
+                }
+              </section>
+            </div>
+          </div>
+        </div>
+      }
+    </article>
+  }
+</div>
+
+<button [attr.data-testid]="tid('add-row-button')" type="button" class="nvb-control__add-row-button" (click)="addAction()">
+  <span class="material-symbols-outlined">add_circle</span>
+  {{ 'eventAction.add' | uiT: 'Add action' }}
+</button>

@@ -1,0 +1,244 @@
+:host {
+  display: block;
+  height: 100%;
+  overflow: auto;
+  background: var(--nvb-color-neutral-000);
+}
+
+// Pages as a strip of cards: several fit on
+// a row, the open one is marked, and the actions show where the pointer is.
+.nvb-pages-strip {
+  padding: 10px 12px 14px;
+}
+
+.nvb-pages-strip__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nvb-pages-strip__empty {
+  margin: 4px 2px;
+  color: var(--nvb-color-neutral-600);
+  font-size: 12px;
+}
+
+.nvb-page-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 8px 8px 10px;
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-radius-lg);
+  background: var(--nvb-color-neutral-000);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease,
+    box-shadow 0.12s ease;
+
+  &:hover {
+    border-color: var(--nvb-color-neutral-300);
+    box-shadow: 0 1px 3px color-mix(in oklab, var(--nvb-color-neutral-900) 8%, transparent);
+  }
+
+  &:has(> .nvb-page-card__select:focus-visible) {
+    outline: 2px solid var(--nvb-color-primary-500);
+    outline-offset: 1px;
+  }
+
+  &--active,
+  &--active:hover {
+    border-color: var(--nvb-color-primary-500);
+    background: color-mix(in oklab, var(--nvb-color-primary-500) 6%, var(--nvb-color-neutral-000));
+  }
+
+  &--dragging {
+    opacity: 0.45;
+  }
+
+  // Insertion line in the gap where the page will land, dotted at both ends like the
+  // drop line on the canvas.
+  &--insert-before::before,
+  &--insert-after::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    width: 8px;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--nvb-color-primary-500), var(--nvb-color-primary-500)) center / 2px
+        calc(100% - 8px) no-repeat,
+      radial-gradient(circle at 50% 4px, var(--nvb-color-primary-500) 3.5px, transparent 4px),
+      radial-gradient(circle at 50% calc(100% - 4px), var(--nvb-color-primary-500) 3.5px, transparent 4px);
+  }
+
+  &--insert-before::before {
+    left: -9px;
+  }
+
+  &--insert-after::after {
+    right: -9px;
+  }
+
+  &--flash {
+    animation: nvb-page-card-flash 0.6s ease;
+  }
+
+  &--add {
+    width: 100%;
+    grid-template-columns: 26px auto;
+    justify-content: start;
+    border-style: dashed;
+    color: var(--nvb-color-neutral-600);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+
+    &:hover {
+      border-color: var(--nvb-color-primary-500);
+      color: var(--nvb-color-primary-700);
+      box-shadow: none;
+    }
+  }
+}
+
+@keyframes nvb-page-card-flash {
+  from {
+    background: color-mix(in oklab, var(--nvb-color-primary-500) 18%, var(--nvb-color-neutral-000));
+  }
+}
+
+// Index and text open the page; it spans the card's first two columns.
+.nvb-page-card__select {
+  grid-column: 1 / 3;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.nvb-page-card__index,
+.nvb-page-card__plus {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--nvb-radius-md);
+  background: var(--nvb-color-neutral-100);
+  color: var(--nvb-color-neutral-600);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.nvb-page-card--active .nvb-page-card__index {
+  background: var(--nvb-color-primary-500);
+  color: var(--nvb-color-neutral-000, #fff);
+}
+
+.nvb-page-card__plus {
+  background: transparent;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.nvb-page-card__text {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.nvb-page-card__title {
+  overflow: hidden;
+  color: var(--nvb-color-neutral-900);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nvb-page-card__meta {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  color: var(--nvb-color-neutral-600);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.nvb-page-card__code {
+  overflow: hidden;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+
+  &::before {
+    content: '·';
+    margin-right: 6px;
+    font-family: inherit;
+  }
+}
+
+.nvb-page-card__actions {
+  display: inline-flex;
+  gap: 1px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.nvb-page-card:hover .nvb-page-card__actions,
+.nvb-page-card:focus-within .nvb-page-card__actions,
+.nvb-page-card--active .nvb-page-card__actions {
+  opacity: 1;
+}
+
+.nvb-page-card__button {
+  width: 24px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nvb-radius-sm);
+  background: transparent;
+  color: var(--nvb-color-neutral-500);
+  font-size: 15px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--nvb-color-neutral-100);
+    color: var(--nvb-color-neutral-900);
+  }
+
+  &--danger:hover {
+    background: color-mix(in oklab, var(--nvb-color-risk-500) 12%, transparent);
+    color: var(--nvb-color-risk-700);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--nvb-color-primary-500);
+    outline-offset: -1px;
+  }
+}

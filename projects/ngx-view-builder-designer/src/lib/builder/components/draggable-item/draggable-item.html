@@ -1,0 +1,18 @@
+<div
+  class="nvb-draggable-item"
+  [class.nvb-draggable-item--tile]="variant() === 'tile'"
+  draggable="true"
+  [attr.data-testid]="testId()"
+  [attr.title]="text() ? text() + ' · ' + ('sidebar.addHint' | uiT: 'double-click to add, or drag onto the canvas') : null"
+  tabindex="0"
+  role="button"
+  [attr.aria-label]="text() ? ('sidebar.addElement' | uiT: 'Add') + ' ' + text() : null"
+>
+  <nvb-icon class="nvb-draggable-item__icon" [name]="icon()" [svg]="iconSvg()"></nvb-icon>
+
+  @if (text()) {
+    <span class="nvb-draggable-item__text">
+      {{ text() }}
+    </span>
+  }
+</div>

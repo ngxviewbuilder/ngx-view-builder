@@ -1,0 +1,124 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.nvb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: var(--nvb-radius-full);
+  border: 1px solid var(--nvb-color-neutral-300);
+  background: var(--nvb-color-neutral-100);
+  color: var(--nvb-color-neutral-700);
+  line-height: 1.4;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.nvb-badge__icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.nvb-badge__text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.nvb-badge--sm {
+  min-height: 20px;
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+.nvb-badge--md {
+  min-height: 24px;
+  padding: 3px 9px;
+  font-size: 12px;
+}
+
+.nvb-badge--lg {
+  min-height: 28px;
+  padding: 4px 11px;
+  font-size: 13px;
+}
+
+.nvb-badge--square {
+  border-radius: var(--nvb-radius-md);
+}
+
+.nvb-badge--info {
+  border-color: color-mix(
+    in oklab,
+    var(--nvb-color-primary-500) 30%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-primary-500) 14%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  color: var(--nvb-color-primary-700);
+}
+
+.nvb-badge--success {
+  border-color: color-mix(
+    in oklab,
+    var(--nvb-color-success-500) 34%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-success-500) 14%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  color: var(--nvb-color-success-700);
+}
+
+.nvb-badge--warn,
+.nvb-badge--warning {
+  border-color: color-mix(
+    in oklab,
+    var(--nvb-color-warning-500) 40%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-warning-500) 16%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  color: var(--nvb-color-warning-800);
+}
+
+.nvb-badge--risk,
+.nvb-badge--danger {
+  border-color: color-mix(
+    in oklab,
+    var(--nvb-color-risk-500) 38%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-risk-500) 14%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  color: var(--nvb-color-risk-700);
+}
+
+.nvb-badge--primary,
+.nvb-badge--new {
+  border-color: color-mix(
+    in oklab,
+    var(--nvb-color-primary-500) 36%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  background: color-mix(
+    in oklab,
+    var(--nvb-color-primary-500) 12%,
+    var(--nvb-color-surface-mix-target, white)
+  );
+  color: var(--nvb-color-primary-700);
+}

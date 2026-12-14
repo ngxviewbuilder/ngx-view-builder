@@ -1,0 +1,56 @@
+<element-wrapper [model]="model()">
+  @if (model().dataSource && !dataSourceLoaded()) {
+    @if (isEditorView()) {
+      <div class="nvb-empty-element-wrapper">
+        <div class="nvb-select-button nvb-select-button--editor-placeholder">
+          @for (placeholder of loadingPlaceholderItems; track placeholder) {
+            <span class="nvb-select-button__skeleton"></span>
+          }
+        </div>
+        <small class="nvb-element-title">
+          <span class="material-symbols-outlined">database</span>
+          {{ model()?.dataSource?.source?.title || model()?.dataSource?.name }}
+        </small>
+      </div>
+    } @else {
+      <div
+        class="nvb-select-button nvb-select-button--loading"
+        role="status"
+        aria-busy="true"
+        aria-live="polite"
+        [ngStyle]="styleVars()"
+      >
+        @for (placeholder of loadingPlaceholderItems; track placeholder) {
+          <span class="nvb-select-button__skeleton" aria-hidden="true"></span>
+        }
+        <span class="nvb-sr-only">{{ 'a11y.loadingOptions' | uiT: 'Loading options...' }}</span>
+      </div>
+    }
+  } @else {
+    <div [class]="rootClass()" role="group" [ngStyle]="styleVars()">
+      @for (option of visibleOptions(); track option.value ?? $index; let optionIndex = $index) {
+        <button
+          type="button"
+          [class]="resolveOptionClass(option)"
+          [disabled]="model().disabled || model().readOnly || isOptionDisabled(option)"
+          [attr.aria-label]="resolveOptionAriaLabel(option, optionIndex)"
+          [attr.aria-pressed]="isSelected(option)"
+          [attr.data-testid]="resolveOptionTestId(option, optionIndex)"
+          (click)="toggleOption(option)"
+          (focus)="onOptionFocus(option)"
+          (blur)="onOptionBlur(option)"
+        >
+          @if (resolveOptionIcon(option)) {
+            <nvb-icon class="nvb-select-button__icon" [name]="resolveOptionIcon(option)"></nvb-icon>
+          }
+          <span class="nvb-select-button__label">{{ option.label | dynamicText: model() }}</span>
+          @if (resolveOptionBadge(option)) {
+            <span class="nvb-select-button__badge">
+              {{ resolveOptionBadge(option) | dynamicText: model() }}
+            </span>
+          }
+        </button>
+      }
+    </div>
+  }
+</element-wrapper>

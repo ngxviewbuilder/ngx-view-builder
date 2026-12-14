@@ -1,0 +1,22 @@
+const h = window.__host; const api = h.api;
+const cnt = (n) => h.events.filter(e => e.n === n).length;
+const els = () => Object.keys(api.getStructure()?.elements || {});
+const canvasLabel = (n) => q('builder-column-' + n)?.querySelector?.('[data-testid="nvb-label-' + n + '"]')?.textContent?.trim() ?? all(q('builder-column-' + n) ?? document.createElement('div'), '[data-testid^="nvb-label-"]')[0]?.textContent?.trim() ?? '';
+const canvasInput = (n) => all(q('builder-column-' + n) ?? document.createElement('div'), 'input, textarea')[0];
+const select = async (n) => { await click(q('builder-column-' + n)); await wait(500); };
+const propCtl = (key) => q('property-row-' + key);
+const switchOf = (key) => { const r = propCtl(key); return r && (r.querySelector('input[type="checkbox"]') ?? r.querySelector('[role="switch"]') ?? r.querySelector('button')); };
+const toggleProp = async (key) => { await click(switchOf(key)); await wait(500); };
+const typeProp = async (propKey, text) => { const i = propCtl(propKey)?.querySelector('input:not([type=checkbox]), textarea'); if (!i) return false; await click(i); i.select?.(); await ctrl('a'); await typeText(text); await key('Tab', 9); await wait(500); return true; };
+const FIX = await (await fetch('/full.json')).json();
+const loadFixture = async () => { localStorage.removeItem('my-view'); localStorage.removeItem('sidebar_copies_v1'); h.builderModel.setJson(JSON.stringify(FIX)); api.setStructure(JSON.parse(JSON.stringify(FIX))); await wait(1500); };
+const searchProp = async (text) => { const s = q('property-search-input'); if (!s) return false; await click(s); await ctrl('a'); cdpType(JSON.stringify({ key: 'Backspace', vk: 8 })); await wait(150); await typeText(text); await wait(500); return true; };
+const clearPropSearch = async () => { const s = q('property-search-input'); if (s?.value) { await click(s); await ctrl('a'); cdpType(JSON.stringify({ key: 'Backspace', vk: 8 })); await wait(400); } };
+const showTile = async (type, groupRe) => {
+  if (visible(q('sidebar-element-' + type))) return true;
+  const root = q('sidebar-tree-root-elements'); if (root && root.getAttribute('aria-expanded') !== 'true') await click(root);
+  if (visible(q('sidebar-element-' + type))) return true;
+  const sb = all(document, 'element-sidebar')[0] ?? document;
+  await click(all(sb, 'button, div, span').filter(e => groupRe.test(e.textContent.trim()) && visible(e)).pop());
+  return visible(q('sidebar-element-' + type));
+};

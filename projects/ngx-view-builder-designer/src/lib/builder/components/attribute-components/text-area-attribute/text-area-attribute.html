@@ -1,0 +1,9 @@
+<textarea [attr.data-testid]="tid('attribute-input')"
+  type="text"
+  class="nvb-control__attribute-input"
+  [spellcheck]="false"
+  [value]="property().value"
+  (input)="onInput($event)"
+  (blur)="onBlur($event)"
+  [rows]="3"
+></textarea>

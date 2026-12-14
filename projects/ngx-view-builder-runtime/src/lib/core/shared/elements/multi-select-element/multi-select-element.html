@@ -1,0 +1,208 @@
+<element-wrapper [model]="model()" #fieldWrapper="elementWrapper">
+  @if (model().dataSource && !dataSourceLoaded() && isEditorView()) {
+    <div class="nvb-empty-element-wrapper">
+      <div class="nvb-control__text-input nvb-empty-select-placeholder"></div>
+      <small class="nvb-element-title">
+        <span class="material-symbols-outlined">database</span>
+        {{ model()?.dataSource?.source?.title || model()?.dataSource?.name }}
+      </small>
+    </div>
+  } @else {
+    <div
+      class="nvb-multi-select-container"
+      [class.nvb-multi-select-container--open]="isOpen()"
+      [class.nvb-multi-select-container--loading]="dataSourceLoading()"
+      #dropdownContainer
+      [attr.data-testid]="tid('root')"
+      [attr.aria-busy]="dataSourceLoading() ? 'true' : null"
+    >
+      <div
+        class="nvb-input-wrapper"
+        [ngClass]="this.useCompactStyle() ? 'nvb-control__column-input ' : 'nvb-control__text-input'"
+        [class.nvb-input-wrapper--disabled]="model().disabled || dataSourceLoading()"
+        [class.nvb-input-wrapper--loading]="dataSourceLoading()"
+        #selectButton
+        [attr.tabindex]="dataSourceLoading() ? -1 : 0"
+        role="combobox"
+        aria-haspopup="listbox"
+        (click)="toggleDropdown()"
+        (keydown)="onTriggerKeydown($event)"
+        (focus)="onTriggerFocus()"
+        (blur)="onTriggerBlur()"
+        [attr.data-testid]="tid('trigger')"
+        [attr.aria-labelledby]="fieldWrapper.hasLabelText() ? fieldWrapper.labelId() : null"
+        [attr.aria-label]="fieldWrapper.hasLabelText() ? null : (model().label | dynamicText: model()) || model().name"
+        [attr.aria-describedby]="fieldWrapper.describedByIds()"
+        [attr.aria-controls]="isOpen() ? dropdownOptionsId : null"
+        [attr.aria-expanded]="isOpen()"
+        [attr.aria-disabled]="model().disabled || dataSourceLoading() ? 'true' : null"
+        [attr.aria-readonly]="model().readOnly ? 'true' : null"
+        [attr.aria-invalid]="fieldWrapper.isInvalid() ? 'true' : null"
+        [attr.aria-errormessage]="fieldWrapper.isInvalid() ? fieldWrapper.errorId() : null"
+      >
+        <span
+          class="nvb-select-value"
+          [class.nvb-select-value--placeholder]="!hasValue() || dataSourceLoading()"
+        >
+          {{
+            dataSourceLoading()
+              ? ('multiSelect.loading' | uiT: 'Loading options...')
+              : displayValue()
+          }}
+        </span>
+        <div class="nvb-select-actions">
+          @if (dataSourceLoading()) {
+            <span class="nvb-select-loading-spinner" aria-hidden="true"></span>
+          } @else if (hasValue()) {
+            <button
+              type="button"
+              class="nvb-clear-button"
+              (click)="clearSelection($event)"
+              [attr.title]="'multiSelect.clear' | uiT: 'Clear'"
+              [attr.aria-label]="'multiSelect.clearSelections' | uiT: 'Clear selections'"
+              [attr.data-testid]="tid('clear')"
+            >
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          }
+          @if (!dataSourceLoading()) {
+            <span class="material-symbols-outlined nvb-select-arrow" [class.nvb-open]="isOpen()"
+              >keyboard_arrow_down</span
+            >
+          }
+        </div>
+      </div>
+
+      @if (isOpen() && !dataSourceLoading()) {
+        <div
+          class="nvb-dropdown"
+          [class.nvb-dropdown-top]="dropdownPosition() === 'top'"
+          #dropdownPanel
+          [style.--nvb-multi-select-dropdown-max-height.px]="dropdownMaxHeight()"
+          [style.left.px]="dropdownLeft()"
+          [style.top.px]="dropdownTop()"
+          [style.min-width.px]="dropdownMinWidth()"
+        >
+          @if (customDropdownCss()) {
+            <nvb-style-outlet [cssText]="customDropdownCss()"></nvb-style-outlet>
+          }
+          @if (showSearchBox()) {
+            <div class="nvb-search-container">
+              <input
+                type="text"
+                class="nvb-control__text-input"
+                [placeholder]="
+                  model().placeholder
+                    ? (model().placeholder | dynamicText: model())
+                    : ('multiSelect.searchPlaceholder' | uiT: 'Search...')
+                "
+                [value]="searchTerm()"
+                (input)="onSearchInput($event)"
+                (click)="$event.stopPropagation()"
+                [attr.aria-label]="'multiSelect.searchPlaceholder' | uiT: 'Search...'"
+                [attr.data-testid]="tid('search')"
+              />
+              @if (searchTerm()) {
+                <button
+                  type="button"
+                  class="nvb-search-clear-button"
+                  (click)="clearSearch($event)"
+                  [attr.title]="'multiSelect.clearSearch' | uiT: 'Clear search'"
+                  [attr.aria-label]="'multiSelect.clearSearch' | uiT: 'Clear search'"
+                  [attr.data-testid]="tid('search-clear')"
+                >
+                  x
+                </button>
+              }
+            </div>
+          }
+
+          <div
+            class="nvb-options-container"
+            [id]="dropdownOptionsId"
+            [attr.data-testid]="tid('options')"
+            role="listbox"
+            aria-multiselectable="true"
+          >
+            @if (hasCustomTemplate()) {
+              <div [attr.data-testid]="tid('custom-value')"
+                class="nvb-options-container__custom"
+                [attr.data-nvb-template-scope]="dropdownTemplateScopeId"
+                (click)="onCustomOptionsClick($event)"
+                [innerHTML]="customDropdownHtml() | nvbTemplateHtml"
+              ></div>
+            } @else if (usesGroupedOptions()) {
+              @for (group of filteredOptions(); track group.label; let tidIndex1 = $index) {
+                <div class="nvb-option-group">
+                  <label [attr.data-testid]="tid('toggle-group', tidIndex1)"
+                    class="nvb-group-label nvb-group-label--selectable"
+                    (click)="toggleGroup(group, $event)"
+                  >
+                    <input [attr.data-testid]="tid('checkbox-input', tidIndex1)"
+                      type="checkbox"
+                      class="nvb-control__checkbox-input nvb-option-checkbox"
+                      [checked]="isGroupSelected(group)"
+                      [indeterminate]="isGroupPartiallySelected(group)"
+                      (click)="$event.stopPropagation()"
+                      [attr.aria-label]="group.label"
+                    />
+                    <span>{{ group.label }}</span>
+                  </label>
+                  @for (item of group.items; track item.value; let optionIndex = $index) {
+                    <div
+                      class="nvb-option"
+                      [class.nvb-selected]="isSelected(item.value)"
+                      (click)="toggleOption(item.value, $event)"
+                      role="option"
+                      [attr.aria-selected]="isSelected(item.value)"
+                      [attr.aria-label]="resolveOptionAriaLabel(item.label, item.value)"
+                      [attr.data-testid]="resolveOptionTestId(item.value, optionIndex, group.label)"
+                    >
+                      <input
+                        type="checkbox"
+                        class="nvb-control__checkbox-input nvb-option-checkbox"
+                        [checked]="isSelected(item.value)"
+                        [attr.data-testid]="resolveOptionTestId(item.value, optionIndex, group.label) + '-checkbox'"
+                        [attr.aria-label]="resolveOptionAriaLabel(item.label, item.value)"
+                        tabindex="-1"
+                        aria-hidden="true"
+                      />
+                      <span>{{ item.label }}</span>
+                    </div>
+                  }
+                </div>
+              }
+            } @else {
+              @for (option of filteredOptions(); track option.value; let optionIndex = $index) {
+                <div
+                  class="nvb-option"
+                  [class.nvb-selected]="isSelected(option.value)"
+                  (click)="toggleOption(option.value, $event)"
+                  role="option"
+                  [attr.aria-selected]="isSelected(option.value)"
+                  [attr.aria-label]="resolveOptionAriaLabel(option.label, option.value)"
+                  [attr.data-testid]="resolveOptionTestId(option.value, optionIndex)"
+                >
+                  <input
+                    type="checkbox"
+                    class="nvb-control__checkbox-input nvb-option-checkbox"
+                    [checked]="isSelected(option.value)"
+                    [attr.data-testid]="resolveOptionTestId(option.value, optionIndex) + '-checkbox'"
+                    [attr.aria-label]="resolveOptionAriaLabel(option.label, option.value)"
+                    tabindex="-1"
+                    aria-hidden="true"
+                  />
+                  <span>{{ option.label }}</span>
+                </div>
+              }
+            }
+
+            @if (!hasCustomTemplate() && filteredOptions().length === 0) {
+              <div class="nvb-no-results">{{ 'multiSelect.empty' | uiT: 'No results found' }}</div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</element-wrapper>

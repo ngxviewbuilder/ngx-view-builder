@@ -1,0 +1,75 @@
+.nvb-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid
+    color-mix(in oklab, var(--nvb-color-neutral-300) 80%, var(--nvb-color-surface-mix-target, white));
+  border-style: solid;
+  border-radius: var(--nvb-radius-md);
+  padding: 5px;
+  overflow: visible;
+  background-color: color-mix(in oklab, var(--nvb-color-neutral-000) 88%, var(--nvb-color-neutral-050));
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  &__header-heading {
+    margin: 0;
+    font-size: 16px;
+    color: var(--nvb-color-neutral-600);
+  }
+
+  &__header-description {
+    margin: 0;
+    color: color-mix(
+      in oklab,
+      var(--nvb-color-neutral-600) 86%,
+      var(--nvb-color-surface-mix-target, white)
+    );
+    font-size: 14px;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    z-index: 1;
+    padding: 3px;
+    overflow: visible;
+  }
+}
+
+.nvb-empty-panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background-color: var(--nvb-color-neutral-050);
+  padding: clamp(16px, 5vw, 50px);
+  display: flex;
+  position: relative;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid var(--nvb-color-neutral-200);
+  text-align: center;
+
+  &__icon {
+    font-size: clamp(40px, 10vw, 60px);
+    color: var(--nvb-color-neutral-600);
+  }
+
+  &__text {
+    color: var(--nvb-color-neutral-600);
+    font-size: var(--nvb-text-md);
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}

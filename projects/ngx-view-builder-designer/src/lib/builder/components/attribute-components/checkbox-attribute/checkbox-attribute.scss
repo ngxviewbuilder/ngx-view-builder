@@ -1,0 +1,53 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+}
+
+// An on/off property takes effect on the canvas at once, which is what a switch says;
+// a checkbox reads as "tick now, apply later". Same switch as the context menu and
+// the settings page.
+.nvb-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 18px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--nvb-radius-full);
+  background: var(--nvb-color-neutral-300);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--nvb-color-neutral-000);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--nvb-color-neutral-900) 25%, transparent);
+    transition: transform 0.15s ease;
+  }
+
+  &:checked {
+    background: var(--nvb-color-primary-500);
+  }
+
+  &:checked::after {
+    transform: translateX(12px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--nvb-color-primary-500);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

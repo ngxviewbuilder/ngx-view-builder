@@ -1,0 +1,242 @@
+<div class="templates" data-testid="templates-editor-root">
+  <aside class="templates__sidebar" #sidebar>
+    <header class="templates__sidebar-header">
+      <h3 class="templates__sidebar-title">
+        {{ 'templates.title' | uiT: 'Templates' }}
+        @if (hasTemplates()) {
+          <span class="templates__count">{{ templates().length }}</span>
+        }
+      </h3>
+      <builder-icon-button
+        icon="add"
+        size="sm"
+        testId="templates-add"
+        [ariaLabel]="'templates.add' | uiT: 'Add template'"
+        [title]="'templates.add' | uiT: 'Add template'"
+        (clicked)="addTemplate()"
+      />
+    </header>
+
+    @if (!hasTemplates()) {
+      <div class="templates__empty">
+        <span>{{ 'templates.empty' | uiT: 'No templates yet.' }}</span>
+        <builder-action-button
+          tone="primary"
+          size="sm"
+          icon="add"
+          [label]="'templates.add' | uiT: 'Add template'"
+          testId="templates-add-empty"
+          (clicked)="addTemplate()"
+        />
+      </div>
+    } @else {
+      <ul class="templates__list">
+        @for (template of templates(); track trackByName($index, template)) {
+          <li
+            class="templates__list-row"
+            [class.templates__list-row--active]="isSelected(template.name)"
+          >
+            <button
+              type="button"
+              class="templates__item"
+              (click)="selectTemplate(template.name)"
+              [attr.data-testid]="'templates-item-' + template.name"
+            >
+              <span class="templates__item-title">{{ template.title || template.name }}</span>
+              <span class="templates__item-name">{{ template.name }}</span>
+            </button>
+            <builder-icon-button
+              class="templates__item-delete"
+              [className]="'templates__item-delete'"
+              icon="delete"
+              tone="danger"
+              size="sm"
+              [ghost]="true"
+              (clicked)="deleteTemplate(template.name)"
+              [ariaLabel]="'templates.delete' | uiT: 'Delete'"
+              [title]="'templates.delete' | uiT: 'Delete'"
+              [testId]="'templates-delete-' + template.name"
+            />
+          </li>
+        }
+      </ul>
+    }
+
+    <div
+      class="templates__resize-handle"
+      data-testid="templates-sidebar-resize"
+      (mousedown)="onSidebarResizeMouseDown($event)"
+    ></div>
+  </aside>
+
+  <section class="templates__editor">
+    @if (draft(); as currentDraft) {
+      <div class="templates__workspace">
+        <div class="templates__workspace-panel templates__workspace-panel--content">
+          <section class="templates__card templates__card--editor">
+            <header class="templates__card-header">
+              <h3 class="templates__card-title">
+                {{ 'templates.content' | uiT: 'Template (Angular syntax)' }}
+              </h3>
+              <builder-icon-button
+                icon="code_blocks"
+                size="xs"
+                [ghost]="true"
+                testId="templates-format"
+                [ariaLabel]="'templates.format' | uiT: 'Format template'"
+                [title]="'templates.format' | uiT: 'Format template'"
+                (clicked)="formatTemplateContent()"
+              />
+            </header>
+            <div class="templates__card-body">
+              <native-code-editor
+                language="template"
+                [theme]="theme()"
+                [value]="currentDraft.content || ''"
+                (valueChange)="updateDraftField('content', $event)"
+                (editorBlur)="onTemplateContentBlur($event)"
+                data-testid="templates-content"
+              />
+            </div>
+            @if (formatError()) {
+              <div class="templates__alert" role="alert">
+                {{ formatError() | uiT: formatError() }}
+              </div>
+            }
+          </section>
+
+          <section class="templates__card templates__card--editor">
+            <header class="templates__card-header">
+              <h3 class="templates__card-title">{{ 'templates.css' | uiT: 'CSS classes' }}</h3>
+              <builder-icon-button
+                icon="code_blocks"
+                size="xs"
+                [ghost]="true"
+                testId="templates-css-format"
+                [ariaLabel]="'templates.css.format' | uiT: 'Format CSS'"
+                [title]="'templates.css.format' | uiT: 'Format CSS'"
+                (clicked)="formatTemplateCss()"
+              />
+            </header>
+            <div class="templates__card-body">
+              <native-code-editor
+                language="css"
+                [theme]="theme()"
+                [value]="currentDraft.css || ''"
+                (valueChange)="updateDraftField('css', $event)"
+                (editorBlur)="onTemplateCssBlur($event)"
+                data-testid="templates-css"
+              />
+            </div>
+            @if (cssFormatError()) {
+              <div class="templates__alert" role="alert">
+                {{ cssFormatError() | uiT: cssFormatError() }}
+              </div>
+            }
+          </section>
+        </div>
+
+        <div class="templates__workspace-panel">
+          <section class="templates__card templates__card--settings">
+            <header class="templates__card-header">
+              <h3 class="templates__card-title">
+                {{ 'templates.settings' | uiT: 'Template settings' }}
+              </h3>
+              @if (isDirty()) {
+                <span
+                  class="templates__dirty-dot"
+                  [title]="'templates.unsaved' | uiT: 'Unsaved changes'"
+                ></span>
+              }
+              <builder-action-button
+                tone="primary"
+                size="sm"
+                [label]="'templates.save' | uiT: 'Save'"
+                testId="templates-save"
+                (clicked)="saveDraft()"
+              />
+            </header>
+            <div class="templates__settings">
+              <label class="templates__field">
+                <span>{{ 'templates.name' | uiT: 'Name' }}</span>
+                <input
+                  type="text"
+                  class="nvb-control__text-input"
+                  [ngModel]="currentDraft.name"
+                  (ngModelChange)="updateDraftField('name', $event)"
+                  data-testid="templates-name"
+                />
+              </label>
+
+              <label class="templates__field">
+                <span>{{ 'templates.titleField' | uiT: 'Title' }}</span>
+                <input
+                  type="text"
+                  class="nvb-control__text-input"
+                  [ngModel]="currentDraft.title"
+                  (ngModelChange)="updateDraftField('title', $event)"
+                  data-testid="templates-title"
+                />
+              </label>
+            </div>
+            @if (error()) {
+              <div class="templates__alert" role="alert" data-testid="templates-error">
+                {{ error() | uiT: error() }}
+              </div>
+            }
+          </section>
+
+          <section class="templates__card templates__card--preview">
+            <header class="templates__card-header">
+              <h3 class="templates__card-title">
+                {{ 'templates.previewTitle' | uiT: 'Preview' }}
+              </h3>
+            </header>
+            <div class="templates__preview" data-testid="templates-preview">
+              @if (previewTemplateCss()) {
+                <nvb-style-outlet [cssText]="previewTemplateCss()"></nvb-style-outlet>
+              }
+              @if (!previewCard()) {
+                <div class="templates__preview-placeholder">
+                  {{ 'templates.preview.empty' | uiT: 'No preview object.' }}
+                </div>
+              } @else {
+                <article
+                  class="templates__preview-card"
+                  [attr.data-nvb-template-scope]="previewTemplateScopeId"
+                  [innerHTML]="previewCard()"
+                  (click)="onPreviewTemplateClick($event, previewItem()!, 0)"
+                ></article>
+              }
+            </div>
+            <div class="templates__preview-data">
+              <header class="templates__card-header templates__card-header--sub">
+                <h4 class="templates__card-title">
+                  {{ 'templates.previewData' | uiT: 'Preview data (JSON)' }}
+                </h4>
+              </header>
+              <div class="templates__preview-data-editor">
+                <native-code-editor
+                  language="json"
+                  [theme]="theme()"
+                  [value]="previewItemsJson()"
+                  (valueChange)="previewItemsJson.set($event)"
+                  data-testid="templates-preview-data"
+                />
+              </div>
+              @if (previewJsonError()) {
+                <div class="templates__alert" role="alert">
+                  {{ previewJsonError() | uiT: 'Preview data must be a valid JSON object.' }}
+                </div>
+              }
+            </div>
+          </section>
+        </div>
+      </div>
+    } @else {
+      <div class="templates__placeholder">
+        {{ 'templates.select' | uiT: 'Select a template to edit.' }}
+      </div>
+    }
+  </section>
+</div>

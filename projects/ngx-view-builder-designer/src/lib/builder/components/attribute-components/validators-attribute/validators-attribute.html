@@ -1,0 +1,186 @@
+<div class="nvb-validator-list">
+  @for (validator of validators(); track $index; let i = $index) {
+    <article class="nvb-validator-item" [attr.data-testid]="'validator-item-' + i">
+      <header class="nvb-validator-item__header">
+        <div class="nvb-validator-item__title-wrap">
+          <button
+            type="button"
+            class="nvb-validator-item__edit nvb-icon-button"
+            (click)="openValidatorEditor(i)"
+            [attr.aria-label]="'validator.edit' | uiT: 'Edit validator'"
+            [attr.data-testid]="'validator-edit-' + i"
+          >
+            <nvb-icon name="edit"></nvb-icon>
+          </button>
+          <strong>#{{ i + 1 }}</strong>
+          <span class="nvb-validator-item__summary">{{ resolveValidatorSummary(validator) }}</span>
+        </div>
+
+        <button
+          type="button"
+          class="nvb-validator-item__remove nvb-icon-button nvb-icon-button--danger"
+          (click)="removeValidator(i)"
+          [attr.aria-label]="'validator.remove' | uiT: 'Remove validator'"
+          [attr.data-testid]="'validator-remove-' + i"
+        >
+          <nvb-icon name="delete"></nvb-icon>
+        </button>
+      </header>
+
+      <div class="nvb-validator-item__meta">
+        <span class="nvb-validator-item__message">{{ resolveValidatorMessage(validator) }}</span>
+      </div>
+    </article>
+
+    @if (isValidatorExpanded(i)) {
+      <div
+        class="nvb-validator-dialog__backdrop"
+        nvbFloatingDialog="validator-editor"
+        data-testid="validator-dialog-backdrop"
+      >
+        <div
+          class="nvb-validator-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="validator-dialog-title"
+          aria-describedby="validator-dialog-description"
+          [attr.aria-label]="'validator.edit' | uiT: 'Edit validator'"
+          data-testid="validator-dialog"
+          (click)="$event.stopPropagation()"
+        >
+          <div class="nvb-validator-dialog__header">
+            <div class="nvb-validator-dialog__title-wrap">
+              <span id="validator-dialog-title" class="nvb-sr-only">
+                {{ 'validator.edit' | uiT: 'Edit validator' }}
+              </span>
+              <span id="validator-dialog-description" class="nvb-sr-only">
+                {{ resolveValidatorSummary(validator) }}
+              </span>
+              <strong>{{ 'validator.edit' | uiT: 'Edit validator' }}</strong>
+              <span>{{ resolveValidatorSummary(validator) }}</span>
+            </div>
+            <button
+              type="button"
+              class="nvb-validator-dialog__close nvb-icon-button nvb-icon-button--sx"
+              (click)="closeValidatorEditor()"
+              [attr.aria-label]="'common.close' | uiT: 'Close'"
+              data-testid="validator-dialog-close"
+            >
+              <nvb-icon name="close"></nvb-icon>
+            </button>
+          </div>
+
+          <div class="nvb-validator-dialog__body">
+            <div class="nvb-validator-dialog__grid">
+              <label class="nvb-validator-dialog__label">
+                {{ 'validator.type' | uiT: 'Type' }}
+                <nvb-select
+                  class="nvb-control__attribute-input"
+                  [(ngModel)]="validator.type"
+                  (ngModelChange)="onValidatorTypeChange(validator)"
+                  data-testid="validator-dialog-type"
+                >
+                  @for (option of validatorTypeOptionsFor(validator); track option.value) {
+                    <option [value]="option.value">{{ option.label }}</option>
+                  }
+                </nvb-select>
+              </label>
+
+              @if (hasValueField(validator)) {
+                <label class="nvb-validator-dialog__label">
+                  {{ resolveValueLabel(validator) || ('validator.value' | uiT: 'Value') }}
+                  <input
+                    type="text"
+                    class="nvb-control__attribute-input"
+                    [(ngModel)]="validator.value"
+                    [spellcheck]="false"
+                    [placeholder]="resolveValuePlaceholder(validator)"
+                    (ngModelChange)="onValidatorChanged()"
+                    data-testid="validator-dialog-value"
+                  />
+                </label>
+              }
+
+              @if (isCustomField(validator)) {
+                <div class="nvb-validator-dialog__label nvb-validator-dialog__label--full">
+                  {{ 'validator.condition' | uiT: 'Condition (error when true)' }}
+                  <div class="nvb-validator-dialog__mode-tabs" role="tablist">
+                    <button [attr.data-testid]="tid('code', i)"
+                      type="button"
+                      class="nvb-validator-dialog__mode-tab"
+                      [class.nvb-validator-dialog__mode-tab--active]="activeEditorMode() === 'code'"
+                      [attr.aria-selected]="activeEditorMode() === 'code'"
+                      (click)="setConditionEditorMode('code')"
+                    >
+                      {{ 'code.mode.code' | uiT: 'Code' }}
+                    </button>
+                    <button [attr.data-testid]="tid('builder', i)"
+                      type="button"
+                      class="nvb-validator-dialog__mode-tab"
+                      [class.nvb-validator-dialog__mode-tab--active]="
+                        activeEditorMode() === 'builder'
+                      "
+                      [attr.aria-selected]="activeEditorMode() === 'builder'"
+                      (click)="setConditionEditorMode('builder')"
+                    >
+                      {{ 'code.mode.visualBuilder' | uiT: 'Visual builder' }}
+                    </button>
+                  </div>
+
+                  @if (activeEditorMode() === 'builder') {
+                    <div class="nvb-validator-dialog__builder" data-testid="validator-dialog-builder">
+                      <nvb-expression-builder
+                        [expression]="validator.condition || ''"
+                        [extraPaths]="allElementPaths()"
+                        [contextLabel]="'validator.conditionContext' | uiT: 'Show the error message'"
+                        (expressionChange)="setValidatorCondition(validator, $event)"
+                      />
+                    </div>
+                  } @else {
+                    <div class="nvb-validator-dialog__editor">
+                      <native-code-editor
+                        language="expression"
+                        [value]="validator.condition || ''"
+                        [completions]="getValidatorConditionCompletions()"
+                        (valueChange)="setValidatorCondition(validator, $event)"
+                        (editorBlur)="setValidatorCondition(validator, $event)"
+                        data-testid="validator-dialog-condition"
+                      />
+                    </div>
+                  }
+                </div>
+              }
+
+              <label class="nvb-validator-dialog__label nvb-validator-dialog__label--full">
+                {{ 'validator.message' | uiT: 'Message' }}
+                <input [attr.data-testid]="tid('message', i)"
+                  type="text"
+                  class="nvb-control__attribute-input"
+                  [(ngModel)]="validator.message"
+                  [spellcheck]="false"
+                  [placeholder]="'validators.messagePlaceholder' | uiT: 'Invalid value.'"
+                  (ngModelChange)="onValidatorChanged()"
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  } @empty {
+    <small class="nvb-validator-list__empty">
+      {{ 'validator.empty' | uiT: 'No validators yet.' }}
+    </small>
+  }
+</div>
+
+<button
+  type="button"
+  class="nvb-control__add-row-button"
+  (click)="addValidator()"
+  [attr.aria-label]="'validator.add' | uiT: 'Add validator'"
+  data-testid="validator-add"
+>
+  <nvb-icon name="add_circle"></nvb-icon>
+  {{ 'validator.add' | uiT: 'Add validator' }}
+</button>

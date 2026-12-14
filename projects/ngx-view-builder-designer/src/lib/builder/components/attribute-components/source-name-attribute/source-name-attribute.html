@@ -1,0 +1,20 @@
+﻿<nvb-select [testId]="tid('attribute-input')"
+  #sourceSelect
+  class="nvb-control__attribute-input"
+  [value]="property().value || ''"
+  (change)="setValue(sourceSelect.value)"
+>
+  <option value="">{{ 'sourceMapper.select' | uiT: 'Select...' }}</option>
+  @for (name of sourceNames(); track name) {
+    <option [value]="name">{{ name }}</option>
+  }
+</nvb-select>
+
+@if (sourceNames().length === 0) {
+  <small class="nvb-source-empty">
+    {{
+      'eventAction.noDataSources'
+        | uiT: 'No data sources yet. Add one in the bottom DataSources tab.'
+    }}
+  </small>
+}

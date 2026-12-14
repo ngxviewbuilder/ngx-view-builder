@@ -1,0 +1,95 @@
+<element-wrapper [model]="model()">
+  <nav
+    class="nvb-nav-menu"
+    [class.nvb-nav-menu--horizontal]="model().orientation === 'horizontal'"
+    [class.nvb-nav-menu--no-icons]="!model().showIcons"
+    [attr.aria-label]="(model().label | dynamicText: model()) || null"
+    [attr.data-testid]="tid('root')"
+  >
+    <ul class="nvb-nav-menu__list">
+      @for (item of visibleItems(); track $index; let index = $index) {
+        @switch (item.kind) {
+          @case ('heading') {
+            <li class="nvb-nav-menu__heading" [attr.data-testid]="tid('heading', item.id)">
+              {{ item.label | dynamicText: model() }}
+            </li>
+          }
+          @case ('divider') {
+            <li class="nvb-nav-menu__divider" role="separator"></li>
+          }
+          @default {
+            @let children = visibleChildren(item);
+            @if (children.length > 0) {
+              @let open = isOpen(item);
+              <li class="nvb-nav-menu__item nvb-nav-menu__group" [class.nvb-nav-menu__group--open]="open">
+                <button
+                  type="button"
+                  class="nvb-nav-menu__link nvb-nav-menu__toggle"
+                  [class.nvb-nav-menu__link--within]="hasActiveChild(item)"
+                  [attr.aria-expanded]="open"
+                  [attr.aria-controls]="submenuId(item)"
+                  [attr.data-testid]="tid('group', item.id)"
+                  (click)="toggleGroup(item)"
+                >
+                  @if (model().showIcons && item.icon) {
+                    <nvb-icon class="nvb-nav-menu__icon" [name]="item.icon"></nvb-icon>
+                  }
+                  <span class="nvb-nav-menu__label">{{ item.label | dynamicText: model() }}</span>
+                  @let groupBadge = normalizeBadge((item.badge | dynamicText: model()));
+                  @if (groupBadge) {
+                    <span class="nvb-nav-menu__badge">{{ groupBadge }}</span>
+                  }
+                  <nvb-icon class="nvb-nav-menu__chevron" name="expand_more"></nvb-icon>
+                </button>
+                @if (open) {
+                  <ul class="nvb-nav-menu__submenu" [id]="submenuId(item)">
+                    @for (child of children; track $index; let childIndex = $index) {
+                      @if (child.kind === 'divider') {
+                        <li class="nvb-nav-menu__divider" role="separator"></li>
+                      } @else {
+                        <li class="nvb-nav-menu__item">
+                          <ng-container
+                            *ngTemplateOutlet="linkTemplate; context: { $implicit: child, index: childIndex, sub: true }"
+                          ></ng-container>
+                        </li>
+                      }
+                    }
+                  </ul>
+                }
+              </li>
+            } @else {
+              <li class="nvb-nav-menu__item">
+                <ng-container
+                  *ngTemplateOutlet="linkTemplate; context: { $implicit: item, index: index, sub: false }"
+                ></ng-container>
+              </li>
+            }
+          }
+        }
+      }
+    </ul>
+  </nav>
+</element-wrapper>
+
+<!-- One link, top level or inside a group. Sub-links draw no icon. -->
+<ng-template #linkTemplate let-item let-index="index" let-sub="sub">
+  @let active = isActive(item);
+  @let badge = normalizeBadge((item.badge | dynamicText: model()));
+  <a
+    class="nvb-nav-menu__link"
+    [class.nvb-nav-menu__sublink]="sub"
+    [class.nvb-nav-menu__link--active]="active"
+    [attr.href]="resolveHref(item)"
+    [attr.aria-current]="active ? 'page' : null"
+    [attr.data-testid]="tid('link', item.id)"
+    (click)="onItemClick(item, index, $event)"
+  >
+    @if (!sub && model().showIcons && item.icon) {
+      <nvb-icon class="nvb-nav-menu__icon" [name]="item.icon"></nvb-icon>
+    }
+    <span class="nvb-nav-menu__label">{{ item.label | dynamicText: model() }}</span>
+    @if (badge) {
+      <span class="nvb-nav-menu__badge" [attr.data-testid]="tid('badge', item.id)">{{ badge }}</span>
+    }
+  </a>
+</ng-template>

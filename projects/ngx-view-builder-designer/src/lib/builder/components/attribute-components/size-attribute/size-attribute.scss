@@ -1,0 +1,12 @@
+.nvb-size-input {
+  display: grid;
+  grid-template-columns: 1fr 80px;
+  gap: 4px;
+}
+
+.nvb-attribute-select {
+  min-height: var(--nvb-input-height);
+  border-radius: var(--nvb-input-radius);
+  font-size: var(--nvb-input-font-size);
+  padding: 0 8px;
+}

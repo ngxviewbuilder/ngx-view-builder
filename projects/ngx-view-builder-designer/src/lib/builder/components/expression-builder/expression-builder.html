@@ -1,0 +1,400 @@
+<div class="nvb-xb" data-testid="expression-builder">
+  @if (unsupported()) {
+    <div class="nvb-xb__notice" role="status" data-testid="expression-builder-unsupported">
+      <nvb-icon name="info" class="nvb-xb__notice-icon"></nvb-icon>
+      <div class="nvb-xb__notice-body">
+        <strong>{{
+          'expressionBuilder.unsupported.title'
+            | uiT: 'This expression is too advanced for the visual builder.'
+        }}</strong>
+        <p>
+          {{
+            'expressionBuilder.unsupported.text'
+              | uiT
+                : 'It keeps working as it is. Change it on the Code tab, or start over here to replace it with simple conditions.'
+          }}
+        </p>
+        <pre class="nvb-xb__code nvb-xb__code--block">{{ unsupportedExpression() }}</pre>
+        <button
+          type="button"
+          class="nvb-xb__button nvb-button nvb-button--neutral"
+          (click)="startOver()"
+          data-testid="expression-builder-start-over"
+        >
+          <nvb-icon name="restart_alt"></nvb-icon>
+          <span>{{ 'expressionBuilder.unsupported.startOver' | uiT: 'Start over in the builder' }}</span>
+        </button>
+      </div>
+    </div>
+  } @else {
+    <section class="nvb-xb__summary" aria-live="polite" data-testid="expression-builder-summary">
+      @if (contextLabel()) {
+        <span class="nvb-xb__summary-label">{{ contextLabel() }}</span>
+      }
+      @if (summary().length) {
+        <p class="nvb-xb__sentence">
+          @for (part of summary(); track $index) {
+            <span class="nvb-xb__part" [attr.data-kind]="part.kind">{{ part.text }}</span>
+            {{ ' ' }}
+          }
+        </p>
+      } @else {
+        <p class="nvb-xb__sentence nvb-xb__sentence--empty">
+          {{
+            'expressionBuilder.summary.empty'
+              | uiT: 'Choose a field below to start. This line then explains the rule in plain words.'
+          }}
+        </p>
+      }
+    </section>
+
+    @if (state().conditions.length > 1) {
+      <div
+        class="nvb-xb__join"
+        role="radiogroup"
+        [attr.aria-label]="'expressionBuilder.join.label' | uiT: 'How the conditions combine'"
+      >
+        <span class="nvb-xb__join-label">{{ 'expressionBuilder.join.match' | uiT: 'Match' }}</span>
+        <button
+          type="button"
+          role="radio"
+          class="nvb-xb__segment"
+          [class.nvb-xb__segment--active]="state().join === '&&'"
+          [attr.aria-checked]="state().join === '&&'"
+          (click)="setJoin('&&')"
+          data-testid="expression-builder-join-all"
+        >
+          {{ 'expressionBuilder.join.all' | uiT: 'all conditions' }}
+        </button>
+        <button
+          type="button"
+          role="radio"
+          class="nvb-xb__segment"
+          [class.nvb-xb__segment--active]="state().join === '||'"
+          [attr.aria-checked]="state().join === '||'"
+          (click)="setJoin('||')"
+          data-testid="expression-builder-join-any"
+        >
+          {{ 'expressionBuilder.join.any' | uiT: 'any condition' }}
+        </button>
+      </div>
+    }
+
+    <ol class="nvb-xb__rows">
+      @for (condition of state().conditions; track condition.id; let i = $index) {
+        @let issue = getIssue(condition);
+        <li
+          class="nvb-xb__row"
+          [class.nvb-xb__row--incomplete]="issue"
+          [attr.data-testid]="'expression-builder-row-' + i"
+        >
+          <span class="nvb-xb__lead">
+            {{
+              i === 0
+                ? ('expressionBuilder.row.if' | uiT: 'If')
+                : state().join === '&&'
+                  ? ('expressionBuilder.summary.and' | uiT: 'and')
+                  : ('expressionBuilder.summary.or' | uiT: 'or')
+            }}
+          </span>
+
+          <div class="nvb-xb__cell nvb-xb__cell--field">
+            <nvb-select
+              class="nvb-xb__control"
+              [allowCustomValue]="true"
+              filterable="auto"
+              [placeholder]="'expressionBuilder.row.fieldPlaceholder' | uiT: 'Choose a field'"
+              [ngModel]="condition.field"
+              (ngModelChange)="onFieldChange(condition, $event)"
+              [attr.aria-label]="'expressionBuilder.row.field' | uiT: 'Field'"
+              [attr.data-testid]="'expression-builder-field-' + i"
+            >
+              @for (field of fields(); track field.path) {
+                <option [value]="field.path">{{ field.label }}</option>
+              }
+            </nvb-select>
+            @if (condition.field) {
+              <small class="nvb-xb__type">
+                <nvb-icon [name]="getFieldIcon(condition.field)"></nvb-icon>
+                <span>{{ getFieldTypeLabel(condition.field) }}</span>
+              </small>
+            }
+          </div>
+
+          <div class="nvb-xb__cell nvb-xb__cell--operator">
+            <nvb-select
+              class="nvb-xb__control"
+              [ngModel]="condition.operator"
+              (ngModelChange)="onOperatorChange(condition, $event)"
+              [attr.aria-label]="'expressionBuilder.row.operator' | uiT: 'Rule'"
+              [attr.data-testid]="'expression-builder-operator-' + i"
+            >
+              @for (operator of getOperators(condition); track operator) {
+                <option [value]="operator">{{ getOperatorLabel(operator, condition.field) }}</option>
+              }
+            </nvb-select>
+          </div>
+
+          <div class="nvb-xb__cell nvb-xb__cell--value">
+            @if (needsValue(condition)) {
+              @switch (getValueControl(condition)) {
+                @case ('field') {
+                  <nvb-select
+                    class="nvb-xb__control"
+                    [allowCustomValue]="true"
+                    filterable="auto"
+                    [placeholder]="'expressionBuilder.row.valueFieldPlaceholder' | uiT: 'Choose a field'"
+                    [ngModel]="condition.valueField"
+                    (ngModelChange)="onValueFieldChange(condition, $event)"
+                    [attr.data-testid]="'expression-builder-value-field-' + i"
+                  >
+                    @for (field of fields(); track field.path) {
+                      <option [value]="field.path">{{ field.label }}</option>
+                    }
+                  </nvb-select>
+                }
+                @case ('options') {
+                  <nvb-select
+                    class="nvb-xb__control"
+                    [allowCustomValue]="true"
+                    filterable="auto"
+                    [placeholder]="'expressionBuilder.row.optionPlaceholder' | uiT: 'Choose an option'"
+                    [ngModel]="condition.value"
+                    (ngModelChange)="onValueChange(condition, $event)"
+                    [attr.data-testid]="'expression-builder-value-' + i"
+                  >
+                    @for (option of getFieldOptions(condition); track option.value) {
+                      <option [value]="option.value">{{ option.label }}</option>
+                    }
+                  </nvb-select>
+                }
+                @case ('boolean') {
+                  <nvb-select
+                    class="nvb-xb__control"
+                    [ngModel]="condition.value || 'true'"
+                    (ngModelChange)="onValueChange(condition, $event)"
+                    [attr.data-testid]="'expression-builder-value-' + i"
+                  >
+                    <option value="true">{{ 'expressionBuilder.value.yes' | uiT: 'Yes' }}</option>
+                    <option value="false">{{ 'expressionBuilder.value.no' | uiT: 'No' }}</option>
+                  </nvb-select>
+                }
+                @case ('date') {
+                  <input
+                    type="date"
+                    class="nvb-xb__control nvb-control__text-input"
+                    [ngModel]="condition.value"
+                    (ngModelChange)="onValueChange(condition, $event)"
+                    [attr.data-testid]="'expression-builder-value-' + i"
+                  />
+                }
+                @case ('number') {
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    class="nvb-xb__control nvb-control__text-input"
+                    [class.nvb-xb__control--invalid]="issue === 'number'"
+                    [placeholder]="'expressionBuilder.row.numberPlaceholder' | uiT: 'e.g. 18'"
+                    [ngModel]="condition.value"
+                    (ngModelChange)="onValueChange(condition, $event)"
+                    [attr.aria-invalid]="issue === 'number' ? 'true' : null"
+                    [attr.data-testid]="'expression-builder-value-' + i"
+                  />
+                }
+                @default {
+                  <input
+                    type="text"
+                    class="nvb-xb__control nvb-control__text-input"
+                    [placeholder]="'expressionBuilder.row.valuePlaceholder' | uiT: 'Type a value'"
+                    [ngModel]="condition.value"
+                    (ngModelChange)="onValueChange(condition, $event)"
+                    [attr.data-testid]="'expression-builder-value-' + i"
+                  />
+                }
+              }
+              <button
+                type="button"
+                class="nvb-xb__link"
+                (click)="toggleValueSource(condition)"
+                [attr.data-testid]="'expression-builder-value-source-' + i"
+              >
+                {{
+                  condition.valueSource === 'field'
+                    ? ('expressionBuilder.row.useValue' | uiT: 'Type a value instead')
+                    : ('expressionBuilder.row.useField' | uiT: 'Compare with another field')
+                }}
+              </button>
+            } @else {
+              <span class="nvb-xb__no-value">{{
+                'expressionBuilder.row.noValue' | uiT: 'No value needed'
+              }}</span>
+            }
+          </div>
+
+          <div class="nvb-xb__row-actions">
+            <button
+              type="button"
+              class="nvb-icon-button"
+              (click)="duplicateCondition(condition.id)"
+              [attr.aria-label]="'expressionBuilder.row.duplicate' | uiT: 'Duplicate condition'"
+              [attr.title]="'expressionBuilder.row.duplicate' | uiT: 'Duplicate condition'"
+              [attr.data-testid]="'expression-builder-duplicate-' + i"
+            >
+              <nvb-icon name="content_copy"></nvb-icon>
+            </button>
+            <button
+              type="button"
+              class="nvb-icon-button nvb-icon-button--danger"
+              (click)="removeCondition(condition.id)"
+              [attr.aria-label]="'expressionBuilder.row.remove' | uiT: 'Remove condition'"
+              [attr.title]="'expressionBuilder.row.remove' | uiT: 'Remove condition'"
+              [attr.data-testid]="'expression-builder-remove-' + i"
+            >
+              <nvb-icon name="delete"></nvb-icon>
+            </button>
+          </div>
+
+          @if (issue) {
+            <small class="nvb-xb__issue" [attr.data-testid]="'expression-builder-issue-' + i">
+              <nvb-icon name="info"></nvb-icon>
+              <span>{{ getIssueMessage(condition) }}</span>
+            </small>
+          }
+        </li>
+      }
+    </ol>
+
+    <button
+      type="button"
+      class="nvb-xb__add"
+      (click)="addCondition()"
+      data-testid="expression-builder-add"
+    >
+      <nvb-icon name="add"></nvb-icon>
+      <span>{{ 'expressionBuilder.add' | uiT: 'Add condition' }}</span>
+    </button>
+
+    @if (state().usesResult) {
+      <section class="nvb-xb__result" data-testid="expression-builder-result">
+        <header class="nvb-xb__result-header">
+          <h5 class="nvb-xb__section-title">{{ 'expressionBuilder.result.title' | uiT: 'Result' }}</h5>
+          @if (resultKind() === 'condition') {
+            <button [attr.data-testid]="tid('link')" type="button" class="nvb-xb__link" (click)="setUsesResult(false)">
+              {{ 'expressionBuilder.result.remove' | uiT: 'Return yes or no instead' }}
+            </button>
+          }
+        </header>
+        @for (which of ['whenTrue', 'whenFalse']; track which; let tidIndex1 = $index) {
+          @let result = which === 'whenTrue' ? state().whenTrue : state().whenFalse;
+          <div class="nvb-xb__result-row">
+            <span class="nvb-xb__result-label">
+              {{
+                which === 'whenTrue'
+                  ? ('expressionBuilder.result.whenTrue' | uiT: 'If the conditions match, return')
+                  : ('expressionBuilder.result.whenFalse' | uiT: 'Otherwise return')
+              }}
+            </span>
+            <nvb-select
+              class="nvb-xb__control nvb-xb__control--mode"
+              [ngModel]="result.mode"
+              (ngModelChange)="onResultModeChange($any(which), $event)"
+              [attr.data-testid]="'expression-builder-result-mode-' + which"
+            >
+              @for (mode of resultModes; track mode.value) {
+                <option [value]="mode.value">{{ mode.key | uiT: mode.fallback }}</option>
+              }
+            </nvb-select>
+            <div class="nvb-xb__result-value">
+              @switch (result.mode) {
+                @case ('boolean') {
+                  <nvb-select [testId]="tid('control', tidIndex1)"
+                    class="nvb-xb__control"
+                    [ngModel]="result.value || 'true'"
+                    (ngModelChange)="onResultValueChange($any(which), $event)"
+                  >
+                    <option value="true">{{ 'expressionBuilder.value.yes' | uiT: 'Yes' }}</option>
+                    <option value="false">{{ 'expressionBuilder.value.no' | uiT: 'No' }}</option>
+                  </nvb-select>
+                }
+                @case ('field') {
+                  <nvb-select [testId]="tid('value', tidIndex1)"
+                    class="nvb-xb__control"
+                    [allowCustomValue]="true"
+                    filterable="auto"
+                    [placeholder]="'expressionBuilder.row.fieldPlaceholder' | uiT: 'Choose a field'"
+                    [ngModel]="result.value"
+                    (ngModelChange)="onResultValueChange($any(which), $event)"
+                  >
+                    @for (field of fields(); track field.path) {
+                      <option [value]="field.path">{{ field.label }}</option>
+                    }
+                  </nvb-select>
+                }
+                @case ('null') {
+                  <span class="nvb-xb__no-value">{{
+                    'expressionBuilder.result.nullHint' | uiT: 'The value is left empty.'
+                  }}</span>
+                }
+                @default {
+                  <input
+                    type="text"
+                    class="nvb-xb__control nvb-control__text-input"
+                    [class.nvb-xb__control--code]="result.mode === 'expression'"
+                    [class.nvb-xb__control--invalid]="isResultIncomplete(result)"
+                    [attr.inputmode]="result.mode === 'number' ? 'decimal' : null"
+                    [placeholder]="
+                      result.mode === 'expression'
+                        ? '{price} * 1.21'
+                        : result.mode === 'number'
+                          ? ('expressionBuilder.row.numberPlaceholder' | uiT: 'e.g. 18')
+                          : ('expressionBuilder.row.valuePlaceholder' | uiT: 'Type a value')
+                    "
+                    [ngModel]="result.value"
+                    (ngModelChange)="onResultValueChange($any(which), $event)"
+                    [attr.data-testid]="'expression-builder-result-value-' + which"
+                  />
+                }
+              }
+            </div>
+          </div>
+        }
+      </section>
+    } @else if (resultKind() === 'condition') {
+      <button [attr.data-testid]="tid('link-2')" type="button" class="nvb-xb__link nvb-xb__link--muted" (click)="setUsesResult(true)">
+        {{ 'expressionBuilder.result.add' | uiT: 'Return a different value instead of yes or no' }}
+      </button>
+    }
+
+    <section class="nvb-xb__output" data-testid="expression-builder-output">
+      <header class="nvb-xb__output-header">
+        <h5 class="nvb-xb__section-title">
+          {{ 'expressionBuilder.output.title' | uiT: 'Expression that will be saved' }}
+        </h5>
+        <button
+          type="button"
+          class="nvb-icon-button"
+          (click)="copyExpression()"
+          [disabled]="!generatedExpression()"
+          [attr.aria-label]="'common.copy' | uiT: 'Copy'"
+          [attr.title]="
+            copyState() === 'copied' ? ('common.copied' | uiT: 'Copied') : ('common.copy' | uiT: 'Copy')
+          "
+          data-testid="expression-builder-copy"
+        >
+          <nvb-icon [name]="copyState() === 'copied' ? 'check' : 'content_copy'"></nvb-icon>
+        </button>
+      </header>
+      <code class="nvb-xb__code" data-testid="expression-builder-generated">{{
+        generatedExpression() || ('expressionBuilder.output.empty' | uiT: 'Nothing yet')
+      }}</code>
+      @if (incompleteCount() > 0) {
+        <small class="nvb-xb__output-note">
+          {{
+            'expressionBuilder.output.incomplete'
+              | uiT: 'Conditions that are not filled in yet are left out until they are complete.'
+          }}
+        </small>
+      }
+    </section>
+  }
+</div>

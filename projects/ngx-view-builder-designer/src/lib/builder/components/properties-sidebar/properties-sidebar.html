@@ -1,0 +1,1300 @@
+<div class="nvb-properties-sidebar" data-testid="properties-sidebar-root">
+  <div class="nvb-properties-sidebar__context">
+    <div class="nvb-properties-sidebar__context-title">
+      {{ getFocusedElementDisplayLabel() }}
+    </div>
+    @if (getFocusedElementMetaLabel(); as focusedElementMeta) {
+      <div class="nvb-properties-sidebar__context-meta">
+        {{ focusedElementMeta }}
+      </div>
+    }
+  </div>
+
+  @if (!element()) {
+    <div class="nvb-properties-sidebar__empty" data-testid="properties-empty">
+      <p class="nvb-properties-sidebar__empty-lead">
+        {{
+          'properties.emptyLead'
+            | uiT: 'Select an element on the canvas to edit its text, data, rules and look.'
+        }}
+      </p>
+      <dl class="nvb-properties-sidebar__empty-tips">
+        <div>
+          <dt>{{ 'properties.tip.addTitle' | uiT: 'Add' }}</dt>
+          @if (viewport.compact()) {
+            <dd>{{ 'properties.tip.addTouch' | uiT: 'Tap a tile under Add, or drag it onto the canvas.' }}</dd>
+          } @else {
+            <dd>{{ 'properties.tip.add' | uiT: 'Double-click a tile in the library, or drag it onto the canvas.' }}</dd>
+          }
+        </div>
+        <div>
+          <dt>{{ 'properties.tip.findTitle' | uiT: 'Find' }}</dt>
+          <dd>{{ 'properties.tip.find' | uiT: 'The Layers tab lists every element, also the ones inside panels.' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'properties.tip.editTitle' | uiT: 'Edit' }}</dt>
+          @if (viewport.compact()) {
+            <dd>
+              {{
+                'properties.tip.editTouch'
+                  | uiT: 'Tap an element on the canvas: its bar moves it up or down and opens these properties.'
+              }}
+            </dd>
+          } @else {
+            <dd>
+              <kbd>Ctrl</kbd>+<kbd>D</kbd> {{ 'properties.tip.duplicate' | uiT: 'duplicates' }},
+              <kbd>Del</kbd> {{ 'properties.tip.delete' | uiT: 'removes' }},
+              {{ 'properties.tip.rightClick' | uiT: 'right-click shows the rest.' }}
+            </dd>
+          }
+        </div>
+      </dl>
+    </div>
+  } @else {
+  <div class="nvb-properties-sidebar__search">
+    <builder-search-input
+      class="nvb-properties-sidebar__search-input-wrap"
+      [value]="propertySearchTerm()"
+      [placeholder]="'properties.search' | uiT: 'Search properties'"
+      [ariaLabel]="'properties.search' | uiT: 'Search properties'"
+      [clearAriaLabel]="'common.clear' | uiT: 'Clear search'"
+      testId="property-search-input"
+      (valueChanged)="propertySearchTerm.set($event); syncSelectedCategoryWithVisibleProperties()"
+      (cleared)="clearPropertySearch()"
+    />
+
+    @let propertyMatches = getPropertySearchMatches();
+    @if (propertySearchTerm().trim()) {
+      <div class="nvb-properties-sidebar__search-results" data-testid="property-search-results">
+        @if (!propertyMatches.length) {
+          <div class="nvb-properties-sidebar__search-empty">
+            {{ 'properties.searchEmpty' | uiT: 'No matches found.' }}
+          </div>
+        } @else {
+          @for (match of propertyMatches; track match.key) {
+            <button
+              type="button"
+              class="nvb-properties-sidebar__search-result"
+              (click)="navigateToProperty(match)"
+              [attr.data-testid]="'property-search-result-' + match.key"
+            >
+              <span class="nvb-properties-sidebar__search-result-label">{{ match.label }}</span>
+              <span class="nvb-properties-sidebar__search-result-meta">
+                {{ 'propertyCategory.' + match.categoryName | uiT: match.categoryLabel }}
+              </span>
+            </button>
+          }
+        }
+      </div>
+    }
+  </div>
+  <ul class="nvb-properties-sidebar__groups">
+    @for (propertyCategory of propertyCategories(); track propertyCategory.name) {
+      @if (categoryHasVisibleProperties(propertyCategory.name)) {
+        <li class="nvb-properties-sidebar__group">
+          @let isActive = propertyCategory.name === selectedCategory();
+          <button
+            type="button"
+            class="nvb-properties-sidebar__group-button nvb-button nvb-button--subtle nvb-button--full nvb-button--left nvb-button--ms"
+            [ngClass]="{ 'nvb-properties-sidebar__group-button--active': isActive }"
+            (click)="selectCategory(propertyCategory.name)"
+            [attr.data-testid]="'property-category-' + propertyCategory.name"
+          >
+            <span
+              aria-hidden="true"
+              class="material-symbols-outlined nvb-properties-sidebar__group-arrow"
+              [ngClass]="{ 'nvb-properties-sidebar__group-arrow--active': isActive }"
+              >chevron_right</span
+            >
+            <span>
+              {{ 'propertyCategory.' + propertyCategory.name | uiT: propertyCategory.label }}
+            </span>
+          </button>
+          @if (propertyCategory.name === selectedCategory()) {
+            @let sections = getSectionsForCategory(propertyCategory.name);
+            @let renderVersion = propertyRenderVersion();
+            <div class="nvb-properties-sidebar__table" [attr.data-render-version]="renderVersion">
+              @for (section of sections; track section.name) {
+                @if (hasVisibleProperties(section.propertyKeys)) {
+                  <section class="nvb-properties-sidebar__section">
+                    <div class="nvb-properties-sidebar__section-body">
+                      @for (key of section.propertyKeys; track key) {
+                        @let property = properties()[key];
+                        @if (!property.hidden && selectedCategory() === property.category) {
+                          <div
+                            class="nvb-properties-sidebar__property"
+                            [attr.data-testid]="'property-row-' + key"
+                            [attr.data-nvb-label]="'property.' + key | uiT: property.label"
+                            [attr.data-property-type]="property.type"
+                            [attr.data-property-category]="property.category"
+                            [class.nvb-properties-sidebar__property--highlighted]="
+                              highlightedPropertyKey() === key
+                            "
+                            [attr.tabindex]="highlightedPropertyKey() === key ? 0 : -1"
+                          >
+                            @switch (property.type) {
+                              @case ('logicExpressions') {
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <logic-attribute
+                                    [properties]="properties()"
+                                    [logicKeys]="logicExpressionKeys()"
+                                    (onValueChange)="setLogicPropertyValue($event)"
+                                  />
+                                </div>
+                              }
+                              @case ('text') {
+                                <div class="nvb-properties-sidebar__label">
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--value"
+                                >
+                                  <text-attribute
+                                    [property]="property"
+                                    [propertyKey]="key"
+                                    [ownerElement]="element()"
+                                    [ownerFocusKey]="resolveFocusedElementOwnerFocusKey()"
+                                    (onValueChange)="setTextPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('number') {
+                                <div class="nvb-properties-sidebar__label">
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--value"
+                                >
+                                  <number-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('size') {
+                                <div class="nvb-properties-sidebar__label">
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--value"
+                                >
+                                  <size-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('padding') {
+                                <div class="nvb-properties-sidebar__label">
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--value"
+                                >
+                                  <padding-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('color') {
+                                <div class="nvb-properties-sidebar__label">
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--value"
+                                >
+                                  <color-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('icon') {
+                                <div class="nvb-properties-sidebar__label">
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--value"
+                                >
+                                  <icon-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('checkbox') {
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--checkbox"
+                                >
+                                  <div class="nvb-properties-sidebar__checkbox-row">
+                                    <label
+                                      class="nvb-properties-sidebar__checkbox-option"
+                                      [attr.for]="'nvb-prop-' + key"
+                                    >
+                                      <span>{{ 'property.' + key | uiT: property.label }}</span>
+                                    </label>
+                                    @if (getPropertyHint(key, property.type); as hint) {
+                                      <button
+                                        type="button"
+                                        class="nvb-properties-sidebar__hint"
+                                        [attr.data-testid]="'property-hint-' + key"
+                                        [attr.aria-label]="'Hint: ' + property.label"
+                                        [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                        (mouseenter)="
+                                          setPropertyHintVisible(true, hint, $event, key)
+                                        "
+                                        (mouseleave)="setPropertyHintVisible(false)"
+                                        (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                        (blur)="setPropertyHintVisible(false)"
+                                      >
+                                        <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                        @if (propertyHintVisible() && propertyHintText() === hint) {
+                                          <app-tooltip
+                                            [text]="propertyHintText()"
+                                            [metaText]="propertyHintMetaText()"
+                                            [top]="propertyHintTop()"
+                                            [left]="propertyHintLeft()"
+                                            [interactive]="true"
+                                            (mouseEntered)="keepPropertyHintVisible()"
+                                            (mouseLeft)="hidePropertyHint()"
+                                          />
+                                        }
+                                      </button>
+                                    }
+                                    <checkbox-attribute
+                                      class="nvb-properties-sidebar__switch"
+                                      [inputId]="'nvb-prop-' + key"
+                                      [property]="property"
+                                      (onValueChange)="setPropertyValue($event, key)"
+                                    />
+                                  </div>
+                                </div>
+                              }
+                              @case ('checklist') {
+                                <div
+                                  class="nvb-properties-sidebar__label nvb-properties-sidebar__label--full"
+                                >
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <checklist-attribute
+                                    [property]="property"
+                                    [propertyKey]="key"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('textarea') {
+                                <div class="nvb-properties-sidebar__label">
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--value"
+                                >
+                                  <text-area-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('htmlCode') {
+                                <div
+                                  class="nvb-properties-sidebar__label nvb-properties-sidebar__label--full"
+                                >
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <html-code-attribute
+                                    [property]="property"
+                                    [propertyKey]="key"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('file') {
+                                <div
+                                  class="nvb-properties-sidebar__label nvb-properties-sidebar__label--full"
+                                >
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <file-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('select') {
+                                <div class="nvb-properties-sidebar__label">
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--value"
+                                >
+                                  <select-attribute
+                                    [property]="property"
+                                    [propertyKey]="key"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('sourceName') {
+                                <div class="nvb-properties-sidebar__label">
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--value"
+                                >
+                                  <source-name-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('templateName') {
+                                <div class="nvb-properties-sidebar__label">
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--value"
+                                >
+                                  <template-name-attribute
+                                    [property]="property"
+                                    [propertyKey]="key"
+                                    [fieldMap]="getTemplateFieldMap(key)"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                    (fieldMapChange)="setTemplateFieldMapValue($event)"
+                                  />
+                                </div>
+                              }
+                              @case ('columnList') {
+                                <div
+                                  class="nvb-properties-sidebar__label nvb-properties-sidebar__label--full"
+                                >
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <columns-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('options') {
+                                <div
+                                  class="nvb-properties-sidebar__label nvb-properties-sidebar__label--full"
+                                >
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <option-attribute
+                                    [property]="property"
+                                    [ownerFocusKey]="resolveFocusedElementOwnerFocusKey()"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('progressFlowItems') {
+                                <div
+                                  class="nvb-properties-sidebar__label nvb-properties-sidebar__label--full"
+                                >
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <progress-flow-items-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('navMenuItems') {
+                                <div
+                                  class="nvb-properties-sidebar__label nvb-properties-sidebar__label--full"
+                                >
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <nav-menu-items-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('selectButtonOptions') {
+                                <div
+                                  class="nvb-properties-sidebar__label nvb-properties-sidebar__label--full"
+                                >
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <select-button-options-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('tableRequestParams') {
+                                <div
+                                  class="nvb-properties-sidebar__label nvb-properties-sidebar__label--full"
+                                >
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <table-request-params-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('sourceMapper') {
+                                <div
+                                  class="nvb-properties-sidebar__label nvb-properties-sidebar__label--full"
+                                >
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <source-mapper-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('eventActions') {
+                                <div
+                                  class="nvb-properties-sidebar__label nvb-properties-sidebar__label--full"
+                                >
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <event-actions-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('variantRules') {
+                                <div
+                                  class="nvb-properties-sidebar__label nvb-properties-sidebar__label--full"
+                                >
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <variant-rules-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('validators') {
+                                <div
+                                  class="nvb-properties-sidebar__label nvb-properties-sidebar__label--full"
+                                >
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <validators-attribute
+                                    [property]="property"
+                                    [elementType]="element()?.type ?? ''"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('tableColumns') {
+                                <div
+                                  class="nvb-properties-sidebar__label nvb-properties-sidebar__label--full"
+                                >
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <table-columns-attribute
+                                    [property]="property"
+                                    [propertyKey]="key"
+                                    [ownerElement]="element()"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('tableStatusRules') {
+                                <div
+                                  class="nvb-properties-sidebar__label nvb-properties-sidebar__label--full"
+                                >
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+
+                                  @if (getPropertyHint(key, property.type); as hint) {
+                                    <button
+                                      type="button"
+                                      class="nvb-properties-sidebar__hint"
+                                      [attr.data-testid]="'property-hint-' + key"
+                                      [attr.aria-label]="'Hint: ' + property.label"
+                                      [attr.aria-expanded]="propertyHintVisible() && propertyHintText() === hint"
+                                      (mouseenter)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (mouseleave)="setPropertyHintVisible(false)"
+                                      (focus)="setPropertyHintVisible(true, hint, $event, key)"
+                                      (blur)="setPropertyHintVisible(false)"
+                                    >
+                                      <nvb-icon name="help" ariaLabel="Hint"></nvb-icon>
+                                      @if (propertyHintVisible() && propertyHintText() === hint) {
+                                        <app-tooltip
+                                          [text]="propertyHintText()"
+                                          [metaText]="propertyHintMetaText()"
+                                          [top]="propertyHintTop()"
+                                          [left]="propertyHintLeft()"
+                                          [interactive]="true"
+                                          (mouseEntered)="keepPropertyHintVisible()"
+                                          (mouseLeft)="hidePropertyHint()"
+                                        />
+                                      }
+                                    </button>
+                                  }
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--full"
+                                >
+                                  <table-status-rules-attribute
+                                    [property]="property"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                              @case ('custom') {
+                                <div class="nvb-properties-sidebar__label">
+                                  <span>{{ 'property.' + key | uiT: property.label }}</span>
+                                </div>
+                                <div
+                                  class="nvb-properties-sidebar__attribute nvb-properties-sidebar__field--value"
+                                >
+                                  <custom-property-attribute
+                                    [property]="property"
+                                    [propertyKey]="key"
+                                    (onValueChange)="setPropertyValue($event, key)"
+                                  />
+                                </div>
+                              }
+                            }
+                          </div>
+                        }
+                      }
+                    </div>
+                  </section>
+                }
+              }
+            </div>
+          }
+        </li>
+      }
+    }
+    @if (!propertySearchTerm().trim()) {
+      @for (panel of pluginPanels(); track panel.id) {
+        @let panelCategory = 'plugin:' + panel.id;
+        @let isPanelActive = panelCategory === selectedCategory();
+        <li class="nvb-properties-sidebar__group">
+          <button
+            type="button"
+            class="nvb-properties-sidebar__group-button nvb-button nvb-button--subtle nvb-button--full nvb-button--left nvb-button--ms"
+            [ngClass]="{ 'nvb-properties-sidebar__group-button--active': isPanelActive }"
+            [attr.aria-expanded]="isPanelActive"
+            (click)="selectCategory(panelCategory)"
+            [attr.data-testid]="'property-category-plugin-' + panel.id"
+          >
+            <span
+              aria-hidden="true"
+              class="material-symbols-outlined nvb-properties-sidebar__group-arrow"
+              [ngClass]="{ 'nvb-properties-sidebar__group-arrow--active': isPanelActive }"
+              >chevron_right</span
+            >
+            <span>{{ panel.label | uiT: panel.label }}</span>
+          </button>
+          @if (isPanelActive) {
+            <div class="nvb-properties-sidebar__plugin-panel" [attr.data-testid]="'property-plugin-panel-' + panel.id">
+              <ng-container
+                *ngComponentOutlet="
+                  panel.component;
+                  inputs: { element: element(), elementName: resolvePluginPanelElementName() }
+                "
+              />
+            </div>
+          }
+        </li>
+      }
+    }
+  </ul>
+  }
+</div>

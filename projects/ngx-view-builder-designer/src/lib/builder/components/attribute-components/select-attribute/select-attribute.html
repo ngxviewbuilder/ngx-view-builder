@@ -1,0 +1,12 @@
+<nvb-select [testId]="tid('attribute-input')"
+  class="nvb-control__attribute-input"
+  [spellcheck]="false"
+  [value]="property().value"
+  (change)="setValue($event)"
+>
+  @for (choice of property().choices; track $index) {
+    <option [value]="choice.value">
+      {{ 'propertyChoice.' + propertyKey() + '.' + (choice.value || 'none') | uiT: choice.label }}
+    </option>
+  }
+</nvb-select>

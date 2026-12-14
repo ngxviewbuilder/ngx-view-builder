@@ -1,0 +1,93 @@
+<element-wrapper [model]="model()">
+  @if (model().dataSource && !dataSourceLoaded() && !model().lazyLoad && isEditorView()) {
+    <div class="nvb-empty-element-wrapper">
+      <div class="nvb-control__text-input nvb-empty-select-placeholder"></div>
+      <small class="nvb-element-title">
+        <span class="material-symbols-outlined">database</span>
+        {{ model()?.dataSource?.source?.title || model()?.dataSource?.name }}
+      </small>
+    </div>
+  } @else {
+    <div
+      class="nvb-autocomplete"
+      [class.nvb-autocomplete--open]="isOpen()"
+      [class.nvb-autocomplete--loading]="dataSourceLoading()"
+      #container
+      [attr.data-testid]="tid('root')"
+      [attr.aria-busy]="dataSourceLoading() ? 'true' : null"
+    >
+      <div class="nvb-autocomplete__control">
+        <span class="material-symbols-outlined nvb-autocomplete__icon">search</span>
+        <input [attr.data-testid]="tid('input')"
+          [id]="model().name"
+          [ngClass]="useCompactStyle() ? 'nvb-control__column-input' : 'nvb-control__text-input'"
+          class="nvb-autocomplete__input"
+          type="text"
+          [placeholder]="
+            dataSourceLoading()
+              ? ('autocomplete.loading' | uiT: 'Loading...')
+              : model().placeholder
+              ? (model().placeholder | dynamicText: model())
+              : ('autocomplete.placeholder' | uiT: 'Search...')
+          "
+          [disabled]="model().disabled || dataSourceLoading()"
+          [readOnly]="model().readOnly"
+          [value]="inputValue()"
+          autocomplete="off"
+          (input)="onInput($event)"
+          (focus)="onFocus()"
+          (blur)="onBlur()"
+          (keydown)="onKeyDown($event)"
+        />
+
+        @if (dataSourceLoading()) {
+          <span class="nvb-autocomplete__spinner" aria-hidden="true"></span>
+        } @else if (inputValue()) {
+          <button [attr.data-testid]="tid('clear')"
+            type="button"
+            class="nvb-autocomplete__clear"
+            [attr.title]="'autocomplete.clear' | uiT: 'Clear'"
+            [attr.aria-label]="'autocomplete.clear' | uiT: 'Clear'"
+            (mousedown)="clear($event)"
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        }
+      </div>
+
+      @if (isOpen() && !dataSourceLoading() && dropdownHasContent()) {
+        <div class="nvb-autocomplete__dropdown" [attr.data-testid]="tid('options')">
+          @if (isLoading()) {
+            <div class="nvb-autocomplete__status">
+              {{ 'autocomplete.loading' | uiT: 'Loading...' }}
+            </div>
+          }
+
+          @for (
+            option of suggestionOptions();
+            track trackSuggestion(option, $index);
+            let i = $index
+          ) {
+            <button [attr.data-testid]="tid('option', i)"
+              type="button"
+              class="nvb-autocomplete__option"
+              [ngClass]="{
+                'nvb-autocomplete__option--highlighted': isHighlighted(i),
+                'nvb-autocomplete__option--selected': isSelected(option),
+              }"
+              (mousedown)="onOptionMouseDown(option, $event)"
+            >
+              {{ option.label }}
+            </button>
+          }
+
+          @if (!isLoading() && suggestionOptions().length === 0 && canShowEmptyState()) {
+            <div class="nvb-autocomplete__status">
+              {{ 'autocomplete.empty' | uiT: 'No results found' }}
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</element-wrapper>

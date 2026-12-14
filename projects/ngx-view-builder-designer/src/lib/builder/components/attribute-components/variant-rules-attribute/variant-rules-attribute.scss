@@ -1,0 +1,11 @@
+.nvb-variant-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nvb-variant-rules__hint {
+  color: var(--nvb-color-neutral-600);
+  font-size: 12px;
+  line-height: 1.4;
+}

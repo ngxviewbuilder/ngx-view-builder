@@ -1,0 +1,37 @@
+{
+  "name": "@ngxviewbuilder/plugin-templates",
+  "version": "1.2.0",
+  "description": "Templates plugin for the NGX View Builder designer: save a view section as a reusable template and drop it into other views.",
+  "license": "MIT",
+  "homepage": "https://ngxviewbuilder.io",
+  "author": "NGX View Builder (https://ngxviewbuilder.io)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ngxviewbuilder/ngx-view-builder.git",
+    "directory": "projects/ngx-view-builder-plugin-templates"
+  },
+  "bugs": {
+    "url": "https://github.com/ngxviewbuilder/ngx-view-builder/issues"
+  },
+  "keywords": [
+    "angular",
+    "view-builder",
+    "form-builder",
+    "templates",
+    "plugin",
+    "low-code"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@angular/cdk": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@ngxviewbuilder/designer": "^1.2.0"
+  },
+  "dependencies": {
+    "tslib": "^2.6.0",
+    "prettier": "^3.6.2"
+  }
+}

@@ -1,0 +1,48 @@
+/* Routed components size themselves against this slot, so it always fills the space it is
+   given  both the host section and the element rendered into the outlet. */
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.nvb-router-outlet {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* `<router-outlet>` itself renders nothing; the routed component becomes its next sibling. */
+.nvb-router-outlet > *:not(router-outlet) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.nvb-router-outlet__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 120px;
+  height: 100%;
+  padding: 16px;
+  text-align: center;
+  border: 1px dashed var(--nvb-color-neutral-300);
+  border-radius: var(--nvb-radius-md);
+  background: color-mix(in oklab, var(--nvb-color-neutral-100) 60%, var(--nvb-color-neutral-000));
+}
+
+.nvb-router-outlet__placeholder-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nvb-color-neutral-900);
+}
+
+.nvb-router-outlet__placeholder-hint {
+  font-size: 12px;
+  color: var(--nvb-color-neutral-700);
+}

@@ -1,0 +1,552 @@
+<section
+  class="nvb-preview-root"
+  [ngClass]="{
+    'nvb-preview-root--runtime': isRuntimeMode(),
+    'nvb-preview-root--export-all-pages': renderAllVisiblePages(),
+    'nvb-preview-root--no-padding': removeContentPadding(),
+    'nvb-preview-root--canvas': isCanvasMode(),
+  }"
+  [style.--nvb-preview-shell-inset]="resolveContentPadding()"
+  data-testid="preview-root"
+>
+  @if (!isRuntimeMode()) {
+    <header class="nvb-preview-header" data-testid="preview-toolbar">
+      <div class="nvb-preview-header__side">
+        <nvb-select
+          class="nvb-preview-toolbar__select nvb-preview-toolbar__select--compact"
+          [value]="currentPageIndex()"
+          (change)="onCurrentPageSelectEvent($event)"
+          data-testid="preview-page-select-header"
+          [disabled]="pagesCount() === 0"
+          [attr.aria-label]="'preview.page.select' | uiT: 'Preview page'"
+        >
+          @for (entry of visiblePageEntries(); track entry.page.name; let i = $index) {
+            <option [value]="i">
+              {{ visiblePageLabel(entry, i) | dynamicText: getElement(entry.page.name) }}
+            </option>
+          }
+        </nvb-select>
+      </div>
+
+      <div class="nvb-preview-header__center">
+        <div
+          class="nvb-preview-device-switch"
+          role="group"
+          [attr.aria-label]="'preview.device.group' | uiT: 'Preview device'"
+        >
+          <button
+            type="button"
+            class="nvb-preview-device-switch__button"
+            [class.nvb-preview-device-switch__button--active]="deviceMode() === 'desktop'"
+            (click)="setDeviceMode('desktop')"
+            data-testid="preview-device-desktop"
+            [attr.aria-label]="'preview.device.desktop' | uiT: 'Desktop'"
+            [attr.title]="'preview.device.desktop' | uiT: 'Desktop'"
+          >
+            <nvb-icon [svg]="desktopDeviceIconSvg"></nvb-icon>
+          </button>
+          <button
+            type="button"
+            class="nvb-preview-device-switch__button"
+            [class.nvb-preview-device-switch__button--active]="deviceMode() === 'tablet'"
+            (click)="setDeviceMode('tablet')"
+            data-testid="preview-device-tablet"
+            [attr.aria-label]="'preview.device.tablet' | uiT: 'Tablet'"
+            [attr.title]="'preview.device.tablet' | uiT: 'Tablet'"
+          >
+            <nvb-icon [svg]="tabletDeviceIconSvg"></nvb-icon>
+          </button>
+          <button
+            type="button"
+            class="nvb-preview-device-switch__button"
+            [class.nvb-preview-device-switch__button--active]="deviceMode() === 'mobile'"
+            (click)="setDeviceMode('mobile')"
+            data-testid="preview-device-mobile"
+            [attr.aria-label]="'preview.device.mobile' | uiT: 'Mobile'"
+            [attr.title]="'preview.device.mobile' | uiT: 'Mobile'"
+          >
+            <nvb-icon [svg]="mobileDeviceIconSvg"></nvb-icon>
+          </button>
+        </div>
+
+        <span class="nvb-preview-header__width" data-testid="preview-frame-width">
+          {{ currentFrameWidthLabel() }}
+        </span>
+      </div>
+
+      <div class="nvb-preview-header__side nvb-preview-header__side--end">
+        <nvb-select
+          class="nvb-preview-toolbar__select nvb-preview-toolbar__select--compact"
+          [value]="selectedLanguage()"
+          (change)="onLanguageSelectEvent($event)"
+          data-testid="preview-language-select"
+          [disabled]="languages().length <= 1"
+          [attr.aria-label]="'preview.language.select' | uiT: 'Preview language'"
+        >
+          @for (language of languages(); track language) {
+            <option [value]="language">{{ language }}</option>
+          }
+        </nvb-select>
+      </div>
+    </header>
+  }
+
+  <div
+    class="nvb-preview-stage"
+    [ngClass]="{
+      'nvb-preview-stage--with-toc': showToc(),
+      'nvb-preview-stage--with-validation-panel': showValidationPanel(),
+    }"
+    data-testid="preview-stage"
+  >
+    @if (showValidationPanel()) {
+      <aside class="nvb-preview-validation-panel" data-testid="preview-validation-panel">
+        <header class="nvb-preview-validation-panel__header">
+          <h4 class="nvb-preview-validation-panel__title">
+            {{ 'preview.validation.panel.title' | uiT: 'Validation issues' }}
+          </h4>
+          <button
+            type="button"
+            class="nvb-preview-validation-panel__close"
+            (click)="closeValidationPanel()"
+            [attr.aria-label]="'preview.validation.panel.close' | uiT: 'Close validation panel'"
+            data-testid="preview-validation-panel-close"
+          >
+            <nvb-icon name="close"></nvb-icon>
+          </button>
+        </header>
+
+        <div class="nvb-preview-validation-panel__body">
+          @for (
+            group of validationIssuePageGroups();
+            track group.pageName + '-' + group.sourceIndex
+          ) {
+            <section class="nvb-preview-validation-group">
+              <h5 class="nvb-preview-validation-group__title">
+                {{ group.sourceIndex + 1 }}. {{ group.pageName }}
+                <span class="nvb-preview-validation-group__meta">({{ group.totalErrors }})</span>
+              </h5>
+
+              <ul class="nvb-preview-validation-group__list">
+                @for (issue of group.issues; track issue.dataPath + '-' + issue.elementName) {
+                  <li>
+                    <button
+                      type="button"
+                      class="nvb-preview-validation-issue"
+                      (click)="onValidationIssueClick(issue)"
+                      [attr.title]="issue.errors.join('\n')"
+                      [attr.data-testid]="
+                        'preview-validation-issue-' + (issue.dataPath || issue.elementName)
+                      "
+                    >
+                      <span class="nvb-preview-validation-issue__name">
+                        {{ issue.elementLabel || issue.elementName || issue.dataPath }}
+                      </span>
+                      <span class="nvb-preview-validation-issue__count">{{ issue.errors.length }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      </aside>
+    }
+
+    @if (showToc()) {
+      <aside class="nvb-preview-toc" data-testid="preview-toc">
+        <h4 class="nvb-preview-toc__title">{{ 'preview.toc.title' | uiT: 'Pages' }}</h4>
+        <div class="nvb-preview-toc__list">
+          @for (entry of visiblePageEntries(); track entry.page.name; let i = $index) {
+            <button
+              type="button"
+              class="nvb-preview-toc__item"
+              [class.nvb-preview-toc__item--active]="currentPageIndex() === i"
+              [disabled]="isStepLocked(i)"
+              (click)="onTocPageClick(i)"
+              [attr.data-testid]="'preview-toc-item-' + i"
+            >
+              <span class="nvb-preview-toc__name">
+                {{ visiblePageLabel(entry, i) | dynamicText: getElement(entry.page.name) }}
+              </span>
+            </button>
+          }
+        </div>
+      </aside>
+    }
+
+    <div class="nvb-preview-stage__content" #previewContentHost>
+      <div
+        class="nvb-preview-frame-shell"
+        #previewFrameShell
+        [class.nvb-preview-frame-shell--resizing]="isFrameResizing()"
+        [class.nvb-preview-frame-shell--runtime]="isRuntimeMode()"
+        [style.width]="resolvedFrameWidthStyle()"
+      >
+        <div class="nvb-preview-frame" [attr.data-device]="deviceMode()" data-testid="preview-frame">
+          @if (isDialogMode()) {
+            @if (dialogOpen() || dialogClosing()) {
+              <div
+                class="nvb-preview-dialog-shell nvb-preview-dialog-shell--open"
+                #previewDialogShell
+                [class.nvb-preview-dialog-shell--closing]="dialogClosing()"
+                [class.nvb-preview-dialog-shell--draggable]="isDialogDraggable()"
+                role="dialog"
+                aria-labelledby="preview-dialog-title"
+                [attr.aria-describedby]="dialogDescription() ? 'preview-dialog-description' : null"
+              >
+                <section
+                  class="nvb-preview-dialog"
+                  [class.nvb-preview-dialog--draggable]="isDialogDraggable()"
+                  [class.nvb-preview-dialog--dragging]="isDialogDragging()"
+                  [style.width]="dialogWidthStyle()"
+                  [style.max-width]="dialogMaxWidthStyle()"
+                  [style.max-height]="dialogMaxHeightStyle()"
+                  [style.font-size]="dialogFontSizeStyle()"
+                  [style.transform]="dialogDragTransform()"
+                >
+                  <header class="nvb-preview-dialog__header" (pointerdown)="onDialogDragStart($event)">
+                    <div class="nvb-preview-dialog__heading">
+                      <div class="nvb-preview-dialog__title" id="preview-dialog-title">
+                        {{ dialogTitle() }}
+                      </div>
+                      @if (dialogDescription()) {
+                        <p class="nvb-preview-dialog__description" id="preview-dialog-description">
+                          {{ dialogDescription() }}
+                        </p>
+                      }
+                    </div>
+
+                    @if (showDialogCloseButton()) {
+                      <button
+                        type="button"
+                        class="nvb-preview-dialog__close"
+                        data-testid="preview-dialog-close"
+                        (click)="onDialogCloseClick()"
+                        [attr.aria-label]="'preview.dialog.close' | uiT: 'Close dialog'"
+                      >
+                        <nvb-icon name="close"></nvb-icon>
+                      </button>
+                    }
+                  </header>
+
+                  <div class="nvb-preview-dialog__body">
+                    <ng-container
+                      *ngTemplateOutlet="formShellTemplate; context: { dialogMode: true }"
+                    ></ng-container>
+                  </div>
+
+                  @if (hasDialogFooterActions()) {
+                    <footer class="nvb-preview-dialog__footer">
+                      <div
+                        class="nvb-preview-dialog__footer-actions"
+                        [ngClass]="'nvb-preview-dialog__footer-actions--' + dialogFooterActionsAlign()"
+                      >
+                        @for (
+                          action of dialogFooterActions();
+                          track action.id || $index;
+                          let i = $index
+                        ) {
+                          <button
+                            type="button"
+                            class="nvb-preview-dialog-action"
+                            [ngClass]="dialogFooterActionClasses(action)"
+                            (click)="onDialogFooterActionClick(action)"
+                            [attr.data-testid]="'preview-dialog-footer-action-' + i"
+                            [attr.aria-label]="dialogFooterActionLabel(action, i)"
+                            [attr.title]="dialogFooterActionLabel(action, i)"
+                          >
+                            @if (dialogFooterActionIcon(action)) {
+                              <nvb-icon [name]="dialogFooterActionIcon(action)"></nvb-icon>
+                            }
+                            @if (action.label) {
+                              <span>{{ action.label }}</span>
+                            }
+                          </button>
+                        }
+                      </div>
+                    </footer>
+                  }
+                </section>
+              </div>
+            }
+            @if (!dialogOpen() && !dialogClosing() && !isRuntimeMode()) {
+              <button
+                type="button"
+                class="nvb-preview-dialog__open"
+                data-testid="preview-dialog-open"
+                (click)="reopenDialog()"
+              >
+                {{ 'preview.dialog.open' | uiT: 'Open form' }}
+              </button>
+            }
+          } @else {
+            <ng-container
+              *ngTemplateOutlet="formShellTemplate; context: { dialogMode: false }"
+            ></ng-container>
+          }
+        </div>
+
+        @if (!isRuntimeMode()) {
+          <button
+            type="button"
+            class="nvb-preview-frame__resizer"
+            (mousedown)="onFrameResizeMouseDown($event)"
+            (dblclick)="resetFrameWidth()"
+            [attr.title]="'preview.resize' | uiT: 'Resize preview width'"
+            [attr.aria-label]="'preview.resize' | uiT: 'Resize preview width'"
+            data-testid="preview-frame-resizer"
+          >
+            <span class="nvb-preview-frame__resizer-grip"></span>
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (!isRuntimeMode() && submittedJson()) {
+    <section class="nvb-preview-result" data-testid="preview-submit-json">
+      <h4>{{ 'preview.result' | uiT: 'Submit JSON' }}</h4>
+      <pre>{{ submittedJson() }}</pre>
+    </section>
+  }
+</section>
+
+<ng-template #formShellTemplate let-dialogMode="dialogMode">
+  <div class="nvb-preview-form-shell" [class.nvb-preview-form-shell--dialog]="dialogMode">
+    <ng-container
+      *ngTemplateOutlet="formChromeTemplate; context: { placement: 'top' }"
+    ></ng-container>
+
+    <div
+      class="nvb-preview-form-body"
+      [class.nvb-preview-form-body--dialog]="dialogMode"
+      [style.padding]="dialogMode ? dialogPaddingStyle() : null"
+    >
+      <div
+        class="nvb-view"
+        [class.nvb-view--dialog]="dialogMode"
+        [style.--nvb-form-element-spacing]="isCanvasMode() ? '0px' : resolveElementSpacing()"
+        [style.--nvb-section-element-spacing]="resolveElementSpacing()"
+      >
+        @if (!dialogMode && !isCanvasMode() && headerModel() && hasVisibleHeader()) {
+          <runtime-content-header [model]="headerModel()"></runtime-content-header>
+        }
+
+        <main style="width: 100%">
+          @for (page of visiblePages(); track page.name; let i = $index; let isLast = $last) {
+            @let pageElement = getElement(page.name);
+            <div
+              class="nvb-preview-page-render"
+              [class.nvb-preview-page-render--export-break]="renderAllVisiblePages() && !isLast"
+              [attr.data-preview-page-index]="i"
+            >
+              <runtime-container-outlet
+                [model]="pageElement"
+                [pageIsEmpty]="page.rows.length > 0"
+                [pageRows]="page.rows"
+                [isMobileView]="deviceMode() === 'mobile'"
+                [rowsTemplate]="rowsTemplate"
+                [projectedContext]="{ rows: page.rows, parentElement: pageElement }"
+              ></runtime-container-outlet>
+            </div>
+          }
+        </main>
+      </div>
+    </div>
+
+    <ng-container
+      *ngTemplateOutlet="formChromeTemplate; context: { placement: 'bottom' }"
+    ></ng-container>
+  </div>
+</ng-template>
+
+<ng-template #formChromeTemplate let-placement="placement">
+  @if (hasFormChromeAt(placement)) {
+    <section
+      class="nvb-preview-form-chrome"
+      [ngClass]="{ 'nvb-preview-form-chrome--bottom': placement === 'bottom' }"
+      [attr.data-testid]="'preview-form-chrome-' + placement"
+    >
+      @if (showStepperAt(placement)) {
+        <nav
+          class="nvb-preview-steps nvb-preview-steps--embedded"
+          [class.nvb-preview-steps--many]="visiblePageEntries().length > 3"
+          [attr.aria-label]="'preview.steps' | uiT: 'Page steps'"
+          [attr.data-testid]="'preview-steps-' + placement"
+        >
+          <ol class="nvb-preview-steps__list">
+            @for (
+              entry of visiblePageEntries();
+              track entry.page.name;
+              let i = $index;
+              let isLast = $last
+            ) {
+              <li
+                class="nvb-preview-steps__item"
+                [ngClass]="{
+                  'nvb-preview-steps__item--current': isStepCurrent(i),
+                  'nvb-preview-steps__item--done': isStepCompleted(i),
+                  'nvb-preview-steps__item--locked': isStepLocked(i),
+                }"
+              >
+                <button
+                  type="button"
+                  class="nvb-preview-step"
+                  [disabled]="isStepLocked(i)"
+                  [attr.aria-current]="isStepCurrent(i) ? 'step' : null"
+                  (click)="onStepClick(i)"
+                  [attr.data-testid]="'preview-step-' + placement + '-' + i"
+                >
+                  <span class="nvb-preview-step__marker">{{ i + 1 }}</span>
+                  <span class="nvb-preview-step__body">
+                    <span class="nvb-preview-step__label">
+                      {{ visiblePageLabel(entry, i) | dynamicText: getElement(entry.page.name) }}
+                    </span>
+                    @if (visiblePageStepDescription(entry, i); as description) {
+                      <span class="nvb-preview-step__value">
+                        {{ description | dynamicText: getElement(entry.page.name) }}
+                      </span>
+                    }
+                  </span>
+                </button>
+
+                @if (!isLast) {
+                  <span class="nvb-preview-step__connector" aria-hidden="true"></span>
+                }
+              </li>
+            }
+          </ol>
+          @if (visiblePageEntries().length > 3) {
+            @let currentStep = visiblePageEntries()[currentPageIndex()];
+            @if (currentStep) {
+              <!-- Shown when the labels do not fit beside the markers; the buttons above
+                   still carry every label for screen readers. -->
+              <p class="nvb-preview-steps__caption" aria-hidden="true">
+                <span class="nvb-preview-steps__caption-count">{{ stepCounter() }}</span>
+                {{ visiblePageLabel(currentStep, currentPageIndex()) | dynamicText: getElement(currentStep.page.name) }}
+              </p>
+            }
+          }
+        </nav>
+      }
+
+      @if (showPaginationAt(placement) || showActionsAt(placement)) {
+        <div
+          class="nvb-preview-form-toolbar"
+          [class.nvb-preview-form-toolbar--actions-only]="
+            showActionsAt(placement) && !showPaginationAt(placement)
+          "
+        >
+          @if (showPaginationAt(placement)) {
+            <div class="nvb-preview-toolbar__group">
+              <button
+                type="button"
+                class="nvb-preview-toolbar__button"
+                (click)="previousPage()"
+                [disabled]="pagesCount() === 0 || currentPageIndex() === 0"
+                [attr.data-testid]="'preview-page-prev-' + placement"
+                [attr.aria-label]="'preview.prev.aria' | uiT: 'Previous page'"
+              >
+                {{ 'preview.prev' | uiT: 'Previous' }}
+              </button>
+              <button
+                type="button"
+                class="nvb-preview-toolbar__button"
+                (click)="nextPage()"
+                [disabled]="pagesCount() === 0 || currentPageIndex() >= pagesCount() - 1"
+                [attr.data-testid]="'preview-page-next-' + placement"
+                [attr.aria-label]="'preview.next.aria' | uiT: 'Next page'"
+              >
+                {{ 'preview.next' | uiT: 'Next' }}
+              </button>
+            </div>
+          }
+
+          @if (showActionsAt(placement)) {
+            <div class="nvb-preview-toolbar__group">
+              @if (showValidateActionButton()) {
+                <button
+                  type="button"
+                  class="nvb-preview-toolbar__button"
+                  (click)="validate()"
+                  [attr.data-testid]="'preview-validate-' + placement"
+                  [attr.aria-label]="'preview.validate.aria' | uiT: 'Validate page'"
+                >
+                  {{ 'preview.validate' | uiT: 'Validate' }}
+                </button>
+              }
+              @if (showSubmitActionButton()) {
+                <button
+                  type="button"
+                  class="nvb-preview-toolbar__button nvb-preview-toolbar__button--primary"
+                  (click)="submit()"
+                  [attr.data-testid]="'preview-submit-' + placement"
+                  [attr.aria-label]="'preview.submit.aria' | uiT: 'Submit page'"
+                >
+                  {{ 'preview.submit' | uiT: 'Submit' }}
+                </button>
+              }
+              @for (
+                action of customActionsAt(placement);
+                track action.id || $index;
+                let i = $index
+              ) {
+                <button
+                  type="button"
+                  class="nvb-preview-toolbar__button"
+                  [ngClass]="chromeActionClasses(action)"
+                  (click)="onChromeActionClick(action)"
+                  [attr.data-testid]="'preview-custom-action-' + placement + '-' + i"
+                  [attr.aria-label]="dialogFooterActionLabel(action, i)"
+                  [attr.title]="dialogFooterActionLabel(action, i)"
+                >
+                  @if (dialogFooterActionIcon(action)) {
+                    <nvb-icon [name]="dialogFooterActionIcon(action)"></nvb-icon>
+                  }
+                  <span>{{ dialogFooterActionLabel(action, i) }}</span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+</ng-template>
+
+<ng-template #rowsTemplate let-rows="rows" let-parentElement="parentElement">
+  @for (row of rows; track $index) {
+    <div class="nvb-row" [ngStyle]="resolveRowStyle(parentElement)">
+      @for (column of row.columns; track column.elementRef) {
+        @let element = getElement(column.elementRef);
+
+        @if (element) {
+          <div
+            class="nvb-column"
+            [ngClass]="{ 'nvb-column--hidden': element.hidden }"
+            [ngStyle]="resolveColumnStyle(parentElement, element)"
+          >
+            @if (isContainerElement(element.type)) {
+              <runtime-container-outlet
+                [model]="element"
+                [column]="column"
+                [isMobileView]="deviceMode() === 'mobile'"
+                [rowsTemplate]="rowsTemplate"
+                [projectedContext]="{ rows: column.rows, parentElement: element }"
+              ></runtime-container-outlet>
+            } @else {
+              <ng-container
+                *ngTemplateOutlet="layoutTemplate; context: { $implicit: element }"
+              ></ng-container>
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+</ng-template>
+
+<ng-template #layoutTemplate let-element>
+  <runtime-lazy-element-outlet [model]="element"></runtime-lazy-element-outlet>
+</ng-template>

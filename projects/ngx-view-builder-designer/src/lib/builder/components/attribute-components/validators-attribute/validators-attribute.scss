@@ -1,0 +1,196 @@
+:host {
+  display: block;
+}
+
+.nvb-validator-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nvb-space-2);
+}
+
+.nvb-validator-list__empty {
+  display: block;
+  padding: 4px 0;
+  color: var(--nvb-color-neutral-500);
+  font-size: 12px;
+}
+
+.nvb-validator-item {
+  border: 1px solid var(--nvb-card-border-color, var(--nvb-color-neutral-200));
+  border-radius: var(--nvb-control-radius, var(--nvb-radius-md));
+  padding: 7px;
+  background: var(--nvb-card-bg, var(--nvb-color-neutral-000));
+  box-shadow: none;
+}
+
+.nvb-validator-item__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--nvb-control-height);
+  color: var(--nvb-color-neutral-700);
+  font-size: 12px;
+}
+
+.nvb-validator-item__title-wrap {
+  display: inline-flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.nvb-validator-item__summary,
+.nvb-validator-item__message {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nvb-validator-item__summary {
+  min-width: 0;
+  color: var(--nvb-color-neutral-800);
+  font-weight: 650;
+}
+
+.nvb-validator-item__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 4px 0 0 calc(var(--nvb-control-height) + 12px);
+  color: var(--nvb-color-neutral-600);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.nvb-validator-item__message {
+  min-width: 0;
+}
+
+.nvb-validator-dialog__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483450;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgb(15 23 42 / 36%);
+  backdrop-filter: blur(1px);
+}
+
+.nvb-validator-dialog {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(760px, 100%);
+  max-height: min(88vh, 860px);
+  overflow: hidden;
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-dialog-radius);
+  background: var(--nvb-color-neutral-000);
+  box-shadow: var(--nvb-shadow-16);
+  outline: 0;
+}
+
+.nvb-validator-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 12px;
+  border-bottom: 1px solid var(--nvb-color-neutral-200);
+}
+
+.nvb-validator-dialog__title-wrap {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nvb-validator-dialog__title-wrap strong {
+  color: var(--nvb-color-neutral-900);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.nvb-validator-dialog__title-wrap span {
+  overflow: hidden;
+  color: var(--nvb-color-neutral-500);
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nvb-validator-dialog__body {
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 24px 24px;
+}
+
+.nvb-validator-dialog__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.nvb-validator-dialog__label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--nvb-color-neutral-600);
+  font-size: 11px;
+}
+
+.nvb-validator-dialog__label--full {
+  grid-column: 1 / -1;
+}
+
+.nvb-validator-dialog__editor {
+  height: 260px;
+  min-height: 260px;
+}
+
+.nvb-validator-dialog__mode-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  overflow: hidden;
+  border: 1px solid var(--nvb-color-neutral-200);
+  border-radius: var(--nvb-control-radius, var(--nvb-radius-sm));
+  background: var(--nvb-color-neutral-050);
+}
+
+.nvb-validator-dialog__mode-tab {
+  min-height: 28px;
+  border: 0;
+  border-right: 1px solid var(--nvb-color-neutral-200);
+  padding: 0 10px;
+  background: transparent;
+  color: var(--nvb-color-neutral-600);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+
+.nvb-validator-dialog__mode-tab:last-child {
+  border-right: 0;
+}
+
+.nvb-validator-dialog__mode-tab--active {
+  background: var(--nvb-color-neutral-000);
+  color: var(--nvb-color-primary-700);
+  font-weight: 650;
+}
+
+.nvb-validator-dialog__builder {
+  max-height: 560px;
+  overflow: auto;
+  padding: 2px;
+}
+
+.nvb-control__add-row-button {
+  margin-top: var(--nvb-space-3);
+}

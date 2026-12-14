@@ -1,0 +1,46 @@
+<element-wrapper [model]="model()" #fieldWrapper="elementWrapper">
+  <div
+    class="nvb-phone"
+    [class.nvb-phone--compact]="useCompactStyle()"
+    [attr.data-testid]="tid('input-root')"
+  >
+    <nvb-select
+      class="nvb-phone__country nvb-select--fit-content"
+      [value]="selectedCountryIso()"
+      [disabled]="model().disabled"
+      [required]="model().required"
+      [attr.aria-label]="'phone.countryCode' | uiT: 'Country code'"
+      [attr.aria-describedby]="fieldWrapper.describedByIds()"
+      [attr.data-testid]="tid('country')"
+      (change)="onCountryChange($event)"
+    >
+      @for (country of allowedCountries(); track country.isoCode) {
+        <option [value]="country.isoCode">{{ country.isoCode }} ({{ country.dialCode }})</option>
+      }
+    </nvb-select>
+
+    <input
+      [id]="fieldWrapper.controlId()"
+      type="tel"
+      class="nvb-phone__number"
+      [placeholder]="resolvePlaceholder() | dynamicText: model()"
+      [disabled]="model().disabled"
+      [readOnly]="model().readOnly"
+      [attr.autocomplete]="model().autocomplete || 'tel'"
+      [attr.inputmode]="'tel'"
+      [attr.minlength]="model()['minlength'] ?? null"
+      [attr.maxlength]="model()['maxlength'] ?? null"
+      [attr.pattern]="model()['pattern'] ?? null"
+      [attr.aria-describedby]="fieldWrapper.describedByIds()"
+      [attr.aria-errormessage]="fieldWrapper.isInvalid() ? fieldWrapper.errorId() : null"
+      [attr.aria-invalid]="fieldWrapper.isInvalid() ? 'true' : null"
+      [attr.aria-required]="model().required ? 'true' : null"
+      [attr.data-testid]="tid('input')"
+      [value]="resolveNumberValue()"
+      (input)="onInput($event)"
+      (change)="onChange($event)"
+      (blur)="onBlur($event)"
+      (focus)="onFocus($event)"
+    />
+  </div>
+</element-wrapper>

@@ -1,0 +1,101 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--nvb-color-neutral-050) 84%, white);
+}
+
+.nvb-json-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 10px;
+  overflow: hidden;
+}
+
+.nvb-json-editor__card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--nvb-card-bg);
+  border: 1px solid var(--nvb-card-border-color);
+  border-radius: var(--nvb-card-radius);
+  box-shadow: var(--nvb-card-shadow);
+  overflow: hidden;
+}
+
+.nvb-json-editor__header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 8px 4px 12px;
+  border-bottom: 1px solid var(--nvb-color-neutral-200);
+  background: var(--nvb-card-bg);
+}
+
+.nvb-json-editor__title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--nvb-color-neutral-700);
+}
+
+.nvb-json-editor__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nvb-json-editor__button {
+  --nvb-button-height-ms: 28px;
+  --nvb-button-padding-ms: 0 12px;
+  --nvb-button-font-size-ms: 12px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.nvb-json-editor__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.nvb-json-editor__error {
+  flex: 0 0 auto;
+  margin: 0 8px 8px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in oklab, var(--nvb-color-risk-500) 35%, transparent);
+  border-radius: var(--nvb-radius-md);
+  background: color-mix(in oklab, var(--nvb-color-risk-050) 70%, var(--nvb-color-surface-mix-target, white));
+  color: var(--nvb-color-risk-700);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+// Phones: the title takes its own line and the buttons wrap under it.
+@media (max-width: 640px) {
+  .nvb-json-editor__header {
+    flex-wrap: wrap;
+    padding: 6px 8px 6px 12px;
+  }
+
+  .nvb-json-editor__actions {
+    flex-wrap: wrap;
+  }
+
+  .nvb-json-editor__button {
+    --nvb-button-height-ms: 36px;
+    height: 36px;
+  }
+}

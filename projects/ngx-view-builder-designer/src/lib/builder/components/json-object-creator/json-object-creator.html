@@ -1,0 +1,728 @@
+@if (open()) {
+  <div
+    class="nvb-json-object-creator__backdrop"
+    data-testid="nvb-json-object-creator-backdrop"
+    nvbFloatingDialog="json-object-creator"
+  >
+    <section
+      class="nvb-json-object-creator"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="nvb-json-object-creator-title"
+      aria-describedby="nvb-json-object-creator-subtitle"
+      (click)="$event.stopPropagation()"
+      data-testid="nvb-json-object-creator-root"
+    >
+      <header class="nvb-json-object-creator__header" data-dialog-handle>
+        <div class="nvb-json-object-creator__heading">
+          <h3 class="nvb-json-object-creator__title" id="nvb-json-object-creator-title">
+            {{ title() || ('objectCreator.title' | uiT: 'Data builder') }}
+          </h3>
+          <p class="nvb-json-object-creator__subtitle" id="nvb-json-object-creator-subtitle">
+            {{
+              'objectCreator.subtitle'
+                | uiT
+                  : 'Fill in the fields and the builder writes the JSON for you. The preview on the right shows the result.'
+            }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="nvb-json-object-creator__close-button nvb-icon-button nvb-icon-button--lg"
+          (click)="close()"
+          [attr.aria-label]="'common.close' | uiT: 'Close'"
+          data-testid="nvb-json-object-creator-close"
+        >
+          <nvb-icon name="close"></nvb-icon>
+        </button>
+      </header>
+
+      <div class="nvb-json-object-creator__body">
+        <div class="nvb-json-object-creator__toolbar">
+          <div
+            class="nvb-json-object-creator__shape"
+            role="radiogroup"
+            [attr.aria-label]="'objectCreator.shape.label' | uiT: 'What are you building?'"
+            data-testid="nvb-json-object-creator-root-type"
+          >
+            <span class="nvb-json-object-creator__shape-label">{{
+              'objectCreator.shape.label' | uiT: 'What are you building?'
+            }}</span>
+            <button
+              type="button"
+              role="radio"
+              class="nvb-json-object-creator__shape-option"
+              [class.nvb-json-object-creator__shape-option--active]="rootType() === 'array'"
+              [attr.aria-checked]="rootType() === 'array'"
+              (click)="setRootType('array')"
+              data-testid="nvb-json-object-creator-root-array"
+            >
+              <nvb-icon name="view_list"></nvb-icon>
+              <span class="nvb-json-object-creator__shape-text">
+                <strong>{{ 'objectCreator.shape.array' | uiT: 'A list of items' }}</strong>
+                <small>{{ 'objectCreator.shape.arrayHint' | uiT: 'Options, rows, records' }}</small>
+              </span>
+              <code>[ ]</code>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              class="nvb-json-object-creator__shape-option"
+              [class.nvb-json-object-creator__shape-option--active]="rootType() === 'object'"
+              [attr.aria-checked]="rootType() === 'object'"
+              (click)="setRootType('object')"
+              data-testid="nvb-json-object-creator-root-object"
+            >
+              <nvb-icon name="data_object"></nvb-icon>
+              <span class="nvb-json-object-creator__shape-text">
+                <strong>{{ 'objectCreator.shape.object' | uiT: 'One record' }}</strong>
+                <small>{{ 'objectCreator.shape.objectHint' | uiT: 'Named fields with values' }}</small>
+              </span>
+              <code>{{ '{ }' }}</code>
+            </button>
+          </div>
+
+          <div class="nvb-json-object-creator__toolbar-actions">
+            @if (rootType() === 'array' && nodes().length > 0 && canUseTable()) {
+              <div
+                class="nvb-json-object-creator__views"
+                role="radiogroup"
+                [attr.aria-label]="'objectCreator.view.label' | uiT: 'View'"
+              >
+                <button
+                  type="button"
+                  role="radio"
+                  class="nvb-json-object-creator__view"
+                  [class.nvb-json-object-creator__view--active]="effectiveViewMode() === 'table'"
+                  [attr.aria-checked]="effectiveViewMode() === 'table'"
+                  (click)="setViewMode('table')"
+                  data-testid="nvb-json-object-creator-view-table"
+                >
+                  <nvb-icon name="table_view"></nvb-icon>
+                  <span>{{ 'objectCreator.view.table' | uiT: 'Table' }}</span>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  class="nvb-json-object-creator__view"
+                  [class.nvb-json-object-creator__view--active]="effectiveViewMode() === 'tree'"
+                  [attr.aria-checked]="effectiveViewMode() === 'tree'"
+                  (click)="setViewMode('tree')"
+                  data-testid="nvb-json-object-creator-view-tree"
+                >
+                  <nvb-icon name="format_list_bulleted"></nvb-icon>
+                  <span>{{ 'objectCreator.view.tree' | uiT: 'Fields' }}</span>
+                </button>
+              </div>
+            }
+            @if (rootType() === 'array') {
+              <button
+                type="button"
+                class="nvb-json-object-creator__toolbar-button nvb-button nvb-button--neutral"
+                (click)="openPaste()"
+                data-testid="nvb-json-object-creator-paste"
+              >
+                <nvb-icon name="content_copy"></nvb-icon>
+                <span>{{ 'objectCreator.paste.open' | uiT: 'Paste from Excel' }}</span>
+              </button>
+            }
+            <button
+              type="button"
+              class="nvb-json-object-creator__toolbar-button nvb-button nvb-button--neutral"
+              (click)="togglePreview()"
+              [attr.aria-pressed]="showPreview()"
+              data-testid="nvb-json-object-creator-toggle-preview"
+            >
+              <nvb-icon name="visibility"></nvb-icon>
+              <span>{{
+                showPreview()
+                  ? ('objectCreator.preview.hide' | uiT: 'Hide JSON')
+                  : ('objectCreator.preview.show' | uiT: 'Show JSON')
+              }}</span>
+            </button>
+          </div>
+        </div>
+
+        @if (loadWarning()) {
+          <div class="nvb-json-object-creator__notice" data-testid="nvb-json-object-creator-notice">
+            <nvb-icon name="warning"></nvb-icon>
+            <span>{{ loadWarning() }}</span>
+          </div>
+        }
+
+        @if (error()) {
+          <div
+            class="nvb-json-object-creator__error"
+            role="alert"
+            data-testid="nvb-json-object-creator-error"
+          >
+            <nvb-icon name="error"></nvb-icon>
+            <span>{{ error() }}</span>
+          </div>
+        }
+
+        <div
+          class="nvb-json-object-creator__content"
+          [class.nvb-json-object-creator__content--with-preview]="showPreview()"
+        >
+          <div class="nvb-json-object-creator__editor">
+            @if (pasteOpen()) {
+              <div class="nvb-json-paste" data-testid="nvb-json-object-creator-paste-panel">
+                <h4 class="nvb-json-paste__title">
+                  {{ 'objectCreator.paste.title' | uiT: 'Paste rows from a spreadsheet' }}
+                </h4>
+                <ol class="nvb-json-paste__steps">
+                  <li>
+                    {{
+                      'objectCreator.paste.step1'
+                        | uiT: 'In Excel or Google Sheets, select the cells including the header row.'
+                    }}
+                  </li>
+                  <li>{{ 'objectCreator.paste.step2' | uiT: 'Copy them and paste below.' }}</li>
+                  <li>
+                    {{
+                      'objectCreator.paste.step3'
+                        | uiT: 'The first row becomes the field names, every other row one item.'
+                    }}
+                  </li>
+                </ol>
+                <textarea
+                  class="nvb-json-paste__input nvb-control__text-input"
+                  rows="8"
+                  [placeholder]="'value\tlabel\nlt\tLithuania\nlv\tLatvia'"
+                  [ngModel]="pasteText()"
+                  (ngModelChange)="pasteText.set($event); pasteError.set('')"
+                  [attr.aria-label]="'objectCreator.paste.title' | uiT: 'Paste rows from a spreadsheet'"
+                  data-testid="nvb-json-object-creator-paste-input"
+                ></textarea>
+                @if (pasteError()) {
+                  <small class="nvb-json-paste__error" role="alert">{{ pasteError() }}</small>
+                }
+                <div class="nvb-json-paste__actions">
+                  <button [attr.data-testid]="tid('footer-button')"
+                    type="button"
+                    class="nvb-json-object-creator__footer-button"
+                    (click)="closePaste()"
+                  >
+                    {{ 'confirm.cancel' | uiT: 'Cancel' }}
+                  </button>
+                  @if (nodes().length > 0) {
+                    <button
+                      type="button"
+                      class="nvb-json-object-creator__footer-button"
+                      (click)="applyPaste('append')"
+                      data-testid="nvb-json-object-creator-paste-append"
+                    >
+                      {{ 'objectCreator.paste.append' | uiT: 'Add below current items' }}
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="nvb-json-object-creator__footer-button nvb-json-object-creator__footer-button--primary"
+                    (click)="applyPaste('replace')"
+                    data-testid="nvb-json-object-creator-paste-apply"
+                  >
+                    {{
+                      nodes().length > 0
+                        ? ('objectCreator.paste.replace' | uiT: 'Replace current items')
+                        : ('objectCreator.paste.apply' | uiT: 'Use these rows')
+                    }}
+                  </button>
+                </div>
+              </div>
+            } @else if (nodes().length === 0) {
+              <div class="nvb-json-object-creator__empty" data-testid="nvb-json-object-creator-empty">
+                <p class="nvb-json-object-creator__empty-title">
+                  {{ 'objectCreator.empty.title' | uiT: 'Start from a common shape' }}
+                </p>
+                <p class="nvb-json-object-creator__empty-text">
+                  {{
+                    'objectCreator.empty.text'
+                      | uiT: 'Pick the one closest to what you need. You can rename and add fields afterwards.'
+                  }}
+                </p>
+                <div class="nvb-json-object-creator__templates">
+                  @for (template of templates; track template.id) {
+                    <button
+                      type="button"
+                      class="nvb-json-object-creator__template"
+                      (click)="applyTemplate(template.id)"
+                      [attr.data-testid]="'nvb-json-object-creator-template-' + template.id"
+                    >
+                      <nvb-icon [name]="template.icon"></nvb-icon>
+                      <strong>{{ template.key | uiT: template.fallback }}</strong>
+                      <small>{{ template.hintKey | uiT: template.hintFallback }}</small>
+                    </button>
+                  }
+                </div>
+                <button
+                  type="button"
+                  class="nvb-json-object-creator__link"
+                  (click)="addRootNode()"
+                  data-testid="nvb-json-object-creator-empty-add"
+                >
+                  {{
+                    rootType() === 'array'
+                      ? ('objectCreator.empty.blankList' | uiT: 'Or start with an empty list item')
+                      : ('objectCreator.empty.blankObject' | uiT: 'Or start with one empty field')
+                  }}
+                </button>
+              </div>
+            } @else if (effectiveViewMode() === 'table') {
+              <div class="nvb-json-table__scroll">
+                <table class="nvb-json-table" data-testid="nvb-json-object-creator-table">
+                  <thead>
+                    <tr>
+                      <th class="nvb-json-table__index" scope="col">#</th>
+                      @for (column of tableColumns(); track column.key; let tidIndex1 = $index) {
+                        <th scope="col">
+                          <div class="nvb-json-table__head">
+                            <input
+                              type="text"
+                              class="nvb-json-table__column-name"
+                              [value]="column.key"
+                              (change)="renameColumn(column.key, $any($event.target))"
+                              (keydown.enter)="$any($event.target).blur()"
+                              [attr.aria-label]="'objectCreator.table.columnName' | uiT: 'Column name'"
+                              [attr.data-testid]="'nvb-json-object-creator-column-' + column.key"
+                            />
+                            <button [attr.data-testid]="tid('remove-column', tidIndex1)"
+                              type="button"
+                              class="nvb-icon-button nvb-icon-button--danger nvb-json-table__head-remove"
+                              (click)="removeColumn(column.key)"
+                              [attr.aria-label]="'objectCreator.table.removeColumn' | uiT: 'Remove column'"
+                              [attr.title]="'objectCreator.table.removeColumn' | uiT: 'Remove column'"
+                            >
+                              <nvb-icon name="close"></nvb-icon>
+                            </button>
+                          </div>
+                          <nvb-select [testId]="tid('column-type', tidIndex1)"
+                            class="nvb-json-table__column-type"
+                            [ngModel]="column.type"
+                            (ngModelChange)="setColumnType(column.key, $event)"
+                            [attr.aria-label]="'objectCreator.table.columnType' | uiT: 'Column type'"
+                          >
+                            @for (option of columnTypeOptions; track option.value) {
+                              <option [value]="option.value">{{ option.key | uiT: option.fallback }}</option>
+                            }
+                          </nvb-select>
+                        </th>
+                      }
+                      <th class="nvb-json-table__add-column" scope="col">
+                        <button
+                          type="button"
+                          class="nvb-json-object-creator__mini-button"
+                          (click)="addColumn()"
+                          data-testid="nvb-json-object-creator-add-column"
+                        >
+                          <nvb-icon name="add"></nvb-icon>
+                          <span>{{ 'objectCreator.table.addColumn' | uiT: 'Column' }}</span>
+                        </button>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of nodes(); track row.id; let rowIndex = $index) {
+                      <tr>
+                        <td class="nvb-json-table__index">{{ rowIndex + 1 }}</td>
+                        @for (column of tableColumns(); track column.key; let tidIndex2 = $index) {
+                          @let cellIssue = getCellIssue(row, column.key);
+                          <td [class.nvb-json-table__cell--invalid]="cellIssue">
+                            @if (column.type === 'boolean') {
+                              <label class="nvb-json-table__check">
+                                <input [attr.data-testid]="tid('checkbox-input', rowIndex, tidIndex2)"
+                                  type="checkbox"
+                                  [checked]="getCellBoolean(row, column.key)"
+                                  (change)="setCellValue(row, column, $any($event.target).checked)"
+                                />
+                                <span>{{
+                                  getCellBoolean(row, column.key)
+                                    ? ('expressionBuilder.value.yes' | uiT: 'Yes')
+                                    : ('expressionBuilder.value.no' | uiT: 'No')
+                                }}</span>
+                              </label>
+                            } @else {
+                              <input
+                                type="text"
+                                class="nvb-json-table__cell"
+                                [attr.inputmode]="column.type === 'number' ? 'decimal' : null"
+                                [ngModel]="getCellText(row, column.key)"
+                                (ngModelChange)="setCellValue(row, column, $event)"
+                                [attr.aria-label]="column.key + ' ' + (rowIndex + 1)"
+                                [attr.aria-invalid]="cellIssue ? 'true' : null"
+                                [attr.title]="cellIssue || null"
+                                [attr.data-testid]="'nvb-json-object-creator-cell-' + rowIndex + '-' + column.key"
+                              />
+                            }
+                          </td>
+                        }
+                        <td class="nvb-json-table__row-actions">
+                          <button [attr.data-testid]="tid('duplicate', rowIndex)"
+                            type="button"
+                            class="nvb-icon-button"
+                            (click)="duplicateNode(row.id)"
+                            [attr.aria-label]="'objectCreator.duplicate' | uiT: 'Duplicate'"
+                            [attr.title]="'objectCreator.duplicate' | uiT: 'Duplicate'"
+                          >
+                            <nvb-icon name="content_copy"></nvb-icon>
+                          </button>
+                          <button
+                            type="button"
+                            class="nvb-icon-button nvb-icon-button--danger"
+                            (click)="removeNode(row.id)"
+                            [attr.aria-label]="'common.delete' | uiT: 'Delete'"
+                            [attr.title]="'common.delete' | uiT: 'Delete'"
+                            [attr.data-testid]="'nvb-json-object-creator-remove-row-' + rowIndex"
+                          >
+                            <nvb-icon name="delete"></nvb-icon>
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <button
+                type="button"
+                class="nvb-json-object-creator__add"
+                (click)="addTableRow()"
+                data-testid="nvb-json-object-creator-add-row"
+              >
+                <nvb-icon name="add"></nvb-icon>
+                <span>{{ 'objectCreator.table.addRow' | uiT: 'Add row' }}</span>
+              </button>
+              @if (issueCount() > 0) {
+                <small class="nvb-json-object-creator__table-hint">
+                  {{
+                    'objectCreator.table.issueHint'
+                      | uiT: 'Cells outlined in red need a number. Hover one to see why.'
+                  }}
+                </small>
+              }
+            } @else {
+              <ng-template
+                #nodeList
+                let-nodes
+                let-parentType="parentType"
+                let-level="level"
+                let-parentPath="parentPath"
+              >
+                @for (node of nodes; track node.id; let index = $index) {
+                  @let nodeIssue = getNodeIssue(node);
+                  @let nodePath = getNodePath(parentPath, node, index, parentType);
+                  @let kind = getRowKind(node);
+                  <div
+                    class="nvb-json-row"
+                    [class.nvb-json-row--invalid]="nodeIssue"
+                    [attr.data-testid]="'nvb-json-object-creator-node-' + node.id"
+                  >
+                    @if (isLiteralContainerNode(node)) {
+                      <button
+                        type="button"
+                        class="nvb-json-row__toggle nvb-icon-button"
+                        (click)="toggleNodeCollapse(node)"
+                        [attr.aria-expanded]="!node.collapsed"
+                        [attr.aria-label]="
+                          node.collapsed
+                            ? ('objectCreator.expand' | uiT: 'Expand')
+                            : ('objectCreator.collapse' | uiT: 'Collapse')
+                        "
+                        [attr.data-testid]="'nvb-json-object-creator-toggle-' + node.id"
+                      >
+                        <nvb-icon [name]="node.collapsed ? 'chevron_right' : 'keyboard_arrow_down'"></nvb-icon>
+                      </button>
+                    } @else {
+                      <span class="nvb-json-row__toggle-spacer"></span>
+                    }
+
+                    <div class="nvb-json-row__name">
+                      @if (isObjectParent(parentType)) {
+                        <input
+                          type="text"
+                          class="nvb-control__text-input nvb-json-row__control"
+                          [class.nvb-json-row__control--invalid]="getNodeIssueFor(node, 'key')"
+                          [(ngModel)]="node.key"
+                          (ngModelChange)="onNodeChange()"
+                          [placeholder]="'objectCreator.fieldNamePlaceholder' | uiT: 'Field name'"
+                          [attr.title]="nodePath"
+                          [attr.aria-label]="'objectCreator.fieldName' | uiT: 'Field name'"
+                          [attr.aria-invalid]="getNodeIssueFor(node, 'key') ? 'true' : null"
+                          [attr.data-testid]="'nvb-json-object-creator-key-' + node.id"
+                        />
+                      } @else {
+                        <span class="nvb-json-row__item-label" [attr.title]="nodePath">
+                          {{ 'objectCreator.itemLabel' | uiT: 'Item' }} {{ index + 1 }}
+                        </span>
+                      }
+                    </div>
+
+                    <nvb-select
+                      class="nvb-json-row__kind"
+                      [ngModel]="kind"
+                      (ngModelChange)="setRowKind(node, $event)"
+                      [attr.aria-label]="'objectCreator.kind' | uiT: 'Type'"
+                      [attr.data-testid]="'nvb-json-object-creator-type-' + node.id"
+                    >
+                      @for (option of rowKindOptions; track option.value) {
+                        <option [value]="option.value">{{ option.key | uiT: option.fallback }}</option>
+                      }
+                    </nvb-select>
+
+                    <div class="nvb-json-row__value">
+                      @switch (kind) {
+                        @case ('string') {
+                          <input
+                            type="text"
+                            class="nvb-control__text-input nvb-json-row__control"
+                            [(ngModel)]="node.literalValue"
+                            (ngModelChange)="onNodeChange()"
+                            [placeholder]="'objectCreator.valuePlaceholder' | uiT: 'Value'"
+                            [attr.aria-label]="'objectCreator.value' | uiT: 'Value'"
+                            [attr.data-testid]="'nvb-json-object-creator-value-' + node.id"
+                          />
+                        }
+                        @case ('number') {
+                          <input
+                            type="text"
+                            inputmode="decimal"
+                            class="nvb-control__text-input nvb-json-row__control"
+                            [class.nvb-json-row__control--invalid]="getNodeIssueFor(node, 'value')"
+                            [(ngModel)]="node.literalValue"
+                            (ngModelChange)="onNodeChange()"
+                            placeholder="0"
+                            [attr.aria-label]="'objectCreator.value' | uiT: 'Value'"
+                            [attr.aria-invalid]="getNodeIssueFor(node, 'value') ? 'true' : null"
+                            [attr.data-testid]="'nvb-json-object-creator-value-' + node.id"
+                          />
+                        }
+                        @case ('boolean') {
+                          <nvb-select
+                            class="nvb-json-row__control"
+                            [ngModel]="getBooleanValue(node)"
+                            (ngModelChange)="setBooleanValue(node, $event)"
+                            [attr.aria-label]="'objectCreator.value' | uiT: 'Value'"
+                            [attr.data-testid]="'nvb-json-object-creator-value-' + node.id"
+                          >
+                            <option value="true">{{ 'objectCreator.yes' | uiT: 'Yes (true)' }}</option>
+                            <option value="false">{{ 'objectCreator.no' | uiT: 'No (false)' }}</option>
+                          </nvb-select>
+                        }
+                        @case ('binding') {
+                          <nvb-select
+                            class="nvb-json-row__control"
+                            [class.nvb-json-row__control--invalid]="getNodeIssueFor(node, 'binding')"
+                            [allowCustomValue]="true"
+                            filterable="auto"
+                            [placeholder]="'objectCreator.bindingPlaceholder' | uiT: 'Choose a form field'"
+                            [ngModel]="node.bindingPath"
+                            (ngModelChange)="onBindingPathChange(node, $event)"
+                            [attr.aria-invalid]="getNodeIssueFor(node, 'binding') ? 'true' : null"
+                            [attr.data-testid]="'nvb-json-object-creator-binding-' + node.id"
+                          >
+                            @for (path of bindingPaths(); track path) {
+                              <option [value]="path">{{ path }}</option>
+                            }
+                          </nvb-select>
+                        }
+                        @case ('null') {
+                          <span class="nvb-json-row__static">null</span>
+                        }
+                        @default {
+                          <span class="nvb-json-row__static">{{ getChildrenSummary(node) }}</span>
+                        }
+                      }
+                    </div>
+
+                    <div class="nvb-json-row__actions">
+                      <button
+                        type="button"
+                        class="nvb-json-row__icon-button nvb-icon-button"
+                        (click)="moveNode(node.id, -1)"
+                        [disabled]="index === 0"
+                        [attr.aria-label]="'objectCreator.moveUp' | uiT: 'Move up'"
+                        [attr.title]="'objectCreator.moveUp' | uiT: 'Move up'"
+                        [attr.data-testid]="'nvb-json-object-creator-move-up-' + node.id"
+                      >
+                        <nvb-icon name="arrow_upward"></nvb-icon>
+                      </button>
+                      <button
+                        type="button"
+                        class="nvb-json-row__icon-button nvb-icon-button"
+                        (click)="moveNode(node.id, 1)"
+                        [disabled]="index === nodes.length - 1"
+                        [attr.aria-label]="'objectCreator.moveDown' | uiT: 'Move down'"
+                        [attr.title]="'objectCreator.moveDown' | uiT: 'Move down'"
+                        [attr.data-testid]="'nvb-json-object-creator-move-down-' + node.id"
+                      >
+                        <nvb-icon name="arrow_downward"></nvb-icon>
+                      </button>
+                      <button [attr.data-testid]="tid('duplicate', index)"
+                        type="button"
+                        class="nvb-json-row__icon-button nvb-icon-button"
+                        (click)="duplicateNode(node.id)"
+                        [attr.aria-label]="'objectCreator.duplicate' | uiT: 'Duplicate'"
+                        [attr.title]="'objectCreator.duplicate' | uiT: 'Duplicate'"
+                      >
+                        <nvb-icon name="content_copy"></nvb-icon>
+                      </button>
+                      <button
+                        type="button"
+                        class="nvb-json-row__icon-button nvb-icon-button nvb-icon-button--danger"
+                        (click)="removeNode(node.id)"
+                        [attr.aria-label]="'common.delete' | uiT: 'Delete'"
+                        [attr.title]="'common.delete' | uiT: 'Delete'"
+                        [attr.data-testid]="'nvb-json-object-creator-remove-' + node.id"
+                      >
+                        <nvb-icon name="delete"></nvb-icon>
+                      </button>
+                    </div>
+
+                    @if (nodeIssue) {
+                      <small
+                        class="nvb-json-row__issue"
+                        [attr.data-testid]="'nvb-json-object-creator-issue-' + node.id"
+                        >{{ nodeIssue.message }}</small
+                      >
+                    }
+                  </div>
+
+                  @if (shouldShowChildren(node)) {
+                    <div class="nvb-json-row__children">
+                      <ng-container
+                        *ngTemplateOutlet="
+                          nodeList;
+                          context: {
+                            $implicit: node.children,
+                            parentType: node.valueType,
+                            level: level + 1,
+                            parentPath: nodePath,
+                          }
+                        "
+                      ></ng-container>
+                      <button
+                        type="button"
+                        class="nvb-json-object-creator__mini-button"
+                        (click)="addChildNode(node.id)"
+                        [attr.data-testid]="'nvb-json-object-creator-add-child-' + node.id"
+                      >
+                        <nvb-icon name="add"></nvb-icon>
+                        <span>{{ getAddChildLabel(node) }}</span>
+                      </button>
+                    </div>
+                  }
+                }
+              </ng-template>
+
+              <div class="nvb-json-tree">
+                <div class="nvb-json-tree__head" aria-hidden="true">
+                  <span></span>
+                  <span>{{
+                    rootType() === 'object'
+                      ? ('objectCreator.fieldName' | uiT: 'Field name')
+                      : ('objectCreator.itemLabel' | uiT: 'Item')
+                  }}</span>
+                  <span>{{ 'objectCreator.kind' | uiT: 'Type' }}</span>
+                  <span>{{ 'objectCreator.value' | uiT: 'Value' }}</span>
+                  <span></span>
+                </div>
+                <ng-container
+                  *ngTemplateOutlet="
+                    nodeList;
+                    context: {
+                      $implicit: nodes(),
+                      parentType: rootType(),
+                      level: 0,
+                      parentPath: '',
+                    }
+                  "
+                ></ng-container>
+              </div>
+              <button
+                type="button"
+                class="nvb-json-object-creator__add"
+                (click)="addRootNode()"
+                data-testid="nvb-json-object-creator-add-root"
+              >
+                <nvb-icon name="add"></nvb-icon>
+                <span>{{ getAddButtonLabel(rootType()) }}</span>
+              </button>
+            }
+          </div>
+
+          @if (showPreview()) {
+            <aside class="nvb-json-object-creator__preview">
+              <div class="nvb-json-object-creator__preview-header">
+                <span class="nvb-json-object-creator__preview-title">
+                  {{ 'objectCreator.preview.title' | uiT: 'JSON result' }}
+                </span>
+                <button
+                  type="button"
+                  class="nvb-json-object-creator__preview-copy nvb-icon-button"
+                  (click)="copyPreview()"
+                  [attr.aria-label]="'common.copy' | uiT: 'Copy'"
+                  [attr.title]="
+                    copyState() === 'copied'
+                      ? ('common.copied' | uiT: 'Copied')
+                      : ('common.copy' | uiT: 'Copy')
+                  "
+                  data-testid="nvb-json-object-creator-copy"
+                >
+                  <nvb-icon [name]="copyState() === 'copied' ? 'check' : 'content_copy'"></nvb-icon>
+                </button>
+              </div>
+              <pre
+                class="nvb-json-object-creator__preview-code"
+                data-testid="nvb-json-object-creator-preview"
+                >{{ previewJson() }}</pre>
+            </aside>
+          }
+        </div>
+      </div>
+
+      <footer class="nvb-json-object-creator__footer">
+        @if (issueCount() > 0) {
+          <span
+            class="nvb-json-object-creator__chip nvb-json-object-creator__chip--risk"
+            data-testid="nvb-json-object-creator-issue-count"
+          >
+            <nvb-icon name="error"></nvb-icon>
+            <span>{{
+              (issueCount() === 1
+                ? ('objectCreator.status.oneIssue' | uiT: '1 field needs attention')
+                : ('objectCreator.status.issues' | uiT: '{count} fields need attention')
+              ).replace('{count}', '' + issueCount())
+            }}</span>
+          </span>
+        } @else if (fieldCount() > 0) {
+          <span
+            class="nvb-json-object-creator__chip nvb-json-object-creator__chip--ok"
+            data-testid="nvb-json-object-creator-valid"
+          >
+            <nvb-icon name="check_circle"></nvb-icon>
+            <span>{{ 'objectCreator.status.ok' | uiT: 'Ready to apply' }}</span>
+          </span>
+        }
+        <span class="nvb-json-object-creator__footer-hint">
+          {{ 'objectCreator.applyHint' | uiT: 'Ctrl + Enter applies' }}
+        </span>
+        <button
+          type="button"
+          class="nvb-json-object-creator__footer-button"
+          (click)="close()"
+          data-testid="nvb-json-object-creator-cancel"
+        >
+          {{ cancelLabel() || ('confirm.cancel' | uiT: 'Cancel') }}
+        </button>
+        <button
+          type="button"
+          class="nvb-json-object-creator__footer-button nvb-json-object-creator__footer-button--primary"
+          (click)="save()"
+          data-testid="nvb-json-object-creator-save"
+        >
+          {{ saveLabel() || ('objectCreator.apply' | uiT: 'Apply') }}
+        </button>
+      </footer>
+    </section>
+  </div>
+}
