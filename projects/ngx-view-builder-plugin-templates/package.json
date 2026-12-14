@@ -1,6 +1,6 @@
 {
   "name": "@ngxviewbuilder/plugin-templates",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "Templates plugin for the NGX View Builder designer: save a view section as a reusable template and drop it into other views.",
   "license": "MIT",
   "homepage": "https://ngxviewbuilder.io",
@@ -28,7 +28,7 @@
     "@angular/cdk": "^22.0.0",
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",
-    "@ngxviewbuilder/designer": "^1.2.0"
+    "@ngxviewbuilder/designer": "^2.0.0"
   },
   "dependencies": {
     "tslib": "^2.6.0",

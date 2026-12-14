@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.0
 
 ### Added
 - **`runtimeSettings.dataSources.allowedOrigins`.** A list of origins a view's REST, WebSocket and event stream sources may reach, e.g. `['self', 'https://api.example.com']`; `'self'` is the page's own origin and relative URLs always count as it. Left out, any URL is allowed as before. Set it when view definitions come from people you trust less than the host app, so an interceptor that adds a bearer token to every request cannot be pointed at another host.
@@ -15,7 +15,7 @@
 - CSS variables from a view definition or the host are checked before they are written: a name must look like `--name`, and a value cannot hold `;`, `{`, `}`, a comment or a newline. Anything else is skipped.
 - The AI API refuses method names that are not its own (`constructor`, `toString` and the like).
 - MCP server: a key in the `x-nvb-session-key` header pre-pairs the connection only when a builder tab holds that key; otherwise the session starts unpaired and the header counts as one wrong key. Sessions whose keys have no live tab are closed and evicted like unpaired ones. Hello frames are limited per address (`NVB_MCP_HELLOS_PER_IP_PER_MINUTE`, 120), and the server warns at start when `NVB_MCP_ALLOWED_ORIGINS` or `NVB_MCP_ALLOWED_HOSTS` is empty. Dependencies updated (ws 8.23, body-parser 2.4, Express 5.3, MCP SDK 1.32.2, zod 4).
-- Workspace on Angular 22.3; the publish workflow runs with read-only permissions, pinned actions and npm provenance; a new security-scan workflow fails on known or malicious dependencies; the MCP server Dockerfile is pinned by digest and has a health check.
+- Workspace on Angular 22.3; the publish workflow runs with read-only permissions and pinned actions, and publishes through npm trusted publishing with provenance, so no npm token is stored anywhere; a new security-scan workflow fails on known or malicious dependencies; the MCP server Dockerfile is pinned by digest and has a health check.
 
 ## 1.2.0
 

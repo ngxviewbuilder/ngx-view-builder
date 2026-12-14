@@ -1,6 +1,6 @@
 {
   "name": "@ngxviewbuilder/plugin-shared",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "Shared pieces of the NGX View Builder plugins (view logic analysis, license gate, icons). Installed with the plugins that need it; not meant to be added on its own.",
   "license": "MIT",
   "homepage": "https://ngxviewbuilder.io",
@@ -16,7 +16,7 @@
   "peerDependencies": {
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",
-    "@ngxviewbuilder/designer": "^1.2.0"
+    "@ngxviewbuilder/designer": "^2.0.0"
   },
   "dependencies": {
     "tslib": "^2.6.0"
