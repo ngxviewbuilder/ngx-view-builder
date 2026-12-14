@@ -1,6 +1,6 @@
 {
   "name": "@ngxviewbuilder/designer",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "Visual designer (drag-and-drop builder) for NGX View Builder. Requires @ngxviewbuilder/runtime.",
   "license": "MIT",
   "homepage": "https://ngxviewbuilder.io",
@@ -29,7 +29,7 @@
     "@angular/core": "^22.0.0",
     "@angular/cdk": "^22.0.0",
     "@angular/forms": "^22.0.0",
-    "@ngxviewbuilder/runtime": "1.2.0"
+    "@ngxviewbuilder/runtime": "2.0.0"
   },
   "dependencies": {
     "tslib": "^2.6.0",
