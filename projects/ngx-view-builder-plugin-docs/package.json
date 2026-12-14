@@ -1,6 +1,6 @@
 {
   "name": "@ngxviewbuilder/plugin-docs",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "Documentation plugin for the NGX View Builder designer: describe every field next to its properties and get a ready field reference table for Confluence, kept outside the view JSON.",
   "license": "MIT",
   "homepage": "https://ngxviewbuilder.io",
@@ -28,11 +28,11 @@
   "peerDependencies": {
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",
-    "@ngxviewbuilder/designer": "^1.2.0",
+    "@ngxviewbuilder/designer": "^2.0.0",
     "rxjs": "^7.4.0"
   },
   "dependencies": {
     "tslib": "^2.6.0",
-    "@ngxviewbuilder/plugin-shared": "^1.2.0"
+    "@ngxviewbuilder/plugin-shared": "^2.0.0"
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "@ngxviewbuilder/plugin-logic-map",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "Logic map plugin for the NGX View Builder designer: every condition, calculation, event and data source of a view on one canvas, so anyone can see how a large form works.",
   "license": "MIT",
   "homepage": "https://ngxviewbuilder.io",
@@ -28,10 +28,10 @@
   "peerDependencies": {
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",
-    "@ngxviewbuilder/designer": "^1.2.0"
+    "@ngxviewbuilder/designer": "^2.0.0"
   },
   "dependencies": {
     "tslib": "^2.6.0",
-    "@ngxviewbuilder/plugin-shared": "^1.2.0"
+    "@ngxviewbuilder/plugin-shared": "^2.0.0"
   }
 }

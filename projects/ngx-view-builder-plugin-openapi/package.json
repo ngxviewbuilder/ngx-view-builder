@@ -1,6 +1,6 @@
 {
   "name": "@ngxviewbuilder/plugin-openapi",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "OpenAPI plugin for the NGX View Builder designer: browse a REST API like Swagger and turn any endpoint into a data source in two clicks.",
   "license": "MIT",
   "homepage": "https://ngxviewbuilder.io",
@@ -29,10 +29,10 @@
   "peerDependencies": {
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",
-    "@ngxviewbuilder/designer": "^1.2.0"
+    "@ngxviewbuilder/designer": "^2.0.0"
   },
   "dependencies": {
     "tslib": "^2.6.0",
-    "@ngxviewbuilder/plugin-shared": "^1.2.0"
+    "@ngxviewbuilder/plugin-shared": "^2.0.0"
   }
 }
