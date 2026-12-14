@@ -5,8 +5,9 @@ on:
     types: [created]
   workflow_dispatch:
 
-# Least privilege: the job reads the repository and mints an OIDC token for npm provenance;
-# it never needs to write to the repository. Actions are pinned to commit SHAs.
+# Least privilege: the job reads the repository and mints an OIDC token, which npm trusted
+# publishing exchanges for a short-lived publish credential; no npm token is stored anywhere.
+# It never needs to write to the repository. Actions are pinned to commit SHAs.
 permissions:
   contents: read
   id-token: write
@@ -19,7 +20,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: '24' # npm 11.5 or later, needed for trusted publishing
           registry-url: 'https://registry.npmjs.org'
 
       - run: npm ci
@@ -31,12 +32,9 @@ jobs:
       # plugin-shared. A version already on npm is skipped, so a re-run after a failure
       # (or for a package added later) publishes only what is missing.
       #
-      # --provenance attaches a signed attestation linking each package to this workflow run.
-      # NPM_TOKEN stays until the @ngxviewbuilder scope is switched to npm trusted publishing
-      # (OIDC); then remove the env line and the token.
+      # Each package trusts this repository and workflow file on npmjs.com (Settings, Trusted
+      # publisher), and --provenance attaches a signed attestation linking it to this run.
       - name: Publish the packages
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           for pkg in runtime designer plugin-templates plugin-shared plugin-logic-map plugin-docs plugin-openapi; do
             dir=./dist/ngxviewbuilder/$pkg
