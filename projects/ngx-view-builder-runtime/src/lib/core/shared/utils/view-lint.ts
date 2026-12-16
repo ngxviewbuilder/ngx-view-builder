@@ -580,7 +580,10 @@ function checkAccessibility(
     }
   }
 
-  if (type === 'button' && !label && !ariaLabel) {
+  // The caption in `text` names the button, icon-only ones included (it becomes the aria-label).
+  const buttonText = String(element['text'] ?? '').trim();
+
+  if (type === 'button' && !label && !ariaLabel && !buttonText) {
     add(context, {
       severity: 'warning',
       code: 'a11yButtonName',

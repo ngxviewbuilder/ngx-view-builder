@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- The view check (`nvb validate`, the AI API `validate()` and `nvb_validate` over MCP) no longer warns that a button has no name when its caption is in `text`. It still warns about a button with no text, label or `ariaLabel`.
+
 ## 2.0.0
 
 ### Added
