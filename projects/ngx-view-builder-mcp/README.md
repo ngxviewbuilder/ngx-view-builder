@@ -199,7 +199,7 @@ scripts/docs-smoke.mjs` checks it.
 | `NVB_MCP_TRUST_PROXY` | loopback, linklocal, uniquelocal | proxies trusted to name the client address in `X-Forwarded-For` (express `trust proxy`) |
 | `NVB_MCP_ALLOWED_HOSTS` | empty | `Host` values `/mcp` answers to; set it to turn on DNS rebinding protection |
 | `NVB_MCP_MAX_CONNECTIONS` | 5000 | open MCP sessions in total; past it the idlest unpaired one is closed |
-| `NVB_MCP_HELLOS_PER_IP_PER_MINUTE` | 120 | hello frames one address may send per minute; each one with a key costs the console a request |
+| `NVB_MCP_HELLOS_PER_IP_PER_MINUTE` | 120 | hello frames one address may send per minute, so a socket reconnecting in a loop with made-up keys is slowed down |
 | `NVB_MCP_MAX_CONNECTIONS_PER_IP` | 0 (off) | open MCP sessions per address; only for AI clients on people's own machines |
 | `NVB_MCP_NEW_SESSIONS_PER_IP_PER_MINUTE` | 0 (off) | new MCP sessions per address per minute |
 | `NVB_MCP_MAX_FAILED_PAIRS_PER_IP` | 0 (off) | wrong keys per address per 15 minutes |
